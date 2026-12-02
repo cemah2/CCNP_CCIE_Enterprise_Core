@@ -1,0 +1,25 @@
+# Topologie du lab — Chapitre 7 : EIGRP
+# Tous les liens : bandwidth 1000000 (1 Gb/s), delay 1 (10 µs), sauf indication contraire.
+title: "Chapitre 7 — EIGRP (siège ↔ datacenter ↔ agence 1)"
+subtitle: "DUAL · FD / RD · successeur / successeur faisable · variance · wide metrics · mode nommé · résumé"
+footer: "CCNP_CCIE_Enterprise_Core · ch07"
+canvas: {width: 1160, height: 760}
+
+eve:
+  lab: ch07-eigrp
+  description: "Workbook ENCOR ch07 — EIGRP DUAL, métriques, variance, résumé"
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 150, y: 390, label: below, info: ["Siège", "Lo1 172.16.10.1/24 (DATA)"]}
+  R2: {kind: iol-l3, role: router, x: 440, y: 190, label: above, info: ["Cœur A"]}
+  R3: {kind: iol-l3, role: router, x: 440, y: 600, label: below, info: ["Cœur B"]}
+  R4: {kind: iol-l3, role: router, x: 740, y: 390, label: above, label_dy: -22, info: ["Datacenter", "Lo1 172.16.30.1/24 (SERVERS)"]}
+  R5: {kind: iol-l3, role: router, x: 1020, y: 390, label: below, info: ["Agence 1 (mode classique)", "Lo1-4 172.17.10/20/30/40.1/24"]}
+
+links:
+  - {a: R1, ai: e0/0, b: R2, bi: e0/0, style: routed, label: "10.1.2.0/24 · 10 µs"}
+  - {a: R1, ai: e0/1, b: R3, bi: e0/0, style: routed, label: "10.1.3.0/24 · 10 µs"}
+  - {a: R1, ai: e0/2, b: R4, bi: e0/2, style: routed, label: "10.1.4.0/24 · délai 40 µs"}
+  - {a: R2, ai: e0/1, b: R4, bi: e0/0, style: routed, label: "10.2.4.0/24 · 10 µs"}
+  - {a: R3, ai: e0/1, b: R4, bi: e0/1, style: routed, label: "10.3.4.0/24 · délai 100 µs"}
+  - {a: R4, ai: e0/3, b: R5, bi: e0/0, style: routed, label: "10.4.5.0/24 · 10 µs"}

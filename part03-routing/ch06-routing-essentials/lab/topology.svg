@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 720" width="1160" height="720" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1160" height="720" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 6 — IP Routing Essentials (agence ↔ cœur ↔ Internet)</text>
+<text x="24" y="56" font-size="13" fill="#475569">Plus long préfixe · distance administrative · statiques (attachée, récursive, complète, flottante, Null0, IPv6) · ECMP · PBR · VRF</text>
+<line x1="150.0" y1="366.0" x2="470.0" y2="366.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="150.0" y1="380.0" x2="470.0" y2="380.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="150.0" y1="394.0" x2="470.0" y2="394.0" stroke="#059669" stroke-width="1.5" stroke-dasharray="2,4"/>
+<line x1="470.0" y1="380.0" x2="760.0" y2="190.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="470.0" y1="380.0" x2="760.0" y2="560.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="760.0" y1="190.0" x2="760.0" y2="560.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="760.0" y1="560.0" x2="1040.0" y2="560.0" stroke="#ea580c" stroke-width="3.0"/>
+<text class="halo" x="202.0" y="379.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="418.0" y="379.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="229.4" y="344.5" width="161.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="310.0" y="359.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.2.0/24 (principal)</text>
+<text class="halo" x="202.0" y="393.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="418.0" y="393.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="229.4" y="369.5" width="161.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="310.0" y="384.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.102.0/24 (secours)</text>
+<text class="halo" x="202.0" y="407.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="418.0" y="407.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<rect x="226.2" y="394.5" width="167.6" height="21" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+<text x="310.0" y="409.5" font-size="11" text-anchor="middle" fill="#0f172a">vrf MGMT 10.1.2.0/24 (!)</text>
+<text class="halo" x="518.4" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="721.4" y="230.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="572.8" y="274.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="615.0" y="289.5" font-size="11" text-anchor="middle" fill="#0f172a">10.2.3.0/24</text>
+<text class="halo" x="509.4" y="419.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e1/0</text>
+<text class="halo" x="711.1" y="544.2" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="572.8" y="459.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="615.0" y="474.5" font-size="11" text-anchor="middle" fill="#0f172a">10.2.4.0/24</text>
+<text class="halo" x="751.0" y="246.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="751.0" y="512.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="717.8" y="364.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="760.0" y="379.5" font-size="11" text-anchor="middle" fill="#0f172a">10.3.4.0/24</text>
+<text class="halo" x="812.0" y="573.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="988.0" y="573.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="857.8" y="549.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="900.0" y="564.5" font-size="11" text-anchor="middle" fill="#0f172a">10.4.5.0/24</text>
+<g transform="translate(150,380)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="150" y="417.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="150" y="432.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Agence</text>
+<text class="halo" x="150" y="445.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.16.10.1/24 (DATA)</text>
+<text class="halo" x="150" y="459.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo2 172.16.20.1/24 (VOICE)</text>
+<text class="halo" x="150" y="472.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo99 vrf MGMT 10.255.255.1</text>
+<g transform="translate(470,380)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="470" y="417.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R2</text>
+<text class="halo" x="470" y="432.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Cœur : PBR, Null0</text>
+<text class="halo" x="470" y="445.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo99 vrf MGMT 10.255.255.2</text>
+<g transform="translate(760,190)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="800" y="187.2" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">R3</text>
+<text class="halo" x="800" y="202.2" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Chemin « voix »</text>
+<g transform="translate(760,560)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="760" y="597.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R4</text>
+<text class="halo" x="760" y="612.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Bordure</text>
+<g transform="translate(1040,560)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1040" y="488.5" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R5</text>
+<text class="halo" x="1040" y="503.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">« Internet »</text>
+<text class="halo" x="1040" y="517.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<text class="halo" x="1040" y="530.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo2 203.0.113.1/24</text>
+<line x1="24" y1="694" x2="54" y2="694" stroke="#ea580c" stroke-width="3.0"/><text x="62" y="698" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="185.0" y1="694" x2="215.0" y2="694" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="223.0" y="698" font-size="11.5" fill="#334155">WAN / Internet</text>
+<line x1="339.4" y1="694" x2="369.4" y2="694" stroke="#059669" stroke-width="1.5" stroke-dasharray="2,4"/><text x="377.4" y="698" font-size="11.5" fill="#334155">Management</text>
+<text x="1136" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch06</text>
+</svg>

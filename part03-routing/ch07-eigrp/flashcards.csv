@@ -1,0 +1,34 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Algorithme d'EIGRP ?;DUAL (Diffusing Update Algorithm).;ch07
+Protocole IP et adresse multicast d'EIGRP ?;Protocole 88, adresse 224.0.0.10.;ch07 paquets
+Les 5 paquets EIGRP et leurs opcodes ?;Update 1, Request 2, Query 3, Reply 4, Hello 5.;ch07 paquets
+Un AS EIGRP échange-t-il des routes avec un autre AS ?;Non, pas par défaut (il faut redistribuer). Ne pas confondre avec un AS BGP.;ch07
+Successeur ?;Le premier saut du chemin à la plus petite métrique.;ch07 DUAL
+Feasible distance (FD) ?;La métrique du meilleur chemin, calculée localement.;ch07 DUAL
+Reported distance (RD) ?;La métrique annoncée par le voisin (sa propre FD).;ch07 DUAL
+Condition de faisabilité ?;RD du voisin < FD locale : garantit un chemin sans boucle.;ch07 DUAL
+Successeur faisable ?;Un voisin qui respecte la condition de faisabilité : chemin de secours précalculé.;ch07 DUAL
+Contenu d'une entrée de la table topologique ?;Le préfixe, les voisins qui l'annoncent, leurs métriques (RD), et les attributs (délai, BW, charge, fiabilité, sauts).;ch07 topologie
+Que montre show ip eigrp topology all-links ?;Aussi les chemins qui ne sont ni successeurs ni faisables.;ch07 topologie
+Formule simplifiée de la métrique classique ?;256 × (10^7 / BW min en kb/s + délai total en dizaines de µs).;ch07 métrique
+K-values par défaut ?;K1 = 1, K2 = 0, K3 = 1, K4 = 0, K5 = 0.;ch07 métrique
+Bande passante de référence de la métrique classique ?;10 Gb/s (10^7 kb/s).;ch07 métrique
+Métrique par défaut d'un réseau GigabitEthernet ?;2816 (256 × (10 + 1)).;ch07 métrique
+Quel paramètre modifier pour influencer EIGRP sans toucher à OSPF ?;Le délai de l'interface.;ch07 métrique
+Pourquoi les wide metrics ?;Les métriques classiques ne distinguent plus les liens au-delà de 10 Gb/s (par exemple 11 et 50 Gb/s).;ch07 wide
+Échelle et unité de délai des wide metrics ?;65 536 ; picosecondes. Ajout de K6.;ch07 wide
+Classique et wide peuvent-ils être voisins ?;Oui, si K1 à K5 sont identiques et K6 n'est pas utilisé.;ch07 wide
+Qu'est-ce que la variance ?;Un multiplicateur de la FD : tout FS dont la métrique est inférieure à FD × variance est installé (partage inégal).;ch07 variance
+Comment calculer la variance minimale ?;Métrique du FS / FD, arrondie à l'entier supérieur.;ch07 variance
+Hello et Hold par défaut ?;5 s et 15 s (60 et 180 s sur les liens T1 ou plus lents).;ch07 timers
+Des Hello différents empêchent-ils l'adjacence EIGRP ?;Non (contrairement à OSPF).;ch07 timers
+Perte du successeur avec un FS ?;Bascule immédiate vers le FS, la route reste Passive, puis Update aux voisins.;ch07 convergence
+Perte du successeur sans FS ?;La route passe Active et des Query (délai infini) partent vers les voisins.;ch07 convergence
+Quand un routeur devient-il Active à la réception d'une Query ?;Si elle vient de son successeur et qu'il n'a pas de FS.;ch07 convergence
+Qu'est-ce qu'une frontière de requêtes ?;Un routeur qui répond sans devenir actif (pas de route, ou requête venant d'un non-successeur).;ch07 convergence
+Où se configure le résumé EIGRP ?;Par interface (ip summary-address eigrp, ou summary-address dans l'af-interface).;ch07 résumé
+Métrique et AD du résumé ?;La plus petite métrique des composants. Route locale vers Null0 en AD 5.;ch07 résumé
+Bénéfices du résumé ?;Tables plus petites et domaine de requêtes réduit (frontière de requêtes).;ch07 résumé
+Commande pour convertir une configuration classique en mode nommé ?;eigrp upgrade-cli NOM (sous router eigrp AS).;ch07 config

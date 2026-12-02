@@ -1,0 +1,30 @@
+# Topologie du lab — Chapitre 8 : OSPF (zone unique)
+title: "Chapitre 8 — OSPF (zone 0 du siège NetCorp)"
+subtitle: "Voisinage · DR/BDR · network vs interface · passive · route par défaut · coûts · temporisateurs · types de réseau"
+footer: "CCNP_CCIE_Enterprise_Core · ch08"
+canvas: {width: 1160, height: 850}
+
+eve:
+  lab: ch08-ospf
+  description: "Workbook ENCOR ch08 — OSPF zone unique, DR/BDR, types de réseau"
+
+zones:
+  - {label: "Segment broadcast 10.100.0.0/24 (VLAN 100)", x: 160, y: 330, w: 840, h: 120, color: "#dbeafe", stroke: "#2563eb"}
+
+nodes:
+  SW1: {kind: iol-l2, role: switch, x: 580, y: 390, label: left, label_dy: 22, info: ["VLAN 100 (L2 seul)"]}
+  R1: {kind: iol-l3, role: router, x: 300, y: 190, label: left, info: ["Lo1 172.16.10.1/24", "segment .1"]}
+  R2: {kind: iol-l3, role: router, x: 580, y: 160, label: right, info: ["Lo1 172.16.20.1/24", "segment .2"]}
+  R3: {kind: iol-l3, role: router, x: 300, y: 600, label: left, info: ["LAN 172.16.30.0/24 (e0/1)", "segment .3"]}
+  R4: {kind: iol-l3, role: router, x: 860, y: 600, label: right, info: ["Bordure Internet", "segment .4"]}
+  R5: {kind: iol-l3, role: router, x: 860, y: 760, label: right, info: ["FAI (hors OSPF)", "Lo1 198.51.100.1/24"]}
+  PC1: {kind: iol-host, role: host, x: 300, y: 750, label: right, info: ["172.16.30.11"]}
+
+links:
+  - {a: R1, ai: e0/0, b: SW1, bi: e0/0, style: access}
+  - {a: R2, ai: e0/0, b: SW1, bi: e0/1, style: access}
+  - {a: R3, ai: e0/0, b: SW1, bi: e0/2, style: access}
+  - {a: R4, ai: e0/0, b: SW1, bi: e0/3, style: access}
+  - {a: R1, ai: e0/1, b: R2, bi: e0/1, style: routed, label: "10.1.2.0/24"}
+  - {a: R3, ai: e0/1, b: PC1, bi: e0/0, style: access, label: "172.16.30.0/24"}
+  - {a: R4, ai: e0/1, b: R5, bi: e0/0, style: wan, label: "10.4.5.0/24"}

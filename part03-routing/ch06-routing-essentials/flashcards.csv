@@ -1,0 +1,32 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+IGP ou EGP : RIPv2, EIGRP, OSPF, IS-IS, BGP ?;IGP : RIPv2, EIGRP, OSPF, IS-IS. EGP : BGP (qui peut aussi servir en interne : iBGP).;ch06 protocoles
+Ce qu'utilise un protocole à vecteur de distance pour choisir ?;Le nombre de sauts (RIPv2), sans tenir compte de la vitesse des liens.;ch06 protocoles
+Algorithme d'EIGRP et ses apports ?;DUAL : convergence rapide, mises à jour non périodiques, voisins, métrique bande passante/délai, partage de charge inégal.;ch06 protocoles
+Principe d'un protocole à état de liens ?;Chaque routeur inonde l'état de ses liens tel quel : LSDB identique partout, puis calcul SPF (Dijkstra).;ch06 protocoles
+Comment BGP évite-t-il les boucles ?;Il rejette toute annonce dont l'AS_PATH contient déjà son propre AS.;ch06 protocoles
+Les 3 critères de sélection d'une route, dans l'ordre ?;Plus long préfixe, puis distance administrative, puis métrique.;ch06 sélection
+AD : connecté, statique, eBGP, EIGRP, OSPF, IS-IS, RIP, EIGRP ext, iBGP ?;0, 1, 20, 90, 110, 115, 120, 170, 200.;ch06 AD
+AD d'un résumé EIGRP ?;5.;ch06 AD
+AD d'une statique pointant vers une interface ?;0, comme une route connectée.;ch06 AD
+Que fait la RIB quand une route d'AD plus faible disparaît ?;Elle redemande aux autres sources leur meilleure route, et celle de plus faible AD est installée.;ch06 AD
+Qu'est-ce que l'ECMP ?;L'installation de plusieurs chemins de même métrique, issus d'un même protocole, pour une destination.;ch06 ECMP
+Quel protocole fait du partage de charge inégal ?;EIGRP, avec variance.;ch06 ECMP
+Statique directement attachée : usage et risque ?;Sur un lien point-à-point sans ARP. Sur Ethernet : ARP pour chaque destination (proxy ARP), CPU et mémoire.;ch06 statique
+Statique récursive : condition d'installation ?;Le next-hop doit être résolu par une route de la RIB, mais pas par la route par défaut.;ch06 statique
+Avantage d'une statique complète ?;Interface et next-hop : pas de récursion vers une mauvaise interface, pas d'ARP par destination.;ch06 statique
+Qu'est-ce qu'une statique flottante ?;Une statique avec une AD supérieure à la route principale : elle n'apparaît que si la principale disparaît.;ch06 statique
+Pourquoi une route statique vers Null0 sur un bloc agrégé ?;Les destinations non utilisées du bloc sont jetées au lieu de rebondir vers la route par défaut (boucle).;ch06 statique
+Limite majeure des statiques ?;Elles ne détectent pas une panne distante, sauf couplées à IP SLA et track.;ch06 statique
+Commande pour activer le routage IPv6 ?;ipv6 unicast-routing;ch06 IPv6
+Statique IPv6 vers une link-local ?;Elle doit être complète : ipv6 route P/L INTERFACE FE80::x;ch06 IPv6
+Sur quels critères le PBR peut-il router ?;Source, destination, protocole, longueur de paquet… (ACL et route-map).;ch06 PBR
+Le PBR modifie-t-il la RIB ?;Non : la décision est invisible dans show ip route.;ch06 PBR
+Où s'applique ip policy route-map ?;Sur le trafic entrant d'une interface. Pour le trafic local : ip local policy route-map.;ch06 PBR
+Que se passe-t-il si le next-hop PBR est injoignable ?;Le next-hop suivant est essayé, puis le routage normal par la RIB.;ch06 PBR
+Inconvénients du PBR ?;Charge administrative, aucune intelligence réseau, dépannage complexe, support matériel variable.;ch06 PBR
+Qu'est-ce qu'une VRF ?;Un routeur virtuel : interfaces, RIB et FIB isolées, ce qui permet des adresses qui se chevauchent.;ch06 VRF
+Commandes de création d'une VRF multiprotocole ?;vrf definition NOM, puis address-family ipv4 ou ipv6, puis vrf forwarding NOM sur l'interface.;ch06 VRF
+Piège de vrf forwarding ?;Appliqué à une interface adressée, il efface son adresse IP.;ch06 VRF
+Commandes de vérification VRF ?;show vrf · show ip vrf interfaces · show ip route vrf NOM · ping vrf NOM;ch06 VRF

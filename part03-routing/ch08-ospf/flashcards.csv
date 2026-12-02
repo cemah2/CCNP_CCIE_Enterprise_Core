@@ -1,0 +1,33 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Protocole IP et adresses multicast d'OSPF ?;Protocole <b>89</b>. 224.0.0.5 = tous les routeurs OSPF, 224.0.0.6 = DR et BDR.;ENCOR ch08 ospf
+Les 5 types de paquets OSPF ?;1 Hello · 2 DBD (Database Description) · 3 LSR · 4 LSU · 5 LSAck.;ENCOR ch08 ospf
+Ordre de sélection du router-id OSPF ?;1) <code>router-id</code> configuré, 2) plus haute adresse de loopback active, 3) plus haute adresse d'interface active.;ENCOR ch08 ospf
+États d'un voisin OSPF dans l'ordre ?;Down → Init → 2-Way → ExStart → Exchange → Loading → Full.;ENCOR ch08 ospf
+Que signifie l'état Init ?;J'ai reçu un Hello du voisin, mais mon router-id n'y figure pas encore.;ENCOR ch08 ospf
+Pourquoi deux DROTHER restent-ils en 2WAY ?;Ils ne synchronisent leur LSDB qu'avec le DR et le BDR : moins d'adjacences et moins d'inondation.;ENCOR ch08 ospf dr
+Critères d'élection du DR ?;Priorité la plus haute (0 = jamais), puis router-id le plus haut. Le BDR est élu de la même façon, DR exclu.;ENCOR ch08 ospf dr
+L'élection du DR est-elle préemptive ?;Non. Un nouveau routeur « meilleur » n'évince pas le DR en place, il faut <code>clear ip ospf process</code> ou une panne du DR.;ENCOR ch08 ospf dr
+Que devient le BDR quand le DR tombe ?;Il devient DR, et un nouveau BDR est élu.;ENCOR ch08 ospf dr
+Priorité OSPF par défaut et plage ?;1 par défaut, 0 à 255, 0 = ne participe pas à l'élection.;ENCOR ch08 ospf dr
+Activer OSPF sur une seule interface sans instruction network ?;<code>ip ospf 1 area 0</code> sur l'interface. Elle l'emporte sur une instruction <code>network</code>.;ENCOR ch08 ospf config
+Que couvre <code>network 0.0.0.0 255.255.255.255 area 0</code> ?;Toutes les interfaces du routeur.;ENCOR ch08 ospf config
+Effet d'une interface passive OSPF ?;Plus de Hello, aucune adjacence sur cette interface, mais son réseau reste annoncé.;ENCOR ch08 ospf config
+Rendre toutes les interfaces passives sauf une ?;<code>passive-interface default</code> puis <code>no passive-interface Ethernet0/0</code>.;ENCOR ch08 ospf config
+Annoncer une route par défaut en OSPF ?;<code>default-information originate</code> (nécessite une route par défaut dans la RIB) ou <code>… always</code> (sans condition). Elle apparaît en O*E2, métrique 1.;ENCOR ch08 ospf default
+Risque de <code>default-information originate always</code> ?;La route par défaut est annoncée même si la sortie vers Internet est morte : trou noir.;ENCOR ch08 ospf default
+Formule du coût OSPF et référence par défaut ?;Coût = bande passante de référence / bande passante de l'interface. Référence par défaut : 100 Mb/s (coût minimum 1).;ENCOR ch08 ospf cost
+Problème de la référence par défaut ?;Tous les liens ≥ 100 Mb/s coûtent 1 : 1 Gb/s et 10 Gb/s sont indiscernables.;ENCOR ch08 ospf cost
+Changer la bande passante de référence ?;<code>auto-cost reference-bandwidth [Mb/s]</code> sous <code>router ospf</code>, identique sur TOUS les routeurs.;ENCOR ch08 ospf cost
+Fixer directement le coût d'une interface ?;<code>ip ospf cost [1-65535]</code>.;ENCOR ch08 ospf cost
+Hello/Dead par défaut en broadcast et point-to-point ?;10 s / 40 s.;ENCOR ch08 ospf timers
+Que se passe-t-il si les Hello OSPF diffèrent entre deux voisins ?;Pas d'adjacence (contrairement à EIGRP) : Hello et Dead doivent être identiques.;ENCOR ch08 ospf timers
+Si on change seulement <code>ip ospf hello-interval</code>, que devient le Dead ?;Il est recalculé automatiquement à 4 × Hello.;ENCOR ch08 ospf timers
+Les conditions d'adjacence OSPF ?;RID uniques, même sous-réseau et masque (sauf p2p), même MTU, même zone, même activation du DR, mêmes Hello/Dead, même authentification, mêmes indicateurs de type de zone.;ENCOR ch08 ospf adjacency
+Voisin bloqué en EXSTART/EXCHANGE ?;MTU différente des deux côtés.;ENCOR ch08 ospf adjacency
+Type de réseau OSPF par défaut sur Ethernet ?;Broadcast (élection DR/BDR, Hello 10 s).;ENCOR ch08 ospf types
+Intérêts du type point-to-point sur un lien Ethernet entre deux routeurs ?;Pas d'élection du DR (pas d'attente), adjacence plus rapide, pas de LSA réseau, un seul voisin possible.;ENCOR ch08 ospf types
+Pourquoi une loopback est-elle annoncée en /32 ?;Le type de réseau « loopback » annonce toujours un /32. <code>ip ospf network point-to-point</code> fait annoncer le masque réel.;ENCOR ch08 ospf types
+Afficher le rôle DR/BDR d'une interface ?;<code>show ip ospf interface [brief]</code> (State DR, BDR, DROTHER, P2P, LOOP).;ENCOR ch08 ospf show
+AD d'OSPF ?;110.;ENCOR ch08 ospf

@@ -511,10 +511,20 @@ class CheckContext:
             print(f"      {DIM}↳ indice : {hint}{RESET}")
         return bool(cond)
 
-    def ping(self, node: str, target: str, repeat: int = 5, min_rate: int = 60) -> bool:
-        out = self.run(node, f"ping {target} repeat {repeat} timeout 1", timeout=30 + repeat * 2)
+    def ping(self, node: str, target: str, repeat: int = 5, min_rate: int = 60,
+             source: str | None = None, vrf: str | None = None) -> bool:
+        cmd = f"ping {'vrf ' + vrf + ' ' if vrf else ''}{target}"
+        if source:
+            cmd += f" source {source}"
+        out = self.run(node, f"{cmd} repeat {repeat} timeout 1", timeout=30 + repeat * 2)
         m = re.search(r"Success rate is (\d+) percent", out)
         return bool(m and int(m.group(1)) >= min_rate)
+
+    def trace(self, node: str, target: str, source: str | None = None) -> list[str]:
+        """Liste des adresses des sauts d'un traceroute numérique (1 sonde par saut)."""
+        cmd = f"traceroute {target}" + (f" source {source}" if source else "") + " numeric timeout 1 probe 1 ttl 1 8"
+        out = self.run(node, cmd, timeout=60)
+        return re.findall(r"^\s*\d+\s+(\d+\.\d+\.\d+\.\d+)", out, re.M)
 
     def close(self):
         for c in self.cons.values():

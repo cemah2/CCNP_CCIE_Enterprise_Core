@@ -195,6 +195,7 @@ def link_geometry(data: dict):
             ux, uy = dx / length, dy / length
             px, py = -uy, ux  # perpendiculaire
             off = (idx - (n - 1) / 2) * (34 if n == 2 else 14)
+            link["_label_off"] = (idx - (n - 1) / 2) * 25 - off if n >= 3 else 0
             geo.append((link, x1 + px * off, y1 + py * off, x2 + px * off, y2 + py * off, ux, uy, px, py, length))
     return geo
 
@@ -282,7 +283,8 @@ def render_svg(data: dict) -> str:
                 f'text-anchor="middle" fill="#1e293b">{esc(iface)}</text>'
             )
         if link.get("label"):
-            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+            lo = link.get("_label_off", 0)
+            mx, my = (x1 + x2) / 2 + px * lo, (y1 + y2) / 2 + py * lo
             lines = link["label"] if isinstance(link["label"], list) else [link["label"]]
             lw = max(len(s) for s in lines) * 6.4 + 14
             lh = 15 * len(lines) + 6

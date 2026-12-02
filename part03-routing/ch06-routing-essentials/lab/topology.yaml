@@ -1,0 +1,25 @@
+# Topologie du lab — Chapitre 6 : IP Routing Essentials
+title: "Chapitre 6 — IP Routing Essentials (agence ↔ cœur ↔ Internet)"
+subtitle: "Plus long préfixe · distance administrative · statiques (attachée, récursive, complète, flottante, Null0, IPv6) · ECMP · PBR · VRF"
+footer: "CCNP_CCIE_Enterprise_Core · ch06"
+canvas: {width: 1160, height: 720}
+
+eve:
+  lab: ch06-routing-essentials
+  description: "Workbook ENCOR ch06 — routage statique, AD, ECMP, PBR, VRF"
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 150, y: 380, label: below, info: ["Agence", "Lo1 172.16.10.1/24 (DATA)", "Lo2 172.16.20.1/24 (VOICE)", "Lo99 vrf MGMT 10.255.255.1"]}
+  R2: {kind: iol-l3, role: router, x: 470, y: 380, label: below, info: ["Cœur : PBR, Null0", "Lo99 vrf MGMT 10.255.255.2"]}
+  R3: {kind: iol-l3, role: router, x: 760, y: 190, label: right, info: ["Chemin « voix »"]}
+  R4: {kind: iol-l3, role: router, x: 760, y: 560, label: below, info: ["Bordure"]}
+  R5: {kind: iol-l3, role: router, x: 1040, y: 560, label: above, info: ["« Internet »", "Lo1 198.51.100.1/24", "Lo2 203.0.113.1/24"]}
+
+links:
+  - {a: R1, ai: e0/0, b: R2, bi: e0/0, style: routed, label: "10.1.2.0/24 (principal)"}
+  - {a: R1, ai: e0/1, b: R2, bi: e0/1, style: wan, label: "10.1.102.0/24 (secours)"}
+  - {a: R1, ai: e0/2, b: R2, bi: e0/2, style: mgmt, label: "vrf MGMT 10.1.2.0/24 (!)"}
+  - {a: R2, ai: e0/3, b: R3, bi: e0/0, style: routed, label: "10.2.3.0/24"}
+  - {a: R2, ai: e1/0, b: R4, bi: e0/0, style: routed, label: "10.2.4.0/24"}
+  - {a: R3, ai: e0/1, b: R4, bi: e0/1, style: routed, label: "10.3.4.0/24"}
+  - {a: R4, ai: e0/2, b: R5, bi: e0/0, style: routed, label: "10.4.5.0/24"}
