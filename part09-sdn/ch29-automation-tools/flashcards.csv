@@ -1,0 +1,31 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Trois éléments d'une applet EEM ?;Un nom, un détecteur d'événement, des actions.;ENCOR ch29 automation eem
+Déclencher une applet sur un message syslog ?;event syslog pattern "<expression régulière>".;ENCOR ch29 automation eem
+Déclencher une applet quand une commande est tapée ?;event cli pattern "<expression>" sync yes|no.;ENCOR ch29 automation eem
+Déclencher une applet périodiquement ?;event timer watchdog time <s> (ou cron cron-entry).;ENCOR ch29 automation eem
+Applet lancée seulement à la main ?;event none, puis event manager run <nom>.;ENCOR ch29 automation eem
+Ordre d'exécution des actions EEM ?;Alphanumérique selon l'étiquette : 1.0, 1.5, 10.0, 2.0.;ENCOR ch29 automation eem
+Que contient $_cli_result ?;La sortie de la dernière action cli command.;ENCOR ch29 automation eem
+Pourquoi action cli command "enable" en premier ?;L'applet démarre au niveau utilisateur : il faut passer en mode privilégié.;ENCOR ch29 automation eem
+Définir une variable globale EEM ?;event manager environment <nom> <valeur>.;ENCOR ch29 automation eem
+Vérifier les applets EEM ?;show event manager policy registered.;ENCOR ch29 automation eem
+Déboguer une applet EEM ?;debug event manager action cli (ou debug event manager all).;ENCOR ch29 automation eem
+Extraire une valeur avec EEM ?;action … regexp "<motif>" "$_cli_result" match <var1> <var2>.;ENCOR ch29 automation eem
+Lancer un script Tcl depuis une applet ?;action … cli command "tclsh flash:<script>.tcl".;ENCOR ch29 automation eem tcl
+Outil à agent ?;Un logiciel installé sur chaque cible qui contacte le serveur (pull) : Puppet, Chef, Salt minion.;ENCOR ch29 automation tools
+Outil sans agent ?;Il se connecte aux cibles à distance (SSH, API) : Ansible, Puppet Bolt, Salt SSH.;ENCOR ch29 automation tools
+Langage et vocabulaire de Puppet ?;Puppet DSL, modules et manifests.;ENCOR ch29 automation tools
+Langage et vocabulaire de Chef ?;Ruby DSL, cookbooks et recipes.;ENCOR ch29 automation tools
+Langage et vocabulaire d'Ansible ?;YAML, playbooks et plays.;ENCOR ch29 automation tools
+Langage et vocabulaire de SaltStack ?;YAML, pillars et grains (états SLS).;ENCOR ch29 automation tools
+Version sans agent de Puppet ? de SaltStack ?;Puppet Bolt, Salt SSH.;ENCOR ch29 automation tools
+Type de connexion Ansible pour IOS par SSH ?;ansible.netcommon.network_cli avec ansible_network_os cisco.ios.ios.;ENCOR ch29 automation ansible
+Modules Ansible pour IOS : show et configuration ?;cisco.ios.ios_command et cisco.ios.ios_config.;ENCOR ch29 automation ansible
+Qu'est-ce que l'idempotence ?;Relancer un playbook ne change rien si l'état voulu est déjà atteint (changed=0).;ENCOR ch29 automation ansible
+Simuler un playbook ?;ansible-playbook <fichier> --check --diff.;ENCOR ch29 automation ansible
+Limiter un playbook à un hôte ?;ansible-playbook <fichier> -l <hôte>.;ENCOR ch29 automation ansible
+À quoi sert Jinja2 dans Ansible ?;Générer des configurations à partir de modèles et de variables.;ENCOR ch29 automation ansible
+Où mettre les variables d'un groupe ? d'un hôte ?;group_vars/<groupe>.yml, host_vars/<hôte>.yml.;ENCOR ch29 automation ansible
+Sauvegarder les configurations avec Ansible ?;cisco.ios.ios_config avec backup: true (et backup_options).;ENCOR ch29 automation ansible

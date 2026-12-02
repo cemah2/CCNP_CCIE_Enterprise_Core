@@ -1,0 +1,18 @@
+---
+# Configuration de base identique sur tous les routeurs. Lance-le deux fois : la seconde fois, changed=0 (idempotence).
+- name: Configuration de base NetCorp
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: NTP et syslog vers la toolbox
+      cisco.ios.ios_config:
+        lines:
+          - "ntp server {{ ntp_server }}"
+          - "logging host {{ syslog_server }}"
+          - logging trap informational
+        save_when: modified
+    - name: Bannière MOTD
+      cisco.ios.ios_banner:
+        banner: motd
+        text: "{{ motd }}"
+        state: present

@@ -1,0 +1,12 @@
+---
+# Le style du livre (versions anciennes d'Ansible) : connection: local et modules courts ios_config / ios_command.
+# Ne fonctionne plus tel quel avec ansible-core récent : à comparer avec 03_baseline.yml, pas à lancer.
+- hosts: R1
+  gather_facts: false
+  connection: local
+  tasks:
+    - name: CONFIGURE GIGABITETHERNET2 (exemple du livre adapté)
+      ios_config:
+        lines:
+          - description Configured by ANSIBLE!!!
+        parents: interface Ethernet0/1

@@ -1,0 +1,12 @@
+---
+# Lecture seule : collecter les « facts » (version, modèle, interfaces) de chaque routeur
+- name: Inventaire des routeurs
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Collecter les facts IOS
+      cisco.ios.ios_facts:
+        gather_subset: min
+    - name: Afficher nom, version et image
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} : {{ ansible_net_hostname }} · IOS {{ ansible_net_version }} · {{ ansible_net_image }}"

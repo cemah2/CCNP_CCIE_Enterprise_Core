@@ -51,9 +51,9 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | | [24. Network Assurance](part07-architecture/ch24-network-assurance/README.md) | 🎯 4.1-4.5 | ✅ |
 | **VIII — Security** | [25. Secure Network Access Control](part08-security/ch25-network-access-control/README.md) | 🎯 5.4 · 📘 | ✅ |
 | | [26. Device Access Control & Infrastructure Security](part08-security/ch26-device-security/README.md) | 🎯 5.1-5.2 | ✅ |
-| **IX — SDN** | 27. Virtualization | 🎯 2.1 | 🚧 |
-| | 28. Foundational Network Programmability | 🎯 4.6 · 5.3 · 6.1-6.5 | 🚧 |
-| | 29. Introduction to Automation Tools | 🎯 6.6-6.7 | 🚧 |
+| **IX — SDN** | [27. Virtualization](part09-sdn/ch27-virtualization/README.md) | 🎯 2.1 | ✅ |
+| | [28. Foundational Network Programmability](part09-sdn/ch28-programmability/README.md) | 🎯 4.6 · 5.3 · 6.1-6.5 | ✅ |
+| | [29. Introduction to Automation Tools](part09-sdn/ch29-automation-tools/README.md) | 🎯 6.6-6.7 | ✅ |
 | **Final** | 30. Labs d'intégration NetCorp + examens blancs chronométrés | — | 🚧 |
 | | 31. Module Δ v1.2 (SSM, bidir, MSDP, sécurité des API, TrustSec/MACsec, Catalyst Center IA) | 🎯 | 🚧 |
 

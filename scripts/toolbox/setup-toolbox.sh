@@ -101,7 +101,7 @@ set -e
 python3 -m venv "$TARGET_HOME/.venvs/netcorp"
 source "$TARGET_HOME/.venvs/netcorp/bin/activate"
 pip install -q --upgrade pip wheel
-pip install -q pyyaml jinja2 requests netmiko ncclient xmltodict ttp rich ansible-core
+pip install -q pyyaml jinja2 requests netmiko ncclient xmltodict ttp rich pyang ansible-core
 ansible-galaxy collection install -q cisco.ios cisco.iosxe ansible.netcommon ansible.utils || true
 if [[ $WITH_PYATS -eq 1 ]]; then pip install -q "pyats[library]"; fi
 grep -q 'venvs/netcorp' "$TARGET_HOME/.bashrc" || echo 'source ~/.venvs/netcorp/bin/activate' >> "$TARGET_HOME/.bashrc"

@@ -1,0 +1,28 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Hyperviseur de type 1 ?;Il s'exécute directement sur le matériel (ESXi, KVM, Hyper-V).;ENCOR ch27 virtualization hypervisor
+Hyperviseur de type 2 ?;Il s'exécute comme application sur un OS hôte (VMware Workstation, Fusion, VirtualBox).;ENCOR ch27 virtualization hypervisor
+Proxmox est-il de type 1 ou 2 ?;Type 1 : KVM est intégré au noyau Linux de l'hôte, qui sert d'hyperviseur.;ENCOR ch27 virtualization hypervisor
+Qu'est-ce qu'une machine virtuelle ?;Un ordinateur logiciel avec son propre OS invité, ses vCPU, sa mémoire et ses vNIC, isolé par l'hyperviseur.;ENCOR ch27 virtualization vm
+Différence principale entre VM et conteneur ?;Le conteneur partage le noyau de l'hôte : plus léger et rapide, mais même famille d'OS et isolation moindre.;ENCOR ch27 virtualization containers
+Technologies Linux sous les conteneurs ?;Espaces de noms (isolation) et cgroups (limites de ressources).;ENCOR ch27 virtualization containers
+Moteurs de conteneurs cités par le livre ?;Docker, rkt, Open Container Initiative, LXD, Linux-VServer, conteneurs Windows.;ENCOR ch27 virtualization containers
+Commutateurs virtuels cités par le livre ?;Open vSwitch, vSphere VSS et VDS, Hyper-V Virtual Switch, libvirt.;ENCOR ch27 virtualization vswitch
+Avantage du vSphere Distributed Switch ?;Configuration centralisée et cohérente pour tout un cluster, qui suit les VM en migration à chaud.;ENCOR ch27 virtualization vswitch
+Port d'accès et trunk dans OVS ?;tag=<vlan> pour un port d'accès, trunks=<liste> pour un trunk.;ENCOR ch27 virtualization ovs
+Blocs de l'architecture NFV de l'ETSI ?;NFVI, VNF, VIM, EM, MANO, OSS/BSS.;ENCOR ch27 virtualization nfv
+Rôle du VIM ?;Gérer les ressources de l'NFVI (calcul, stockage, réseau) : OpenStack, vCenter.;ENCOR ch27 virtualization nfv
+Rôle du MANO ?;Orchestrer le cycle de vie des VNF et des services (NFVO, VNFM).;ENCOR ch27 virtualization nfv
+Qu'est-ce qu'une VNF ?;Une fonction réseau logicielle (routeur, pare-feu, WLC…) dans une VM ou un conteneur.;ENCOR ch27 virtualization nfv
+Avantages de NFV ?;Moins de capex et d'opex, mise en service plus rapide, élasticité, ouverture aux fournisseurs logiciels.;ENCOR ch27 virtualization nfv
+Pourquoi les E/S limitent-elles les VNF ?;Interruptions, copies entre espaces noyau et utilisateur et changements de contexte coûtent du CPU par paquet.;ENCOR ch27 virtualization io
+OVS-DPDK ?;OVS dans l'espace utilisateur avec DPDK : polling des cartes, pas d'interruptions, hugepages.;ENCOR ch27 virtualization io
+Inconvénient d'OVS-DPDK ?;Il consomme des cœurs dédiés au polling.;ENCOR ch27 virtualization io
+PCI passthrough ?;Une carte physique attribuée en exclusivité à une VM, qui la pilote directement.;ENCOR ch27 virtualization io
+Limites du PCI passthrough ?;Une carte par VM, pas de partage ni de migration à chaud, IOMMU (VT-d) requis.;ENCOR ch27 virtualization io
+SR-IOV ?;Une carte (PF) découpée en Virtual Functions attribuées directement à plusieurs VM.;ENCOR ch27 virtualization io
+VEB ou VEPA ?;VEB : la carte commute le trafic entre ses VF. VEPA : elle l'envoie au switch externe qui le renvoie.;ENCOR ch27 virtualization io
+MANO de Cisco ENFV ?;Catalyst Center (anciennement DNA Center).;ENCOR ch27 virtualization enfv
+Qu'est-ce que NFVIS ?;L'OS d'hébergement de Cisco ENFV : Linux, KVM, vSwitch, API et Zero Touch Provisioning.;ENCOR ch27 virtualization enfv
+Matériel de Cisco ENFV ?;ENCS 5400, Catalyst 8200 uCPE, serveurs UCS.;ENCOR ch27 virtualization enfv

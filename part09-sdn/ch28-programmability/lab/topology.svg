@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1100" height="520" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 28 — Programmer le réseau : RESTCONF et NETCONF sur un Catalyst 8000V</text>
+<text x="24" y="56" font-size="13" fill="#475569">API nord / sud · REST et codes HTTP · JSON, XML, YAML · YANG · NETCONF (TCP 830) · RESTCONF (HTTPS) · Python</text>
+<rect x="40" y="110" width="420" height="370" rx="14" fill="#f1f5f9" fill-opacity="0.45" stroke="#475569" stroke-dasharray="6,4"/>
+<text x="52" y="130" font-size="12.5" font-weight="700" fill="#334155">Réseau de gestion hors bande 192.168.250.0/24</text>
+<line x1="560.0" y1="300.0" x2="160.0" y2="300.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="560.0" y1="300.0" x2="900.0" y2="300.0" stroke="#ea580c" stroke-width="3.0"/>
+<text class="halo" x="508.0" y="295.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<text class="halo" x="222.0" y="295.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">pnet1</text>
+<rect x="301.8" y="289.5" width="116.4" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="360.0" y="304.5" font-size="11" text-anchor="middle" fill="#0f172a">192.168.250.1/24</text>
+<text class="halo" x="612.0" y="313.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi2</text>
+<text class="halo" x="848.0" y="313.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="687.8" y="289.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="730.0" y="304.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.2.0/24</text>
+<g transform="translate(160,300)"><path d="M-30,10 C-42,10 -42,-8 -28,-8 C-28,-22 -8,-24 -2,-14 C4,-26 26,-22 24,-8 C40,-8 40,10 28,10 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/></g>
+<text class="halo" x="160" y="338.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">CLOUD1</text>
+<text class="halo" x="160" y="353.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Cloud1 → toolbox</text>
+<text class="halo" x="160" y="366.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">192.168.250.10</text>
+<text class="halo" x="160" y="380.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Python · curl · Postman · ncclient</text>
+<g transform="translate(560,300)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="560" y="228.5" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="560" y="243.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Catalyst 8000V</text>
+<text class="halo" x="560" y="257.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.1</text>
+<text class="halo" x="560" y="270.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">RESTCONF 443 · NETCONF 830</text>
+<g transform="translate(900,300)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="900" y="242.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R2</text>
+<text class="halo" x="900" y="257.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">voisin OSPF</text>
+<text class="halo" x="900" y="270.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.2</text>
+<line x1="24" y1="494" x2="54" y2="494" stroke="#64748b" stroke-width="2.0"/><text x="62" y="498" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<line x1="178.39999999999998" y1="494" x2="208.39999999999998" y2="494" stroke="#ea580c" stroke-width="3.0"/><text x="216.39999999999998" y="498" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<text x="1076" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch28</text>
+</svg>

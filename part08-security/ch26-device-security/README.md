@@ -381,4 +381,4 @@ python3 scripts/lab.py check part08-security/ch26-device-security
 ## 13. Pour aller plus loin
 
 - ⬅️ [Chapitre 25 — Secure Network Access Control](../ch25-network-access-control/README.md)
-- ➡️ Partie IX — SDN (chapitre 27) *(à venir)*
+- ➡️ [Chapitre 27 — Virtualization](../../part09-sdn/ch27-virtualization/README.md)

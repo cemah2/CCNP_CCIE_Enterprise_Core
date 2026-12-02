@@ -1,0 +1,11 @@
+# Connexion SSH « sans agent » aux équipements IOS / IOS XE (collection cisco.ios)
+ansible_connection: ansible.netcommon.network_cli
+ansible_network_os: cisco.ios.ios
+ansible_user: ansible
+# Le mot de passe vient de l'environnement (export ANSIBLE_NET_PASS=…) ; valeur du lab par défaut
+ansible_password: "{{ lookup('env', 'ANSIBLE_NET_PASS') | default('NetCorpAnsible1', true) }}"
+
+# Données communes utilisées par les playbooks
+ntp_server: 192.168.250.10
+syslog_server: 192.168.250.10
+motd: "Acces reserve au personnel autorise de NetCorp"

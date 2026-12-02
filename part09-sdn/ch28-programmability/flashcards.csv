@@ -1,0 +1,34 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Limites de la CLI pour l'automatisation ?;Sortie non structurée et difficile à analyser, pas de validation ni de transaction, un équipement à la fois.;ENCOR ch28 programmability api
+API nord ?;Interface entre un contrôleur et les applications au-dessus (souvent REST).;ENCOR ch28 programmability api
+API sud ?;Interface entre le contrôleur et les équipements (NETCONF, RESTCONF, OpenFlow, SNMP, CLI).;ENCOR ch28 programmability api
+Verbes HTTP du CRUD ?;Create POST (ou PUT), Read GET, Update PUT ou PATCH, Delete DELETE.;ENCOR ch28 programmability rest
+PUT ou PATCH ?;PUT remplace l'objet entier, PATCH ne modifie que les champs envoyés.;ENCOR ch28 programmability rest
+Code HTTP 201 ?;Created : la ressource a été créée.;ENCOR ch28 programmability rest
+Code HTTP 204 ?;No Content : succès sans corps de réponse.;ENCOR ch28 programmability rest
+401 ou 403 ?;401 : non authentifié (identifiants absents ou faux). 403 : authentifié mais pas autorisé.;ENCOR ch28 programmability rest
+Code HTTP 404 ?;Not Found : la ressource demandée n'existe pas.;ENCOR ch28 programmability rest
+Pourquoi dit-on REST sans état ?;Chaque requête contient tout ce qu'il faut (authentification, paramètres), le serveur ne garde pas de contexte de session.;ENCOR ch28 programmability rest
+JSON : objet et tableau ?;Objet : { "clé": valeur }. Tableau : [ valeur, valeur ].;ENCOR ch28 programmability formats
+Format de données de NETCONF ?;XML.;ENCOR ch28 programmability formats
+Formats de RESTCONF ?;JSON ou XML (application/yang-data+json ou +xml).;ENCOR ch28 programmability formats
+Qu'est-ce que YANG ?;Un langage de modélisation des données de configuration et d'état des équipements.;ENCOR ch28 programmability yang
+Modèles YANG natifs ou ouverts ?;Natifs : propres au fournisseur (Cisco-IOS-XE-native). Ouverts : standards (IETF, OpenConfig).;ENCOR ch28 programmability yang
+Transport et port de NETCONF ?;SSH, TCP 830.;ENCOR ch28 programmability netconf
+Couches de NETCONF ?;Contenu, opérations, messages (RPC), transport.;ENCOR ch28 programmability netconf
+get ou get-config ?;get-config : configuration d'un datastore. get : configuration et données d'état.;ENCOR ch28 programmability netconf
+Opérations NETCONF de verrouillage ?;lock et unlock (sur un datastore).;ENCOR ch28 programmability netconf
+Datastores NETCONF ?;running, candidate (validé par commit), startup.;ENCOR ch28 programmability netconf
+Transport de RESTCONF ?;HTTPS.;ENCOR ch28 programmability restconf
+Activer NETCONF et RESTCONF sur IOS XE ?;netconf-yang et restconf, avec ip http secure-server, AAA et un compte de privilège 15.;ENCOR ch28 programmability iosxe
+Vérifier NETCONF sur IOS XE ?;show netconf-yang status (et show platform software yang-management process).;ENCOR ch28 programmability iosxe
+Forme d'une URL RESTCONF ?;https://<hôte>/restconf/data/<module>:<conteneur>/<liste>=<clé>.;ENCOR ch28 programmability restconf
+Authentification à l'API de Catalyst Center ?;POST sur l'API de jeton en Basic, puis jeton dans l'en-tête X-Auth-Token.;ENCOR ch28 programmability catalyst-center
+Authentification à l'API de SD-WAN Manager ?;POST de j_username et j_password sur /j_security_check (cookie JSESSIONID), puis jeton XSRF pour les modifications.;ENCOR ch28 programmability sdwan
+Que signifient trois guillemets en Python ?;Une chaîne sur plusieurs lignes ou une docstring.;ENCOR ch28 programmability python
+Qu'est-ce qu'un dictionnaire Python ?;Une collection de paires clé : valeur entre accolades.;ENCOR ch28 programmability python
+Définir une fonction en Python ?;def nom(paramètres): puis un bloc indenté, avec return pour renvoyer une valeur.;ENCOR ch28 programmability python
+Que propose Cisco DevNet ?;Documentation des API, parcours d'apprentissage, sandboxes, communauté, événements, exemples de code.;ENCOR ch28 programmability devnet
+Trois bonnes pratiques de sécurité des API ?;HTTPS, comptes à moindre privilège, jetons à durée limitée (et secrets hors du code, ACL, journalisation).;ENCOR ch28 programmability security

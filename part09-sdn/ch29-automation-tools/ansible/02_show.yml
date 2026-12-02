@@ -1,0 +1,19 @@
+---
+# Lancer des commandes show et exploiter leur sortie
+- name: État OSPF
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Voisins OSPF
+      cisco.ios.ios_command:
+        commands:
+          - show ip ospf neighbor
+      register: ospf
+    - name: Afficher la sortie
+      ansible.builtin.debug:
+        var: ospf.stdout_lines[0]
+    - name: Vérifier qu'il y a au moins un voisin FULL
+      ansible.builtin.assert:
+        that: "'FULL' in ospf.stdout[0]"
+        fail_msg: "{{ inventory_hostname }} n'a aucun voisin OSPF FULL"
+        success_msg: "{{ inventory_hostname }} a au moins un voisin FULL"

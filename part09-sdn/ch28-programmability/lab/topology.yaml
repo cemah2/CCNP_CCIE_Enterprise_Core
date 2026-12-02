@@ -1,0 +1,22 @@
+# Topologie du lab — Chapitre 28 : Foundational Network Programmability Concepts
+# La toolbox (192.168.250.10, Cloud1) joue le client d'API : Python, curl, Postman, ncclient.
+title: "Chapitre 28 — Programmer le réseau : RESTCONF et NETCONF sur un Catalyst 8000V"
+subtitle: "API nord / sud · REST et codes HTTP · JSON, XML, YAML · YANG · NETCONF (TCP 830) · RESTCONF (HTTPS) · Python"
+footer: "CCNP_CCIE_Enterprise_Core · ch28"
+canvas: {width: 1100, height: 520}
+
+eve:
+  lab: ch28-programmability
+  description: "Workbook ENCOR ch28 — RESTCONF, NETCONF, YANG, Python"
+
+zones:
+  - {label: "Réseau de gestion hors bande 192.168.250.0/24", x: 40, y: 110, w: 420, h: 370, color: "#f1f5f9", stroke: "#475569"}
+
+nodes:
+  CLOUD1: {kind: cloud1, role: cloud, x: 160, y: 300, label: below, info: ["Cloud1 → toolbox", "192.168.250.10", "Python · curl · Postman · ncclient"]}
+  R1: {kind: c8000v, role: router, x: 560, y: 300, label: above, info: ["Catalyst 8000V", "Lo0 10.255.255.1", "RESTCONF 443 · NETCONF 830"]}
+  R2: {kind: iol-l3, role: router, x: 900, y: 300, label: above, info: ["voisin OSPF", "Lo0 10.255.255.2"]}
+
+links:
+  - {a: R1, ai: Gi1, b: CLOUD1, bi: pnet1, style: access, label: "192.168.250.1/24"}
+  - {a: R1, ai: Gi2, b: R2, bi: e0/0, style: routed, label: "10.1.2.0/24"}

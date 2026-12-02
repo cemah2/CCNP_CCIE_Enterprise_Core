@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "NetCorp — Chapitre 28 (RESTCONF sur R1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Variables : host (192.168.250.1), user, pass. Désactive « SSL certificate verification » dans les réglages de Postman (certificat auto-signé du lab)."
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{pass}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "192.168.250.1"
+    },
+    {
+      "key": "user",
+      "value": "api"
+    },
+    {
+      "key": "pass",
+      "value": "NetCorpApi1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Nom d'hôte (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/Cisco-IOS-XE-native:native/hostname",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "Cisco-IOS-XE-native:native",
+            "hostname"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Interfaces (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/ietf-interfaces:interfaces",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "ietf-interfaces:interfaces"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Interfaces opérationnelles (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/ietf-interfaces:interfaces-state",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "ietf-interfaces:interfaces-state"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Créer Loopback100 (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/ietf-interfaces:interfaces/interface=Loopback100",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "ietf-interfaces:interfaces",
+            "interface=Loopback100"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ietf-interfaces:interface\": {\n    \"name\": \"Loopback100\",\n    \"description\": \"Cree par Postman\",\n    \"type\": \"iana-if-type:softwareLoopback\",\n    \"enabled\": true,\n    \"ietf-ip:ipv4\": {\n      \"address\": [\n        {\n          \"ip\": \"10.100.100.1\",\n          \"netmask\": \"255.255.255.255\"\n        }\n      ]\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Supprimer Loopback100 (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/ietf-interfaces:interfaces/interface=Loopback100",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "ietf-interfaces:interfaces",
+            "interface=Loopback100"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Sévérité des logs monitor (GET, exemple du livre)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yang-data+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yang-data+json"
+          }
+        ],
+        "url": {
+          "raw": "https://{{host}}/restconf/data/Cisco-IOS-XE-native:native/logging/monitor/severity",
+          "protocol": "https",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "restconf",
+            "data",
+            "Cisco-IOS-XE-native:native",
+            "logging",
+            "monitor",
+            "severity"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+---
+# Sauvegarde des configurations sur la toolbox (dossier backups/)
+- name: Sauvegarde
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Récupérer la running-config
+      cisco.ios.ios_config:
+        backup: true
+        backup_options:
+          dir_path: ./backups
+          filename: "{{ inventory_hostname }}.cfg"
