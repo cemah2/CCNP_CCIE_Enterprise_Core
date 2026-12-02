@@ -47,9 +47,9 @@ Ce tableau indique où chaque item est traité. Source : [Cisco — 350-401 ENCO
 | | 6.5 Codes de réponse REST (Catalyst Center, RESTCONF) | 28 | ch. 28 |
 | | 6.6 Applets EEM | 29 | ch. 29 |
 | | 6.7 Outils avec agent / sans agent | 29 | ch. 29 (Ansible en pratique) |
-| **Hors v1.2 (📘)** | Sans-fil (RF, déploiement, roaming, authentification, dépannage) | 17-21 | ch. 17-21, version allégée |
+| **Hors v1.2 (📘)** | Sans-fil (RF, déploiement, roaming, authentification, dépannage) | 17-21 | ch. 17-21, traités en entier |
 | | 802.1X / MAB / WebAuth en tant qu'items de configuration | 25 | ch. 25 (gardé : utile en pratique et au CCIE EI) |
 
-## Module « Δ v1.2 » (à venir, partie finale)
+## Module « Δ v1.2 » (partie finale)
 
-Ce module couvre ce que la v1.2 ajoute et que le livre traite peu ou pas : PIM SSM, PIM bidir, MSDP, sécurité des API REST, TrustSec et MACsec (description), Catalyst Center et ses workflows d'IA, et le vocabulaire « Catalyst SD-WAN » (Manager, Controller, Validator).
+Ce module couvre ce que la v1.2 ajoute et que le livre traite peu ou pas : PIM SSM, PIM bidir, MSDP, sécurité des API REST, TrustSec et MACsec (description), Catalyst Center et ses workflows d'IA, et le vocabulaire « Catalyst SD-WAN » (Manager, Controller, Validator). → [Chapitre 31 — Module Δ v1.2](../part10-final/ch31-delta-v12/README.md)

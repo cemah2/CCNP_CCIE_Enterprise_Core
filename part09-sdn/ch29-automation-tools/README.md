@@ -317,4 +317,4 @@ python3 scripts/lab.py check part09-sdn/ch29-automation-tools
 ## 13. Pour aller plus loin
 
 - ⬅️ [Chapitre 28 — Foundational Network Programmability Concepts](../ch28-programmability/README.md)
-- ➡️ Partie finale : labs d'intégration et examens blancs (chapitre 30), module Δ v1.2 (chapitre 31) *(à venir)*
+- ➡️ [Chapitre 30 — Lab d'intégration et examens blancs](../../part10-final/ch30-integration/README.md) · [Chapitre 31 — Module Δ v1.2](../../part10-final/ch31-delta-v12/README.md)

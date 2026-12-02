@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 680" width="1250" height="680" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1250" height="680" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 31 — Δ v1.2 : multicast entre deux domaines (MSDP) et Bidir-PIM</text>
+<text x="24" y="56" font-size="13" fill="#475569">deux domaines PIM-SM · RP statiques · MSDP entre RP · Bidir-PIM (RP 10.255.1.1, 239.2.0.0/16) · SSM sans RP ni MSDP</text>
+<rect x="30" y="110" width="640" height="530" rx="14" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-dasharray="6,4"/>
+<text x="42" y="130" font-size="12.5" font-weight="700" fill="#334155">Domaine PIM siège — RP 10.255.255.1 (ASM 239.1.0.0/16) · RP bidir 10.255.1.1 (239.2.0.0/16)</text>
+<rect x="700" y="110" width="520" height="530" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="712" y="130" font-size="12.5" font-weight="700" fill="#334155">Domaine PIM agence 1 — RP 10.255.255.3</text>
+<line x1="110.0" y1="230.0" x2="330.0" y2="350.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="110.0" y1="480.0" x2="330.0" y2="350.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="330.0" y1="350.0" x2="560.0" y2="350.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="560.0" y1="350.0" x2="820.0" y2="350.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="820.0" y1="350.0" x2="1040.0" y2="350.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="1040.0" y1="510.0" x2="1040.0" y2="350.0" stroke="#64748b" stroke-width="2.0"/>
+<text class="halo" x="146.1" y="263.9" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="280.0" y="337.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="168.2" y="279.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="220.0" y="294.5" font-size="11" text-anchor="middle" fill="#0f172a">172.16.30.0/24</text>
+<text class="halo" x="152.5" y="469.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="289.8" y="388.2" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<rect x="168.2" y="404.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="220.0" y="419.5" font-size="11" text-anchor="middle" fill="#0f172a">172.16.10.0/24</text>
+<text class="halo" x="382.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="508.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="402.8" y="339.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="445.0" y="354.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.2.0/24</text>
+<text class="halo" x="612.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="768.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="625.4" y="339.5" width="129.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="690.0" y="354.5" font-size="11" text-anchor="middle" fill="#0f172a">MSDP · 10.1.3.0/24</text>
+<text class="halo" x="872.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="988.0" y="363.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="887.8" y="339.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="930.0" y="354.5" font-size="11" text-anchor="middle" fill="#0f172a">10.3.4.0/24</text>
+<text class="halo" x="1049.0" y="470.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="1049.0" y="406.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="988.2" y="419.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="1040.0" y="434.5" font-size="11" text-anchor="middle" fill="#0f172a">172.17.10.0/24</text>
+<g transform="translate(110,230)"><rect x="-18" y="-24" width="36" height="48" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/><rect x="-13" y="-19" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-16" r="1.6" fill="#22c55e"/><rect x="-13" y="-9" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-6" r="1.6" fill="#22c55e"/><rect x="-13" y="1" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="4" r="1.6" fill="#22c55e"/><rect x="-13" y="11" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="14" r="1.6" fill="#22c55e"/></g>
+<text class="halo" x="110" y="270.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">SRC1</text>
+<text class="halo" x="110" y="285.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">source</text>
+<text class="halo" x="110" y="298.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.16.30.50</text>
+<g transform="translate(110,480)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="110" y="516.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">PC1</text>
+<text class="halo" x="110" y="531.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">récepteur bidir</text>
+<text class="halo" x="110" y="544.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.16.10.11 · 239.2.2.2</text>
+<g transform="translate(330,350)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="330" y="292.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R2</text>
+<text class="halo" x="330" y="307.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">premier et dernier saut</text>
+<text class="halo" x="330" y="320.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.2</text>
+<g transform="translate(560,350)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="560" y="292.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="560" y="307.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">RP siège + RP bidir</text>
+<text class="halo" x="560" y="320.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.1 · Lo1 10.255.1.1</text>
+<g transform="translate(820,350)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="820" y="292.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R3</text>
+<text class="halo" x="820" y="307.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">RP agence</text>
+<text class="halo" x="820" y="320.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.3</text>
+<g transform="translate(1040,350)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1040" y="292.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R4</text>
+<text class="halo" x="1040" y="307.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">dernier saut</text>
+<text class="halo" x="1040" y="320.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.4</text>
+<g transform="translate(1040,510)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="1040" y="546.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">PC2</text>
+<text class="halo" x="1040" y="561.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">récepteur</text>
+<text class="halo" x="1040" y="574.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.17.10.11</text>
+<text class="halo" x="1040" y="588.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">239.1.1.1 · SSM 232.1.1.1</text>
+<line x1="24" y1="654" x2="54" y2="654" stroke="#64748b" stroke-width="2.0"/><text x="62" y="658" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<line x1="178.39999999999998" y1="654" x2="208.39999999999998" y2="654" stroke="#ea580c" stroke-width="3.0"/><text x="216.39999999999998" y="658" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="339.4" y1="654" x2="369.4" y2="654" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="377.4" y="658" font-size="11.5" fill="#334155">WAN / Internet</text>
+<text x="1226" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch31</text>
+</svg>

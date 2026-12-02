@@ -54,8 +54,8 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | **IX — SDN** | [27. Virtualization](part09-sdn/ch27-virtualization/README.md) | 🎯 2.1 | ✅ |
 | | [28. Foundational Network Programmability](part09-sdn/ch28-programmability/README.md) | 🎯 4.6 · 5.3 · 6.1-6.5 | ✅ |
 | | [29. Introduction to Automation Tools](part09-sdn/ch29-automation-tools/README.md) | 🎯 6.6-6.7 | ✅ |
-| **Final** | 30. Labs d'intégration NetCorp + examens blancs chronométrés | — | 🚧 |
-| | 31. Module Δ v1.2 (SSM, bidir, MSDP, sécurité des API, TrustSec/MACsec, Catalyst Center IA) | 🎯 | 🚧 |
+| **Final** | [30. Lab d'intégration NetCorp + examens blancs chronométrés](part10-final/ch30-integration/README.md) | 🎯 tous domaines | ✅ |
+| | [31. Module Δ v1.2 (SSM, bidir, MSDP, sécurité des API, TrustSec/MACsec, Catalyst Center IA)](part10-final/ch31-delta-v12/README.md) | 🎯 3.3.d · 4.5 · 5.3 · 5.4 | ✅ |
 
 ## Structure d'un chapitre
 

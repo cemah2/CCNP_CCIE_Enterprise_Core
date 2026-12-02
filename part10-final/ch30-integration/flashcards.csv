@@ -1,0 +1,25 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Ordre de construction du lab d'intégration ?;VLAN/trunks/Po1/STP → SVI/HSRP/OSPF → BGP/NAT → GRE/IPsec → NTP/SSH. Valider chaque couche avant la suivante.;ch30 méthode
+Pourquoi aligner racine STP et HSRP actif d'un VLAN ?;Chemin L2 direct vers la passerelle active, sans traverser le lien inter-distribution.;ch30 hsrp stp
+HSRP : priorité 110, track decrement 20, l'autre à 100. Le lien suivi tombe ?;110 − 20 = 90 < 100 : l'autre routeur préempte (s'il a preempt) et devient actif.;ch30 hsrp
+Quel attribut BGP choisit la sortie d'un AS vers deux FAI ?;La local preference (plus grande = préférée), posée en entrée sur les routes d'un FAI.;ch30 bgp
+Comment influencer l'entrée du trafic dans l'AS ?;AS-path prepend sur les annonces vers le FAI à éviter (et MED vers un même AS voisin).;ch30 bgp
+Pourquoi filtrer les annonces vers les FAI avec une prefix-list ?;N'annoncer que le préfixe public : ne pas devenir AS de transit ni divulguer l'interne.;ch30 bgp
+Pourquoi une route statique vers Null0 pour 203.0.113.0/24 ?;La commande network n'annonce un préfixe que s'il existe exactement dans la table de routage.;ch30 bgp
+default-information originate (OSPF) sans mot-clé always : condition ?;Une route par défaut doit être présente dans la table (ici apprise par BGP).;ch30 ospf
+Trois éléments d'un PAT vers une adresse publique de pool ?;ACL des sources inside, pool d'une adresse, ip nat inside source list … pool … overload, + rôles inside/outside.;ch30 nat
+Internet KO pour tous alors que BGP est établi : premier suspect ?;Le NAT : ip nat outside manquant, ACL fausse ou préfixe public non annoncé.;ch30 nat dépannage
+Tunnel GRE up/up mais aucun trafic, IPsec en échec : pourquoi l'interface est-elle up ?;Sans keepalive, GRE est up dès que la source est up et la destination routable.;ch30 gre ipsec
+Cause du message « recursive routing » sur un tunnel ?;La destination du tunnel est apprise à travers le tunnel lui-même.;ch30 gre
+Pourquoi le mode transport pour GRE over IPsec ?;GRE fournit déjà l'en-tête IP externe : on évite un second en-tête (20 octets).;ch30 ipsec
+Pourquoi ip mtu 1400 et ip tcp adjust-mss 1360 sur un tunnel GRE/IPsec ?;Laisser la place aux en-têtes GRE et ESP sur un lien à 1500, MSS = MTU − 40.;ch30 gre mtu
+Agence avec route par défaut par le tunnel : que faut-il pour l'underlay ?;Une route vers la destination du tunnel hors tunnel (route hôte statique vers le FAI).;ch30 gre
+Pourquoi un seul serveur NTP interne synchronisé sur l'extérieur ?;Hiérarchie : une seule dépendance externe, strates cohérentes, horodatage homogène.;ch30 ntp
+Quatre étapes pour SSH v2 seul sur IOS ?;ip domain name, crypto key generate rsa modulus 2048, ip ssh version 2, line vty : login local + transport input ssh.;ch30 ssh
+Budget temps à l'examen d'après le livre ?;Environ une minute par question en moyenne, les questions simples dégagent du temps.;ch30 examen
+Plan de révision du livre (deux étapes) ?;Revoir sujets clés et quiz de début de chapitre, puis s'entraîner sur le moteur d'examens.;ch30 examen
+Objectif du workbook aux examens blancs ?;80 % sur plusieurs tirages, aucun domaine sous 70 %.;ch30 examen
+Poids des domaines ENCOR v1.2 ?;Architecture 15, Virtualisation 10, Infrastructure 30, Assurance 10, Sécurité 20, Automatisation et IA 15.;ch30 blueprint
+Suivi HSRP de la ligne : quelle panne ne détecte-t-il pas ?;Une perte d'adjacence ou de route en amont avec le lien up (ex. passive-interface), préférer un track de route.;ch30 hsrp dépannage

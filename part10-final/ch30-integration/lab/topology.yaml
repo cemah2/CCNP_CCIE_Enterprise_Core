@@ -1,0 +1,44 @@
+# Lab d'intégration NetCorp — Chapitre 30
+# Siège (campus L2/L3, double FAI en BGP, NAT) + agence 1 (GRE/IPsec, OSPF dans le tunnel, sortie Internet par le siège).
+# FAI1 et FAI2 FOURNIS PRÊTS ; tout le reste se construit en cinq « journées ».
+title: "Chapitre 30 — Lab d'intégration : le réseau NetCorp de bout en bout"
+subtitle: "VLAN, trunks, LACP, RSTP, HSRP · OSPF · eBGP double FAI (local-pref, prepend) · PAT · GRE over IPsec · NTP, SSH"
+footer: "CCNP_CCIE_Enterprise_Core · ch30"
+canvas: {width: 1360, height: 820}
+
+eve:
+  lab: ch30-integration-netcorp
+  description: "Workbook ENCOR ch30 — lab d'intégration NetCorp (siège, agence, deux FAI)"
+
+zones:
+  - {label: "Siège — AS 65001 · OSPF area 0 · VLAN 10 DATA / 20 VOICE", x: 30, y: 100, w: 650, h: 680, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "Internet", x: 710, y: 100, w: 380, h: 500, color: "#dcfce7", stroke: "#16a34a"}
+  - {label: "Agence 1", x: 1110, y: 100, w: 230, h: 680, color: "#fef9c3", stroke: "#ca8a04"}
+
+nodes:
+  HQ-PC1: {kind: iol-host, role: host, x: 200, y: 690, label: below, info: ["VLAN 10", "172.16.10.11"]}
+  HQ-PC2: {kind: iol-host, role: host, x: 460, y: 690, label: below, info: ["VLAN 20", "172.16.20.11"]}
+  HQ-ACC1: {kind: iol-l2, role: switch, x: 330, y: 570, label: left, info: ["accès"]}
+  HQ-DSW1: {kind: iol-l2, role: mlswitch, x: 200, y: 400, label: left, info: ["Lo0 10.255.255.101", ".252 · racine VLAN 10"]}
+  HQ-DSW2: {kind: iol-l2, role: mlswitch, x: 470, y: 400, label: right, info: ["Lo0 10.255.255.102", ".253 · racine VLAN 20"]}
+  HQ-EDGE1: {kind: iol-l3, role: router, x: 330, y: 230, label: above, info: ["Lo0 10.255.255.1", "BGP 65001 · PAT 203.0.113.1", "Tunnel0 172.31.11.1"]}
+  ISP1: {kind: iol-l3, role: router, x: 860, y: 230, label: above, info: ["FAI1 · AS 64501", "Lo1 198.51.100.1/24"]}
+  ISP2: {kind: iol-l3, role: router, x: 860, y: 480, label: below, info: ["FAI2 · AS 64502", "Lo1 192.0.2.1/24"]}
+  BR1-RTR: {kind: iol-l3, role: router, x: 1225, y: 360, label: below, label_dy: 16, label_dx: 30, info: ["Lo0 10.255.255.11", "Tunnel0 172.31.11.2"]}
+  BR1-PC1: {kind: iol-host, role: host, x: 1225, y: 620, label: below, info: ["172.17.10.11"]}
+
+links:
+  - {a: HQ-PC1, ai: e0/0, b: HQ-ACC1, bi: e0/2, style: access}
+  - {a: HQ-PC2, ai: e0/0, b: HQ-ACC1, bi: e0/3, style: access}
+  - {a: HQ-ACC1, ai: e0/0, b: HQ-DSW1, bi: e0/0, style: trunk}
+  - {a: HQ-ACC1, ai: e0/1, b: HQ-DSW2, bi: e0/0, style: trunk}
+  - {a: HQ-DSW1, ai: e0/1, b: HQ-DSW2, bi: e0/1, style: trunk, label: "Po1"}
+  - {a: HQ-DSW1, ai: e0/2, b: HQ-DSW2, bi: e0/2, style: trunk}
+  - {a: HQ-DSW1, ai: e0/3, b: HQ-EDGE1, bi: e0/0, style: routed, label: "10.1.101.0/24"}
+  - {a: HQ-DSW2, ai: e0/3, b: HQ-EDGE1, bi: e0/1, style: routed, label: "10.1.102.0/24"}
+  - {a: HQ-EDGE1, ai: e0/2, b: ISP1, bi: e0/0, style: wan, label: "100.64.1.0/30"}
+  - {a: HQ-EDGE1, ai: e0/3, b: ISP2, bi: e0/0, style: wan, label: "100.64.2.0/30"}
+  - {a: ISP1, ai: e0/1, b: ISP2, bi: e0/1, style: wan, label: "100.64.12.0/30"}
+  - {a: ISP1, ai: e0/2, b: BR1-RTR, bi: e0/0, style: wan, label: "100.64.11.0/30"}
+  - {a: BR1-RTR, ai: e0/1, b: BR1-PC1, bi: e0/0, style: access, label: "172.17.10.0/24"}
+  - {a: HQ-EDGE1, ai: "", b: BR1-RTR, bi: "", style: tunnel, eve: false, label: "Tunnel0 GRE/IPsec 172.31.11.0/30"}

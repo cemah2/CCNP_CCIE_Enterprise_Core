@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 820" width="1360" height="820" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1360" height="820" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 30 — Lab d&#x27;intégration : le réseau NetCorp de bout en bout</text>
+<text x="24" y="56" font-size="13" fill="#475569">VLAN, trunks, LACP, RSTP, HSRP · OSPF · eBGP double FAI (local-pref, prepend) · PAT · GRE over IPsec · NTP, SSH</text>
+<rect x="30" y="100" width="650" height="680" rx="14" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-dasharray="6,4"/>
+<text x="42" y="120" font-size="12.5" font-weight="700" fill="#334155">Siège — AS 65001 · OSPF area 0 · VLAN 10 DATA / 20 VOICE</text>
+<rect x="710" y="100" width="380" height="500" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="722" y="120" font-size="12.5" font-weight="700" fill="#334155">Internet</text>
+<rect x="1110" y="100" width="230" height="680" rx="14" fill="#fef9c3" fill-opacity="0.45" stroke="#ca8a04" stroke-dasharray="6,4"/>
+<text x="1122" y="120" font-size="12.5" font-weight="700" fill="#334155">Agence 1</text>
+<line x1="200.0" y1="690.0" x2="330.0" y2="570.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="460.0" y1="690.0" x2="330.0" y2="570.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="330.0" y1="570.0" x2="200.0" y2="400.0" stroke="#2563eb" stroke-width="4.0"/>
+<line x1="330.0" y1="570.0" x2="470.0" y2="400.0" stroke="#2563eb" stroke-width="4.0"/>
+<line x1="200.0" y1="383.0" x2="470.0" y2="383.0" stroke="#2563eb" stroke-width="4.0"/>
+<line x1="200.0" y1="417.0" x2="470.0" y2="417.0" stroke="#2563eb" stroke-width="4.0"/>
+<line x1="200.0" y1="400.0" x2="330.0" y2="230.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="470.0" y1="400.0" x2="330.0" y2="230.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="330.0" y1="230.0" x2="860.0" y2="230.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="330.0" y1="230.0" x2="860.0" y2="480.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="860.0" y1="230.0" x2="860.0" y2="480.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="860.0" y1="230.0" x2="1225.0" y2="360.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="1225.0" y1="360.0" x2="1225.0" y2="620.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="330.0" y1="230.0" x2="1225.0" y2="360.0" stroke="#db2777" stroke-width="2.5" stroke-dasharray="3,4"/>
+<text class="halo" x="238.4" y="670.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="296.4" y="617.2" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="433.8" y="657.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="375.8" y="604.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="304.3" y="525.6" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="240.0" y="441.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="371.3" y="538.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="442.6" y="451.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="254.0" y="396.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="416.0" y="396.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="318.4" y="372.5" width="33.2" height="21" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+<text x="335.0" y="387.5" font-size="11" text-anchor="middle" fill="#0f172a">Po1</text>
+<text class="halo" x="254.0" y="430.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="416.0" y="430.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="240.0" y="366.6" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="305.6" y="280.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="216.4" y="304.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="265.0" y="319.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.101.0/24</text>
+<text class="halo" x="442.6" y="356.6" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="370.0" y="268.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="351.4" y="304.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="400.0" y="319.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.102.0/24</text>
+<text class="halo" x="382.0" y="243.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="808.0" y="243.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="546.4" y="219.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="595.0" y="234.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.1.0/30</text>
+<text class="halo" x="373.2" y="264.3" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="809.1" y="470.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="546.4" y="344.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="595.0" y="359.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.2.0/30</text>
+<text class="halo" x="851.0" y="286.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="851.0" y="432.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="808.2" y="344.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="860.0" y="359.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.12.0/30</text>
+<text class="halo" x="906.0" y="259.9" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="1173.0" y="355.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="990.7" y="284.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="1042.5" y="299.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.11.0/30</text>
+<text class="halo" x="1216.0" y="416.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="1216.0" y="580.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="1173.2" y="479.5" width="103.6" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="1225.0" y="494.5" font-size="11" text-anchor="middle" fill="#0f172a">172.17.10.0/24</text>
+<rect x="668.1" y="284.5" width="218.8" height="21" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
+<text x="777.5" y="299.5" font-size="11" text-anchor="middle" fill="#0f172a">Tunnel0 GRE/IPsec 172.31.11.0/30</text>
+<g transform="translate(200,690)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="200" y="726.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">HQ-PC1</text>
+<text class="halo" x="200" y="741.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">VLAN 10</text>
+<text class="halo" x="200" y="754.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.16.10.11</text>
+<g transform="translate(460,690)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="460" y="726.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">HQ-PC2</text>
+<text class="halo" x="460" y="741.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">VLAN 20</text>
+<text class="halo" x="460" y="754.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.16.20.11</text>
+<g transform="translate(330,570)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0f766e" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/></g>
+<text class="halo" x="288" y="567.2" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">HQ-ACC1</text>
+<text class="halo" x="288" y="582.2" font-size="11" font-weight="400" text-anchor="end" fill="#334155">accès</text>
+<g transform="translate(200,400)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0e7490" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/><circle cx="24" cy="-16" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="1"/><text x="24" y="-12.5" font-size="10" font-weight="700" text-anchor="middle" fill="#1f2937" font-family="Segoe UI, Helvetica, Arial, sans-serif">L3</text></g>
+<text class="halo" x="158" y="390.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">HQ-DSW1</text>
+<text class="halo" x="158" y="405.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">Lo0 10.255.255.101</text>
+<text class="halo" x="158" y="419.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">.252 · racine VLAN 10</text>
+<g transform="translate(470,400)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0e7490" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/><circle cx="24" cy="-16" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="1"/><text x="24" y="-12.5" font-size="10" font-weight="700" text-anchor="middle" fill="#1f2937" font-family="Segoe UI, Helvetica, Arial, sans-serif">L3</text></g>
+<text class="halo" x="512" y="390.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">HQ-DSW2</text>
+<text class="halo" x="512" y="405.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Lo0 10.255.255.102</text>
+<text class="halo" x="512" y="419.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">.253 · racine VLAN 20</text>
+<g transform="translate(330,230)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="330" y="158.5" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">HQ-EDGE1</text>
+<text class="halo" x="330" y="173.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.1</text>
+<text class="halo" x="330" y="187.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">BGP 65001 · PAT 203.0.113.1</text>
+<text class="halo" x="330" y="200.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Tunnel0 172.31.11.1</text>
+<g transform="translate(860,230)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="860" y="172.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">ISP1</text>
+<text class="halo" x="860" y="187.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">FAI1 · AS 64501</text>
+<text class="halo" x="860" y="200.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<g transform="translate(860,480)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="860" y="517.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">ISP2</text>
+<text class="halo" x="860" y="532.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">FAI2 · AS 64502</text>
+<text class="halo" x="860" y="545.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 192.0.2.1/24</text>
+<g transform="translate(1225,360)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1255" y="413.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">BR1-RTR</text>
+<text class="halo" x="1255" y="428.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.11</text>
+<text class="halo" x="1255" y="441.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Tunnel0 172.31.11.2</text>
+<g transform="translate(1225,620)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="1225" y="656.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">BR1-PC1</text>
+<text class="halo" x="1225" y="671.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">172.17.10.11</text>
+<line x1="24" y1="794" x2="54" y2="794" stroke="#64748b" stroke-width="2.0"/><text x="62" y="798" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<line x1="178.39999999999998" y1="794" x2="208.39999999999998" y2="794" stroke="#2563eb" stroke-width="4.0"/><text x="216.39999999999998" y="798" font-size="11.5" fill="#334155">Trunk 802.1Q</text>
+<line x1="319.59999999999997" y1="794" x2="349.59999999999997" y2="794" stroke="#ea580c" stroke-width="3.0"/><text x="357.59999999999997" y="798" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="480.59999999999997" y1="794" x2="510.59999999999997" y2="794" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="518.5999999999999" y="798" font-size="11.5" fill="#334155">WAN / Internet</text>
+<line x1="635.0" y1="794" x2="665.0" y2="794" stroke="#db2777" stroke-width="2.5" stroke-dasharray="3,4"/><text x="673.0" y="798" font-size="11.5" fill="#334155">Tunnel / overlay</text>
+<text x="1336" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch30</text>
+</svg>

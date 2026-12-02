@@ -1,0 +1,1222 @@
+# Examens blancs — chapitre 30. Format : voir examen.py
+version: 1
+description: Banque de questions originales (workbook CCNP/CCIE Enterprise Core). Ne reproduit aucune question du livre ni de l'examen.
+poids_domaines:
+  1: 15
+  2: 10
+  3: 30
+  4: 10
+  5: 20
+  6: 15
+domaines:
+  1: Architecture
+  2: Virtualisation
+  3: Infrastructure
+  4: Network Assurance
+  5: Sécurité
+  6: Automatisation et IA
+questions:
+- id: Q001
+  domaine: 1
+  chapitre: 22
+  question: Un campus d'un seul bâtiment compte six switchs d'accès et une paire de switchs qui assure à la fois l'agrégation et la connexion au WAN. Quel design est-ce ?
+  choix:
+  - Trois niveaux
+  - Cœur replié (deux niveaux)
+  - Leaf–spine
+  - Campus simplifié avec VSS
+  reponses:
+  - 1
+  explication: 'La distribution assure aussi le rôle de cœur : c''est le design à deux niveaux dit « cœur replié ».'
+- id: Q002
+  domaine: 1
+  chapitre: 22
+  question: Pourquoi aligner la racine STP d'un VLAN et la passerelle HSRP active de ce VLAN sur le même switch de distribution ?
+  choix:
+  - Pour que HSRP converge plus vite
+  - Pour éviter que le trafic traverse inutilement le lien entre les deux distributions
+  - Parce que HSRP l'impose
+  - Pour réduire la taille de la table MAC
+  reponses:
+  - 1
+  explication: Sinon les trames montent vers la racine puis traversent le lien inter-distribution pour atteindre la passerelle active.
+- id: Q003
+  domaine: 1
+  chapitre: 22
+  question: Quels avantages apporte un bloc d'accès routé par rapport à un accès L2 en boucle ? (Choisir deux réponses.)
+  choix:
+  - Plus besoin de FHRP
+  - Les VLAN peuvent s'étendre sur plusieurs switchs d'accès
+  - Tous les uplinks sont utilisés (ECMP)
+  - STP devient obligatoire
+  reponses:
+  - 0
+  - 2
+  explication: La passerelle est sur le switch d'accès (pas de FHRP) et les deux uplinks routés sont utilisés ; en revanche les VLAN ne s'étendent plus.
+- id: Q004
+  domaine: 1
+  chapitre: 22
+  question: Lors d'une bascule de RP, quel mécanisme garde l'état des adjacences de routage sur le RP de secours, sans rien demander aux voisins ?
+  choix:
+  - NSF seul
+  - Graceful Restart
+  - NSR
+  - BFD
+  reponses:
+  - 2
+  explication: 'NSR recopie l''état de contrôle (adjacences, sessions TCP) : les voisins ne voient rien, même s''ils ne connaissent pas GR.'
+- id: Q005
+  domaine: 1
+  chapitre: 22
+  question: Un voisin « GR-aware » doit-il disposer de deux processeurs de routage ?
+  choix:
+  - Oui, sinon il ne peut pas aider
+  - Non, il lui suffit de comprendre les extensions GR
+  - Oui, et SSO doit être activé
+  - Seulement en OSPF
+  reponses:
+  - 1
+  explication: Un helper GR continue simplement d'envoyer le trafic pendant la bascule du voisin ; il n'a pas besoin de redondance interne.
+- id: Q006
+  domaine: 1
+  chapitre: 23
+  question: Quel protocole fournit le plan de contrôle d'une fabric SD-Access ?
+  choix:
+  - VXLAN
+  - LISP
+  - IS-IS
+  - TrustSec
+  reponses:
+  - 1
+  explication: LISP (Map-Server / Map-Resolver) associe les EID aux RLOC ; VXLAN est le plan de données, IS-IS l'underlay recommandé.
+- id: Q007
+  domaine: 1
+  chapitre: 23
+  question: Quel champ d'un en-tête VXLAN-GPO transporte le SGT ?
+  choix:
+  - VNI
+  - Group Policy ID
+  - Instance ID
+  - Flags I
+  reponses:
+  - 1
+  explication: VXLAN-GPO ajoute un Group Policy ID de 16 bits qui porte le Scalable Group Tag.
+- id: Q008
+  domaine: 1
+  chapitre: 23
+  question: Dans SD-Access, quel nœud relie la fabric aux réseaux extérieurs en traduisant VRF et SGT ?
+  choix:
+  - Edge node
+  - Control plane node
+  - Border node
+  - Intermediate node
+  reponses:
+  - 2
+  explication: Le border node (PxTR) fait la frontière avec le réseau traditionnel, le data center ou Internet.
+- id: Q009
+  domaine: 1
+  chapitre: 23
+  question: Qu'est-ce qu'une passerelle anycast en SD-Access ?
+  choix:
+  - Une adresse de RP partagée
+  - La même SVI (IP et MAC) configurée sur tous les edges pour un host pool
+  - Une route par défaut annoncée par le border
+  - Un HSRP entre deux edges
+  reponses:
+  - 1
+  explication: 'Tous les edges portent la même passerelle : un terminal garde son adresse et sa passerelle où qu''il se branche.'
+- id: Q010
+  domaine: 1
+  chapitre: 23
+  question: Quel composant Catalyst SD-WAN est le premier contacté par un nouveau WAN Edge et détecte les NAT ?
+  choix:
+  - SD-WAN Manager
+  - SD-WAN Controller
+  - SD-WAN Validator
+  - SD-WAN Analytics
+  reponses:
+  - 2
+  explication: Le Validator (ex-vBond) authentifie, détecte le NAT et oriente vers Controller et Manager.
+- id: Q011
+  domaine: 1
+  chapitre: 23
+  question: Quel protocole les WAN Edge utilisent-ils avec le SD-WAN Controller pour échanger routes, TLOC et clés ?
+  choix:
+  - BGP
+  - OMP
+  - BFD
+  - NETCONF
+  reponses:
+  - 1
+  explication: OMP, proche de BGP, transporte routes de service, TLOC, clés et politiques dans des tunnels DTLS ou TLS.
+- id: Q012
+  domaine: 1
+  chapitre: 23
+  question: Que mesure BFD sur les tunnels SD-WAN, et à quoi cela sert-il ?
+  choix:
+  - La bande passante, pour le QoS
+  - La perte, la latence et la gigue, pour Application-Aware Routing
+  - Le MTU, pour la fragmentation
+  - Le nombre de sauts, pour le TTL
+  reponses:
+  - 1
+  explication: Les sessions BFD permanentes mesurent perte, latence et gigue ; AAR choisit le tunnel qui respecte le SLA de l'application.
+- id: Q013
+  domaine: 1
+  chapitre: 23
+  question: Un WAN Edge a deux transports, couleurs biz-internet et mpls ; la couleur mpls est configurée avec restrict. Avec quels TLOC ce transport mpls forme-t-il des tunnels ?
+  choix:
+  - Tous les TLOC
+  - Uniquement les TLOC de couleur mpls
+  - Uniquement les TLOC privés
+  - 'Aucun : restrict désactive le transport'
+  reponses:
+  - 1
+  explication: restrict limite les tunnels aux TLOC de la même couleur.
+- id: Q014
+  domaine: 1
+  chapitre: 14
+  question: Dans une politique MQC, quelle action garantit un débit minimal à une classe en cas de congestion ?
+  choix:
+  - police
+  - bandwidth
+  - priority
+  - shape average
+  reponses:
+  - 1
+  explication: bandwidth réserve un minimum (CBWFQ) ; priority crée une file prioritaire (LLQ) limitée ; police et shape limitent.
+- id: Q015
+  domaine: 1
+  chapitre: 14
+  question: Un paquet voix est marqué DSCP EF. Quelle valeur décimale cela représente-t-il ?
+  choix:
+  - '34'
+  - '40'
+  - '46'
+  - '48'
+  reponses:
+  - 2
+  explication: EF = 101110 = 46.
+- id: Q016
+  domaine: 2
+  chapitre: 27
+  question: Quel hyperviseur s'exécute comme une application au-dessus d'un système d'exploitation hôte ?
+  choix:
+  - Type 1
+  - Type 2
+  - KVM
+  - ESXi
+  reponses:
+  - 1
+  explication: Le type 2 (VMware Workstation, Fusion, VirtualBox) est hébergé par un OS ; le type 1 tourne directement sur le matériel.
+- id: Q017
+  domaine: 2
+  chapitre: 27
+  question: Quelle affirmation sur les conteneurs est exacte ?
+  choix:
+  - Chaque conteneur embarque son propre noyau
+  - Ils partagent le noyau de l'hôte
+  - Ils exigent un hyperviseur de type 2
+  - Ils ne peuvent pas avoir d'adresse IP
+  reponses:
+  - 1
+  explication: Les conteneurs partagent le noyau de l'hôte (espaces de noms, cgroups), d'où leur légèreté.
+- id: Q018
+  domaine: 2
+  chapitre: 27
+  question: Quelle technique découpe une carte réseau physique en Virtual Functions attribuées directement à plusieurs VM ?
+  choix:
+  - OVS-DPDK
+  - PCI passthrough
+  - SR-IOV
+  - VEPA
+  reponses:
+  - 2
+  explication: SR-IOV expose une PF et des VF ; le PCI passthrough donne la carte entière à une seule VM.
+- id: Q019
+  domaine: 2
+  chapitre: 27
+  question: Dans l'architecture NFV de l'ETSI, quel bloc gère les ressources de calcul, stockage et réseau de l'infrastructure ?
+  choix:
+  - VNF
+  - EM
+  - VIM
+  - OSS/BSS
+  reponses:
+  - 2
+  explication: Le VIM (OpenStack, vCenter) gère l'NFVI ; le MANO orchestre le cycle de vie des VNF.
+- id: Q020
+  domaine: 2
+  chapitre: 6
+  question: Deux clients utilisent le même réseau 10.0.0.0/24 sur un même routeur. Quelle technologie isole leurs tables de routage ?
+  choix:
+  - PBR
+  - VRF
+  - GRE
+  - HSRP
+  reponses:
+  - 1
+  explication: Une VRF crée une table de routage séparée ; les adresses peuvent se recouvrir.
+- id: Q021
+  domaine: 2
+  chapitre: 16
+  question: Un tunnel GRE monte puis tombe toutes les minutes avec le message « recursive routing ». Cause la plus probable ?
+  choix:
+  - MTU trop petit
+  - La destination du tunnel est apprise à travers le tunnel lui-même
+  - Clé IPsec différente
+  - Keepalive désactivé
+  reponses:
+  - 1
+  explication: 'Si l''IGP du tunnel annonce le réseau de l''extrémité, la route vers la destination passe par le tunnel : boucle récursive.'
+- id: Q022
+  domaine: 2
+  chapitre: 16
+  question: Quel en-tête IPsec assure la confidentialité des données ?
+  choix:
+  - AH
+  - ESP
+  - IKE
+  - GRE
+  reponses:
+  - 1
+  explication: ESP chiffre (et peut authentifier) ; AH n'assure que l'intégrité et l'authentification.
+- id: Q023
+  domaine: 2
+  chapitre: 16
+  question: Avec un tunnel VTI statique, quelle commande remplace le mode GRE ?
+  choix:
+  - tunnel mode gre ip
+  - tunnel mode ipsec ipv4
+  - crypto map VTI
+  - tunnel protection gre
+  reponses:
+  - 1
+  explication: La VTI utilise tunnel mode ipsec ipv4 et tunnel protection ipsec profile.
+- id: Q024
+  domaine: 2
+  chapitre: 16
+  question: Dans LISP, que représente un RLOC ?
+  choix:
+  - L'adresse d'un terminal
+  - L'adresse de l'ITR/ETR qui dessert le terminal
+  - L'identifiant de VRF
+  - Le Map-Server
+  reponses:
+  - 1
+  explication: EID = identité du terminal, RLOC = localisation (routeur de bordure du site LISP).
+- id: Q025
+  domaine: 2
+  chapitre: 16
+  question: Quel port UDP utilise VXLAN ?
+  choix:
+  - '4341'
+  - '4342'
+  - '4789'
+  - '500'
+  reponses:
+  - 2
+  explication: 'VXLAN : UDP 4789 ; LISP données 4341, contrôle 4342 ; IKE 500.'
+- id: Q026
+  domaine: 3
+  chapitre: 5
+  question: 'Deux switchs : l''un en switchport mode dynamic auto, l''autre en dynamic auto. Résultat ?'
+  choix:
+  - Trunk
+  - Accès
+  - Err-disabled
+  - Trunk seulement si VTP est en serveur
+  reponses:
+  - 1
+  explication: 'Deux ports auto attendent chacun que l''autre propose : le lien reste en accès.'
+- id: Q027
+  domaine: 3
+  chapitre: 5
+  question: Un trunk 802.1Q a le VLAN natif 999 d'un côté et 1 de l'autre. Conséquence typique ?
+  choix:
+  - Le trunk ne monte pas
+  - Messages de VLAN natif incohérent, trafic non étiqueté mélangé entre VLAN 1 et 999
+  - Les VLAN étiquetés ne passent plus
+  - Le port passe en err-disabled
+  reponses:
+  - 1
+  explication: Le trunk fonctionne mais le trafic natif passe d'un VLAN à l'autre ; CDP et PVST+ signalent l'incohérence.
+- id: Q028
+  domaine: 3
+  chapitre: 5
+  question: Quels couples de modes forment un EtherChannel LACP ? (Choisir deux réponses.)
+  choix:
+  - active / passive
+  - passive / passive
+  - active / active
+  - on / active
+  reponses:
+  - 0
+  - 2
+  explication: Au moins un côté doit être active ; on ne négocie pas et ne s'associe pas avec LACP.
+- id: Q029
+  domaine: 3
+  chapitre: 5
+  question: Un membre d'EtherChannel a un VLAN autorisé différent des autres. Que se passe-t-il ?
+  choix:
+  - Il est suspendu du bundle
+  - Il porte seul ce VLAN
+  - Le Port-channel passe down
+  - Rien
+  reponses:
+  - 0
+  explication: Les membres doivent avoir des paramètres identiques ; le port incohérent est suspendu.
+- id: Q030
+  domaine: 3
+  chapitre: 2
+  question: Quel switch devient racine STP ?
+  choix:
+  - La plus haute priorité
+  - Le plus petit Bridge ID (priorité puis MAC)
+  - La plus haute adresse MAC
+  - Le switch avec le plus de ports
+  reponses:
+  - 1
+  explication: 'Le Bridge ID le plus petit gagne : priorité d''abord, puis adresse MAC.'
+- id: Q031
+  domaine: 3
+  chapitre: 3
+  question: Que fait BPDU Guard quand il reçoit une BPDU sur un port PortFast ?
+  choix:
+  - Il ignore la BPDU
+  - Il met le port en err-disabled
+  - Il bloque le port en root-inconsistent
+  - Il change la priorité du port
+  reponses:
+  - 1
+  explication: BPDU Guard désactive le port (err-disabled) ; Root Guard le met en root-inconsistent.
+- id: Q032
+  domaine: 3
+  chapitre: 3
+  question: Sur quels ports place-t-on Root Guard ?
+  choix:
+  - Ports vers les terminaux
+  - Ports désignés vers des switchs qui ne doivent jamais devenir racine
+  - Port racine
+  - Ports en trunk vers le cœur uniquement
+  reponses:
+  - 1
+  explication: Root Guard protège la position de la racine sur les ports désignés vers l'aval.
+- id: Q033
+  domaine: 3
+  chapitre: 4
+  question: En MST, que doivent avoir en commun deux switchs pour appartenir à la même région ?
+  choix:
+  - Le même nom, le même numéro de révision et la même table VLAN → instance
+  - La même priorité
+  - Le même nombre d'instances seulement
+  - Le même switch racine
+  reponses:
+  - 0
+  explication: Nom, révision et correspondance VLAN-instance doivent être identiques.
+- id: Q034
+  domaine: 3
+  chapitre: 7
+  question: Quelle métrique composite EIGRP utilise-t-il par défaut (K1 = K3 = 1) ?
+  choix:
+  - Bande passante et délai
+  - Bande passante, délai, charge et fiabilité
+  - Coût
+  - Nombre de sauts
+  reponses:
+  - 0
+  explication: Avec les K-values par défaut, seules la bande passante minimale et la somme des délais comptent.
+- id: Q035
+  domaine: 3
+  chapitre: 7
+  question: Qu'est-ce qu'un feasible successor en EIGRP ?
+  choix:
+  - Le meilleur chemin
+  - Un chemin de secours dont la reported distance est inférieure à la feasible distance
+  - Un voisin en état active
+  - Un chemin de même métrique
+  reponses:
+  - 1
+  explication: La condition de faisabilité (RD < FD) garantit un secours sans boucle, utilisable immédiatement.
+- id: Q036
+  domaine: 3
+  chapitre: 8
+  question: Deux routeurs OSPF sur un lien Ethernet restent en état EXSTART/EXCHANGE. Cause la plus probable ?
+  choix:
+  - Aire différente
+  - Hello différent
+  - MTU différent
+  - Mot de passe différent
+  reponses:
+  - 2
+  explication: Une incohérence de MTU bloque l'échange des DBD.
+- id: Q037
+  domaine: 3
+  chapitre: 8
+  question: Quel type de réseau OSPF supprime l'élection de DR/BDR sur un lien Ethernet entre deux routeurs ?
+  choix:
+  - broadcast
+  - point-to-point
+  - non-broadcast
+  - point-to-multipoint non-broadcast
+  reponses:
+  - 1
+  explication: 'En point-to-point, pas de DR ni de BDR : adjacence plus rapide.'
+- id: Q038
+  domaine: 3
+  chapitre: 9
+  question: Sur quel routeur configure-t-on area 1 range 172.16.112.0 255.255.254.0 ?
+  choix:
+  - Un routeur interne de l'aire 1
+  - Un ABR de l'aire 1
+  - Un ASBR
+  - N'importe quel routeur de l'aire 0
+  reponses:
+  - 1
+  explication: Le résumé inter-aires se fait sur l'ABR (summary-address sur l'ASBR pour les externes).
+- id: Q039
+  domaine: 3
+  chapitre: 9
+  question: Quelle zone n'accepte ni LSA de type 3 (sauf une route par défaut) ni LSA de type 5 ?
+  choix:
+  - Stub
+  - Totally stubby
+  - NSSA
+  - Backbone
+  reponses:
+  - 1
+  explication: Totally stubby (stub no-summary sur l'ABR) ne garde que la route par défaut.
+- id: Q040
+  domaine: 3
+  chapitre: 10
+  question: Dans OSPFv3, comment active-t-on le protocole sur une interface ?
+  choix:
+  - network dans le processus
+  - ospfv3 <pid> ipv6 area <aire> sous l'interface
+  - ipv6 enable seulement
+  - router-id sous l'interface
+  reponses:
+  - 1
+  explication: OSPFv3 s'active par interface, pas par la commande network.
+- id: Q041
+  domaine: 3
+  chapitre: 11
+  question: Deux voisins eBGP directement connectés restent en état Active. Cause possible ?
+  choix:
+  - Mauvais AS distant configuré
+  - local-preference absente
+  - Pas de network
+  - next-hop-self absent
+  reponses:
+  - 0
+  explication: Un remote-as faux (ou une adresse fausse, une ACL sur TCP 179) empêche la session de s'établir.
+- id: Q042
+  domaine: 3
+  chapitre: 12
+  question: Quel attribut BGP, local à l'AS, influence le chemin de sortie ? Plus grand = préféré.
+  choix:
+  - MED
+  - AS-path
+  - Local preference
+  - Weight
+  reponses:
+  - 2
+  explication: La local preference est diffusée dans l'AS (iBGP) ; le weight est local au routeur.
+- id: Q043
+  domaine: 3
+  chapitre: 12
+  question: Comment influencer le trafic entrant vers votre AS depuis un fournisseur précis ?
+  choix:
+  - Local preference
+  - Weight
+  - AS-path prepend vers les autres fournisseurs
+  - next-hop-self
+  reponses:
+  - 2
+  explication: Allonger l'AS-path annoncé aux autres fournisseurs rend le chemin direct préféré.
+- id: Q044
+  domaine: 3
+  chapitre: 12
+  question: Dans l'algorithme de choix du meilleur chemin BGP sur Cisco, quel critère est examiné en premier ?
+  choix:
+  - Local preference
+  - Weight
+  - AS-path le plus court
+  - Origin
+  reponses:
+  - 1
+  explication: Weight (propre à Cisco) vient avant la local preference.
+- id: Q045
+  domaine: 3
+  chapitre: 6
+  question: Quelle fonction envoie vers un autre next-hop le trafic d'une source donnée, indépendamment de la table de routage ?
+  choix:
+  - VRF
+  - PBR
+  - OSPF
+  - HSRP
+  reponses:
+  - 1
+  explication: Le Policy-Based Routing applique une route-map sur l'interface d'entrée.
+- id: Q046
+  domaine: 3
+  chapitre: 15
+  question: Quelle est la strate NTP d'un routeur synchronisé sur un serveur de strate 2 ?
+  choix:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  reponses:
+  - 2
+  explication: 'Chaque saut ajoute 1 : serveur strate 2 → client strate 3.'
+- id: Q047
+  domaine: 3
+  chapitre: 15
+  question: Quel protocole d'horloge vise une précision inférieure à la microseconde, avec horloge grand-maître et horodatage matériel ?
+  choix:
+  - NTPv4
+  - SNTP
+  - PTP (IEEE 1588)
+  - SNMP
+  reponses:
+  - 2
+  explication: PTP élit une grand-maître (BMCA) et s'appuie sur l'horodatage matériel.
+- id: Q048
+  domaine: 3
+  chapitre: 15
+  question: Quelle commande traduit tout un réseau interne derrière l'adresse de l'interface externe ?
+  choix:
+  - ip nat inside source static
+  - ip nat inside source list ACL interface Gi0/0 overload
+  - ip nat outside source list
+  - ip nat pool sans overload
+  reponses:
+  - 1
+  explication: Le PAT (overload) partage une adresse en distinguant les ports.
+- id: Q049
+  domaine: 3
+  chapitre: 15
+  question: En HSRP version 2, quelle est l'adresse multicast des Hello ?
+  choix:
+  - 224.0.0.2
+  - 224.0.0.18
+  - 224.0.0.102
+  - 224.0.0.10
+  reponses:
+  - 2
+  explication: 'HSRPv1 : 224.0.0.2 ; HSRPv2 : 224.0.0.102 (UDP 1985) ; VRRP : 224.0.0.18.'
+- id: Q050
+  domaine: 3
+  chapitre: 15
+  question: Quelle est la différence de préemption par défaut entre HSRP et VRRP ?
+  choix:
+  - Aucune
+  - HSRP préempte par défaut, VRRP non
+  - VRRP préempte par défaut, HSRP non
+  - Aucun des deux ne préempte
+  reponses:
+  - 2
+  explication: VRRP est préemptif par défaut ; HSRP demande standby preempt.
+- id: Q051
+  domaine: 3
+  chapitre: 13
+  question: À quoi sert la vérification RPF en multicast ?
+  choix:
+  - Choisir le RP
+  - Vérifier qu'un paquet arrive par l'interface qui mène à la source (ou au RP) et éviter les boucles
+  - Authentifier les récepteurs
+  - Limiter la bande passante
+  reponses:
+  - 1
+  explication: Le RPF accepte un paquet multicast seulement s'il arrive par l'interface du chemin retour vers sa source.
+- id: Q052
+  domaine: 3
+  chapitre: 13
+  question: Quelle plage d'adresses et quelle version d'IGMP utilise SSM ?
+  choix:
+  - 239.0.0.0/8 et IGMPv2
+  - 232.0.0.0/8 et IGMPv3
+  - 224.0.0.0/24 et IGMPv1
+  - 233.0.0.0/8 et IGMPv2
+  reponses:
+  - 1
+  explication: 'SSM : 232/8, avec des rapports IGMPv3 (S,G).'
+- id: Q053
+  domaine: 3
+  chapitre: 31
+  question: Quelle affirmation sur Bidir-PIM est exacte ?
+  choix:
+  - Il crée des états (S,G) pour chaque source
+  - Il n'utilise que des états (*,G) et un DF par segment
+  - Il n'a pas besoin de RP
+  - Il exige MSDP
+  reponses:
+  - 1
+  explication: Bidir-PIM utilise un seul arbre partagé bidirectionnel ; le DF évite les boucles.
+- id: Q054
+  domaine: 3
+  chapitre: 31
+  question: Quel est le rôle de MSDP ?
+  choix:
+  - Élire le RP
+  - Annoncer les sources actives d'un domaine PIM aux RP des autres domaines
+  - Remplacer IGMP
+  - Transporter le flux multicast entre domaines
+  reponses:
+  - 1
+  explication: MSDP échange des Source-Active (TCP 639) entre RP ; le flux suit ensuite l'arbre PIM.
+- id: Q055
+  domaine: 3
+  chapitre: 13
+  question: Un récepteur rejoint (172.16.30.50, 232.1.1.1). De quoi le réseau a-t-il besoin ?
+  choix:
+  - D'un RP et de MSDP
+  - D'IGMPv3 sur le LAN du récepteur et de PIM-SM avec la plage SSM
+  - D'Auto-RP
+  - De PIM-DM
+  reponses:
+  - 1
+  explication: 'En SSM le dernier saut construit directement l''arbre (S,G) : ni RP ni MSDP.'
+- id: Q056
+  domaine: 4
+  chapitre: 24
+  question: Un ping étendu avec le bit DF et 1500 octets renvoie M. Signification ?
+  choix:
+  - Destination injoignable
+  - Fragmentation nécessaire mais interdite (MTU plus petit sur le chemin)
+  - Délai dépassé
+  - Paquet modifié
+  reponses:
+  - 1
+  explication: 'M indique un ICMP « fragmentation needed » : un lien a un MTU plus petit.'
+- id: Q057
+  domaine: 4
+  chapitre: 24
+  question: Avec logging trap warnings, quels niveaux sont envoyés au serveur syslog ?
+  choix:
+  - 4 seulement
+  - 0 à 4
+  - 4 à 7
+  - 0 à 7
+  reponses:
+  - 1
+  explication: Un niveau inclut tous les niveaux plus graves (numéros plus petits).
+- id: Q058
+  domaine: 4
+  chapitre: 24
+  question: Quel niveau de sécurité SNMPv3 assure l'authentification et le chiffrement ?
+  choix:
+  - noAuthNoPriv
+  - authNoPriv
+  - authPriv
+  - privOnly
+  reponses:
+  - 2
+  explication: authPriv = authentification (SHA) + chiffrement (AES).
+- id: Q059
+  domaine: 4
+  chapitre: 24
+  question: Dans Flexible NetFlow, quelle commande définit les champs qui distinguent deux flux ?
+  choix:
+  - collect
+  - match
+  - exporter
+  - cache timeout
+  reponses:
+  - 1
+  explication: Les champs match sont les clés ; collect relève des informations sans créer de nouveaux flux.
+- id: Q060
+  domaine: 4
+  chapitre: 24
+  question: Il faut copier le trafic d'un port vers un analyseur situé dans un autre site, à travers un réseau routé. Quelle technologie ?
+  choix:
+  - SPAN local
+  - RSPAN
+  - ERSPAN
+  - VACL
+  reponses:
+  - 2
+  explication: ERSPAN encapsule les copies dans GRE et les route ; RSPAN exige un VLAN de couche 2 de bout en bout.
+- id: Q061
+  domaine: 4
+  chapitre: 24
+  question: Que faut-il configurer sur la cible d'une opération IP SLA udp-jitter ?
+  choix:
+  - ip sla responder
+  - ip sla schedule
+  - track
+  - snmp-server
+  reponses:
+  - 0
+  explication: 'La cible doit répondre et horodater : ip sla responder.'
+- id: Q062
+  domaine: 4
+  chapitre: 24
+  question: Quelle combinaison pilote une route statique avec IP SLA ?
+  choix:
+  - ip route … track N, avec track N ip sla X reachability
+  - ip route … sla X
+  - ip sla X route
+  - route-map avec match ip sla
+  reponses:
+  - 0
+  explication: L'objet suivi relie l'opération IP SLA à la route statique.
+- id: Q063
+  domaine: 4
+  chapitre: 24
+  question: Pourquoi utiliser debug avec une ACL ou une condition sur un équipement de production ?
+  choix:
+  - Pour activer le debug plus vite
+  - Pour limiter la sortie au trafic utile et protéger le CPU
+  - Pour que le debug survive au redémarrage
+  - Pour envoyer le debug en syslog
+  reponses:
+  - 1
+  explication: Un debug trop large peut saturer le CPU ; on filtre et on écrit dans le tampon.
+- id: Q064
+  domaine: 4
+  chapitre: 31
+  question: Quelle fonction de Catalyst Center s'appuie sur des lignes de base apprises propres à chaque réseau pour détecter des anomalies ?
+  choix:
+  - Network Time Travel
+  - AI Network Analytics
+  - Plug and Play
+  - SWIM
+  reponses:
+  - 1
+  explication: AI Network Analytics apprend des lignes de base et détecte les écarts, tendances et comparaisons.
+- id: Q065
+  domaine: 4
+  chapitre: 28
+  question: Quelle commande active NETCONF sur IOS XE ?
+  choix:
+  - restconf
+  - netconf-yang
+  - ip http secure-server
+  - netconf ssh
+  reponses:
+  - 1
+  explication: 'netconf-yang (TCP 830) ; RESTCONF : restconf + ip http secure-server.'
+- id: Q066
+  domaine: 5
+  chapitre: 26
+  question: Où placer une ACL standard qui filtre selon la source ?
+  choix:
+  - Au plus près de la source
+  - Au plus près de la destination
+  - Sur toutes les interfaces
+  - Sur les vty uniquement
+  reponses:
+  - 1
+  explication: 'Elle ne regarde que la source : la placer près de la source bloquerait trop de trafic.'
+- id: Q067
+  domaine: 5
+  chapitre: 26
+  question: 'Une ACL contient : 10 permit ip any any, 20 deny tcp any any eq 23. Que devient le Telnet ?'
+  choix:
+  - Bloqué
+  - Autorisé
+  - Bloqué seulement en entrée
+  - Journalisé
+  reponses:
+  - 1
+  explication: 'Première correspondance : la ligne 10 autorise tout.'
+- id: Q068
+  domaine: 5
+  chapitre: 26
+  question: Quel type de mot de passe IOS est réversible et donc à éviter ?
+  choix:
+  - Type 5
+  - Type 7
+  - Type 8
+  - Type 9
+  reponses:
+  - 1
+  explication: Le type 7 (service password-encryption) se déchiffre instantanément ; préférer 8 ou 9.
+- id: Q069
+  domaine: 5
+  chapitre: 26
+  question: Quelle commande limite l'accès des vty aux adresses d'une ACL standard ?
+  choix:
+  - ip access-group VTY in
+  - access-class VTY in
+  - transport input VTY
+  - login access VTY
+  reponses:
+  - 1
+  explication: 'Sous line vty : access-class <acl> in.'
+- id: Q070
+  domaine: 5
+  chapitre: 26
+  question: Quelle différence entre TACACS+ et RADIUS est correcte ?
+  choix:
+  - TACACS+ utilise UDP
+  - RADIUS chiffre tout le paquet
+  - TACACS+ sépare authentification, autorisation et traçabilité
+  - RADIUS autorise chaque commande
+  reponses:
+  - 2
+  explication: TACACS+ (TCP 49) chiffre tout et sépare les trois A ; RADIUS combine authentification et autorisation.
+- id: Q071
+  domaine: 5
+  chapitre: 26
+  question: La liste aaa authentication login VTY group ISE local est configurée. Le serveur répond « mot de passe faux ». Que se passe-t-il ?
+  choix:
+  - La base locale est essayée
+  - L'accès est refusé
+  - L'enable secret est demandé
+  - Le serveur suivant est essayé
+  reponses:
+  - 1
+  explication: Le secours n'intervient qu'en cas d'erreur (serveur injoignable), pas en cas de refus.
+- id: Q072
+  domaine: 5
+  chapitre: 26
+  question: Dans un pare-feu par zones, que devient le trafic entre une interface membre d'une zone et une interface sans zone ?
+  choix:
+  - Autorisé
+  - Bloqué
+  - Inspecté
+  - Autorisé seulement en sortie
+  reponses:
+  - 1
+  explication: Une interface sans zone ne peut pas échanger de trafic avec une interface en zone.
+- id: Q073
+  domaine: 5
+  chapitre: 26
+  question: Quelle action d'une politique de type inspect autorise automatiquement le trafic de retour ?
+  choix:
+  - pass
+  - inspect
+  - drop
+  - police
+  reponses:
+  - 1
+  explication: inspect garde l'état des sessions ; pass est sans état et ne vaut que dans un sens.
+- id: Q074
+  domaine: 5
+  chapitre: 26
+  question: À quoi sert CoPP ?
+  choix:
+  - Limiter le trafic qui traverse le routeur
+  - Protéger le processeur en limitant le trafic destiné au plan de contrôle
+  - Chiffrer le trafic de gestion
+  - Prioriser la voix
+  reponses:
+  - 1
+  explication: CoPP applique une politique MQC au plan de contrôle (service-policy input sous control-plane).
+- id: Q075
+  domaine: 5
+  chapitre: 26
+  question: Quelles mesures font partie du durcissement d'un routeur décrit par le livre ? (Choisir deux réponses.)
+  choix:
+  - Désactiver le proxy ARP sur les interfaces externes
+  - Activer ip http server
+  - Désactiver les redirections ICMP
+  - Activer service config
+  reponses:
+  - 0
+  - 2
+  explication: On désactive proxy ARP, redirections, service config, PAD, MOP, HTTP inutile.
+- id: Q076
+  domaine: 5
+  chapitre: 25
+  question: Quel protocole transporte EAP entre le supplicant et l'authenticator ?
+  choix:
+  - RADIUS
+  - EAPOL
+  - TACACS+
+  - LDAP
+  reponses:
+  - 1
+  explication: EAPOL entre le terminal et le switch ; RADIUS entre le switch et le serveur.
+- id: Q077
+  domaine: 5
+  chapitre: 25
+  question: Quelle méthode EAP n'exige un certificat que du côté serveur et protège les identifiants dans un tunnel TLS ?
+  choix:
+  - EAP-MD5
+  - EAP-TLS
+  - PEAP
+  - MAB
+  reponses:
+  - 2
+  explication: 'PEAP : certificat serveur, tunnel TLS, méthode interne (souvent MSCHAPv2).'
+- id: Q078
+  domaine: 5
+  chapitre: 25
+  question: Quel produit Cisco bloque la résolution DNS des domaines malveillants avant toute connexion ?
+  choix:
+  - Secure Endpoint
+  - Umbrella
+  - Stealthwatch
+  - ESA
+  reponses:
+  - 1
+  explication: Umbrella agit au niveau DNS et en proxy cloud.
+- id: Q079
+  domaine: 5
+  chapitre: 25
+  question: Quelles sont les trois étapes de TrustSec ?
+  choix:
+  - Authentification, autorisation, traçabilité
+  - Classification, propagation, application
+  - Découverte, chiffrement, filtrage
+  - Marquage, file d'attente, ordonnancement
+  reponses:
+  - 1
+  explication: Classification (SGT), propagation (en ligne ou SXP), application (SGACL).
+- id: Q080
+  domaine: 5
+  chapitre: 25
+  question: Que protège MACsec ?
+  choix:
+  - Les sessions TCP de bout en bout
+  - Les trames Ethernet saut par saut (802.1AE)
+  - Le DNS
+  - Les API REST
+  reponses:
+  - 1
+  explication: MACsec chiffre et authentifie les trames entre deux équipements voisins.
+- id: Q081
+  domaine: 5
+  chapitre: 25
+  question: Qu'est-ce qui distingue un NGFW d'un pare-feu à états classique ?
+  choix:
+  - Il ne garde pas d'état
+  - Il contrôle les applications, intègre l'IPS et le filtrage d'URL
+  - Il ne fonctionne qu'en couche 2
+  - Il remplace le routage
+  reponses:
+  - 1
+  explication: Visibilité applicative, IPS, URL, antimalware, identités.
+- id: Q082
+  domaine: 5
+  chapitre: 28
+  question: Quelles pratiques sécurisent une API REST de gestion ? (Choisir deux réponses.)
+  choix:
+  - HTTP sans TLS pour la performance
+  - Jetons à durée de vie limitée
+  - Comptes à moindre privilège (RBAC)
+  - Mot de passe dans le script
+  reponses:
+  - 1
+  - 2
+  explication: HTTPS, jetons courts, RBAC, secrets hors du code, journalisation, limitation de débit.
+- id: Q083
+  domaine: 5
+  chapitre: 28
+  question: Une requête RESTCONF renvoie 401. Signification ?
+  choix:
+  - Ressource introuvable
+  - Non authentifié
+  - Authentifié mais interdit
+  - Erreur du serveur
+  reponses:
+  - 1
+  explication: 401 Unauthorized ; 403 Forbidden ; 404 Not Found.
+- id: Q084
+  domaine: 5
+  chapitre: 25
+  question: Pourquoi MAB est-il moins sûr que 802.1X ?
+  choix:
+  - Il n'utilise pas RADIUS
+  - L'adresse MAC peut être usurpée
+  - Il exige un certificat
+  - Il ne fonctionne qu'en sans-fil
+  reponses:
+  - 1
+  explication: 'Aucun secret n''est vérifié : la MAC sert d''identifiant.'
+- id: Q085
+  domaine: 5
+  chapitre: 25
+  question: Quelle commande permet à un switch d'appliquer le VLAN renvoyé par ISE ?
+  choix:
+  - aaa authentication dot1x default group ISE
+  - aaa authorization network default group ISE
+  - dot1x system-auth-control
+  - mab
+  reponses:
+  - 1
+  explication: Sans aaa authorization network, les attributs d'autorisation (VLAN, ACL) sont ignorés.
+- id: Q086
+  domaine: 6
+  chapitre: 28
+  question: Quel élément Python est un dictionnaire ?
+  choix:
+  - '[''Gi1'', ''Gi2'']'
+  - ('Gi1', 'Gi2')
+  - '{''name'': ''Gi1'', ''enabled'': True}'
+  - '''Gi1, Gi2'''
+  reponses:
+  - 2
+  explication: Un dictionnaire associe des clés à des valeurs entre accolades.
+- id: Q087
+  domaine: 6
+  chapitre: 28
+  question: "Que renvoie la fonction ?\ndef f(itfs):\n    return [i for i in itfs if i['enabled']]"
+  choix:
+  - Le nombre d'interfaces
+  - La liste des interfaces activées
+  - La première interface
+  - True ou False
+  reponses:
+  - 1
+  explication: La compréhension de liste garde les éléments dont 'enabled' vaut True.
+- id: Q088
+  domaine: 6
+  chapitre: 28
+  question: Lequel est un document JSON valide ?
+  choix:
+  - '{''name'': ''R1''}'
+  - '{"name": "R1", "up": true}'
+  - '{name: "R1"}'
+  - '["R1",]'
+  reponses:
+  - 1
+  explication: 'JSON : guillemets doubles, booléens en minuscules, pas de virgule finale.'
+- id: Q089
+  domaine: 6
+  chapitre: 28
+  question: Qu'apporte un langage de modélisation comme YANG ?
+  choix:
+  - Le transport des données
+  - Une structure de données normalisée et validable, indépendante du protocole
+  - Le chiffrement
+  - Une interface graphique
+  reponses:
+  - 1
+  explication: YANG décrit la structure ; NETCONF et RESTCONF transportent les données.
+- id: Q090
+  domaine: 6
+  chapitre: 28
+  question: Quel port et quel transport utilise NETCONF ?
+  choix:
+  - HTTPS 443
+  - SSH 830
+  - TCP 179
+  - UDP 161
+  reponses:
+  - 1
+  explication: NETCONF sur SSH, TCP 830.
+- id: Q091
+  domaine: 6
+  chapitre: 28
+  question: Quelle opération NETCONF lit la configuration et les données d'état ?
+  choix:
+  - get-config
+  - get
+  - edit-config
+  - copy-config
+  reponses:
+  - 1
+  explication: get-config ne lit que la configuration d'un datastore ; get y ajoute l'état.
+- id: Q092
+  domaine: 6
+  chapitre: 28
+  question: Comment une application s'authentifie-t-elle auprès de l'API de Catalyst Center ?
+  choix:
+  - Cookie JSESSIONID via j_security_check
+  - POST Basic sur l'API de jeton, puis en-tête X-Auth-Token
+  - Clé SSH
+  - Certificat client obligatoire
+  reponses:
+  - 1
+  explication: Catalyst Center délivre un jeton ; SD-WAN Manager utilise j_security_check et un cookie de session.
+- id: Q093
+  domaine: 6
+  chapitre: 28
+  question: Une requête PUT RESTCONF crée une interface. Quel code attendre ?
+  choix:
+  - '200'
+  - '201'
+  - '204'
+  - '404'
+  reponses:
+  - 1
+  explication: 201 Created pour une création ; 204 No Content pour une modification sans corps.
+- id: Q094
+  domaine: 6
+  chapitre: 29
+  question: Quel détecteur EEM déclenche une applet quand un message syslog correspond à un motif ?
+  choix:
+  - event cli pattern
+  - event syslog pattern
+  - event timer watchdog
+  - event none
+  reponses:
+  - 1
+  explication: event syslog pattern "<regex>".
+- id: Q095
+  domaine: 6
+  chapitre: 29
+  question: Dans une applet EEM, dans quel ordre s'exécutent les actions 1.0, 10.0, 2.0 ?
+  choix:
+  - 1.0, 2.0, 10.0
+  - 1.0, 10.0, 2.0
+  - 10.0, 2.0, 1.0
+  - Dans l'ordre de saisie
+  reponses:
+  - 1
+  explication: Tri alphanumérique des étiquettes.
+- id: Q096
+  domaine: 6
+  chapitre: 29
+  question: Pourquoi la première action d'une applet est-elle souvent cli command "enable" ?
+  choix:
+  - Pour activer EEM
+  - Parce que l'applet démarre au niveau utilisateur
+  - Pour sauvegarder la configuration
+  - Pour activer le debug
+  reponses:
+  - 1
+  explication: Il faut passer en mode privilégié avant de configurer ou de lancer certaines commandes.
+- id: Q097
+  domaine: 6
+  chapitre: 29
+  question: Quel outil n'utilise pas d'agent sur les équipements gérés ?
+  choix:
+  - Puppet (serveur / agent)
+  - Chef
+  - Ansible
+  - SaltStack avec minions
+  reponses:
+  - 2
+  explication: Ansible se connecte en SSH ou par API ; Puppet Bolt et Salt SSH sont les variantes sans agent des autres.
+- id: Q098
+  domaine: 6
+  chapitre: 29
+  question: 'Associer correctement : playbooks, cookbooks, manifests.'
+  choix:
+  - Ansible, Chef, Puppet
+  - Chef, Puppet, Ansible
+  - Puppet, Ansible, Chef
+  - Ansible, Puppet, Chef
+  reponses:
+  - 0
+  explication: 'Ansible : playbooks ; Chef : cookbooks et recipes ; Puppet : modules et manifests.'
+- id: Q099
+  domaine: 6
+  chapitre: 29
+  question: Un playbook relancé affiche changed=0. Qu'est-ce que cela montre ?
+  choix:
+  - Une erreur de connexion
+  - 'L''idempotence : l''état voulu est déjà atteint'
+  - Que --check était actif
+  - Que l'inventaire est vide
+  reponses:
+  - 1
+  explication: Les modules ne changent rien si la configuration est déjà conforme.
+- id: Q100
+  domaine: 6
+  chapitre: 31
+  question: Quel est le rôle de l'opérateur face aux propositions d'un assistant IA de Catalyst Center ?
+  choix:
+  - 'Aucun : les actions sont toujours appliquées automatiquement'
+  - Valider les propositions avant de les appliquer
+  - Désactiver la télémétrie
+  - Former le modèle avec ses données
+  reponses:
+  - 1
+  explication: L'IA détecte, corrèle et propose ; l'opérateur reste responsable des actions.

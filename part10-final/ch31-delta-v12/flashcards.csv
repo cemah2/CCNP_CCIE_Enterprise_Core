@@ -1,0 +1,26 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Date d'entrée en vigueur d'ENCOR v1.2 ?;Le 19 mars 2026.;ENCOR ch31 delta-v12
+Nouveau nom du domaine 6 en v1.2 ?;Automation and Artificial Intelligence (15 %).;ENCOR ch31 delta-v12
+Que retire la v1.2 par rapport à la v1.1 ?;Le sans-fil et la comparaison des mécanismes de commutation matérielle et logicielle (CEF, CAM, TCAM…).;ENCOR ch31 delta-v12
+Combien d'arbres en Bidir-PIM ?;Un seul arbre partagé bidirectionnel par groupe, enraciné au RP.;ENCOR ch31 delta-v12 bidir
+Quels états crée Bidir-PIM ?;Seulement des (*,G), jamais de (S,G).;ENCOR ch31 delta-v12 bidir
+Rôle du DF en Bidir-PIM ?;Seul routeur d'un segment à transmettre le trafic vers le RP et depuis le RP, élu sur la meilleure métrique vers le RP.;ENCOR ch31 delta-v12 bidir
+Les sources s'enregistrent-elles en Bidir-PIM ?;Non : pas de Register, le trafic remonte directement vers le RP.;ENCOR ch31 delta-v12 bidir
+Configurer un RP bidir ?;ip pim bidir-enable et ip pim rp-address <RP> <ACL> bidir sur tous les routeurs du domaine.;ENCOR ch31 delta-v12 bidir
+Drapeau d'une entrée bidir dans show ip mroute ?;B.;ENCOR ch31 delta-v12 bidir
+Quand choisir Bidir-PIM ?;Beaucoup de sources et de récepteurs (plusieurs-à-plusieurs), pour limiter le nombre d'états.;ENCOR ch31 delta-v12 bidir
+Rôle de MSDP ?;Annoncer les sources actives d'un domaine PIM aux RP des autres domaines.;ENCOR ch31 delta-v12 msdp
+Transport de MSDP ?;TCP 639.;ENCOR ch31 delta-v12 msdp
+Contenu d'un message SA MSDP ?;Adresse de la source, groupe et adresse du RP d'origine.;ENCOR ch31 delta-v12 msdp
+MSDP transporte-t-il les données multicast ?;Non (sauf parfois le premier paquet encapsulé) : le flux suit l'arbre PIM (S,G).;ENCOR ch31 delta-v12 msdp
+Qu'est-ce qu'Anycast RP ?;Plusieurs RP partagent une même adresse, MSDP entre eux synchronise les sources.;ENCOR ch31 delta-v12 msdp
+Pourquoi SSM n'a-t-il pas besoin de MSDP ?;Le récepteur indique la source : l'arbre (S,G) se construit directement, sans RP.;ENCOR ch31 delta-v12 ssm
+Plage et version IGMP de SSM ?;232.0.0.0/8 et IGMPv3.;ENCOR ch31 delta-v12 ssm
+AI Network Analytics ?;Lignes de base apprises propres au réseau, détection d'anomalies et comparaisons entre sites ou avec des réseaux similaires.;ENCOR ch31 delta-v12 catalyst-center
+Machine Reasoning Engine ?;Analyse de cause racine automatisée, fondée sur une base de connaissances, avec étapes de correction proposées.;ENCOR ch31 delta-v12 catalyst-center
+AI Assistant de Catalyst Center ?;Interface en langage naturel pour interroger l'état du réseau, dépanner et obtenir de l'aide, l'opérateur valide les actions.;ENCOR ch31 delta-v12 catalyst-center
+Workflows classiques de Catalyst Center ?;Design, Policy, Provision, Assurance (plus la plateforme et ses API).;ENCOR ch31 delta-v12 catalyst-center
+Nouveaux noms de vManage, vSmart, vBond ?;SD-WAN Manager, SD-WAN Controller, SD-WAN Validator.;ENCOR ch31 delta-v12 sdwan
+Cinq bonnes pratiques de sécurité des API REST ?;HTTPS, jetons courts ou OAuth, RBAC et moindre privilège, limitation de débit, journalisation (et validation des entrées).;ENCOR ch31 delta-v12 api

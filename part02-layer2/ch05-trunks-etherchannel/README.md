@@ -409,5 +409,5 @@ python3 scripts/lab.py check part02-layer2/ch05-trunks-etherchannel
 
 ## 13. Pour aller plus loin
 
-- **Intégration de la partie II** (à venir) : le campus NetCorp complet (MST + protections + EtherChannel + VTP v3) avec des pannes croisées.
-- ➡️ Partie III — Chapitre 6 : IP Routing Essentials *(à venir)*.
+- **Intégration de la partie II** : le campus NetCorp complet avec des pannes croisées est la journée 1 du [chapitre 30](../../part10-final/ch30-integration/README.md).
+- ➡️ [Partie III — Chapitre 6 : IP Routing Essentials](../../part03-routing/ch06-routing-essentials/README.md)
