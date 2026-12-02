@@ -1,0 +1,46 @@
+title: "NetCorp — réseau fil rouge du workbook (vue cible)"
+subtitle: "Chaque chapitre en construit une partie ; les labs d'intégration de fin de partie l'assemblent"
+footer: "CCNP_CCIE_Enterprise_Core · 00-setup"
+canvas: {width: 1240, height: 860}
+zones:
+  - {label: "INTERNET / FAI (AS 64501, 64502)", x: 330, y: 70, w: 580, h: 130, color: "#ede9fe", stroke: "#7c3aed"}
+  - {label: "SIÈGE (HQ) — campus · AS 65001", x: 40, y: 230, w: 700, h: 590, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "DATACENTER / SERVICES", x: 760, y: 470, w: 440, h: 350, color: "#dcfce7", stroke: "#16a34a"}
+  - {label: "AGENCE 1 (WAN classique)", x: 760, y: 230, w: 210, h: 220, color: "#fef3c7", stroke: "#d97706"}
+  - {label: "AGENCE 2 (SD-WAN)", x: 990, y: 230, w: 210, h: 220, color: "#fee2e2", stroke: "#dc2626"}
+nodes:
+  ISP1: {role: router, x: 470, y: 140, label: left, info: ["AS 64501"]}
+  ISP2: {role: router, x: 770, y: 140, label: right, info: ["AS 64502"]}
+  EDGE1: {role: router, x: 300, y: 300, label: left, info: ["eBGP · NAT"]}
+  EDGE2: {role: router, x: 560, y: 300, label: above, info: ["eBGP · NAT"]}
+  CORE1: {role: mlswitch, x: 300, y: 450, label: left, info: ["OSPF area 0", "HSRP/VRRP · PIM"]}
+  CORE2: {role: mlswitch, x: 560, y: 450, label: right, info: ["OSPF area 0"]}
+  ACC1: {role: switch, x: 170, y: 620, label: left, info: ["RSTP/MST · 802.1X"]}
+  ACC2: {role: switch, x: 430, y: 620, label: below}
+  ACC3: {role: switch, x: 670, y: 620, label: right}
+  USERS: {role: host, x: 300, y: 760, label: right, info: ["VLAN 10/20/40"]}
+  BR1: {role: router, x: 860, y: 320, label: below, info: ["OSPF area 1 / EIGRP"]}
+  CEDGE: {role: router, x: 1090, y: 320, label: below, info: ["cEdge c8000v"]}
+  SDWAN: {role: controller, x: 1090, y: 560, label: below, info: ["Manager/Controller/Validator"]}
+  ISE: {role: server, x: 830, y: 560, label: right, info: ["ISE 3.4 · AAA"]}
+  TOOLBOX: {role: server, x: 830, y: 720, label: right, info: ["Ubuntu toolbox", "syslog · SNMP · NetFlow", "Python · Ansible · NTP"]}
+  SRV: {role: server, x: 1090, y: 720, label: right, info: ["Serveurs VLAN 30", "AD · DHCP · multicast"]}
+links:
+  - {a: ISP1, b: EDGE1, style: wan}
+  - {a: ISP2, b: EDGE2, style: wan}
+  - {a: ISP1, b: ISP2, style: wan}
+  - {a: EDGE1, b: CORE1, style: routed}
+  - {a: EDGE2, b: CORE2, style: routed}
+  - {a: EDGE1, b: EDGE2, style: routed}
+  - {a: CORE1, b: CORE2, style: portchannel}
+  - {a: CORE1, b: ACC1, style: trunk}
+  - {a: CORE2, b: ACC1, style: trunk}
+  - {a: CORE1, b: ACC2, style: trunk}
+  - {a: CORE2, b: ACC3, style: trunk}
+  - {a: ACC2, b: USERS, style: access}
+  - {a: EDGE2, b: BR1, style: tunnel, label: "GRE / IPsec"}
+  - {a: ISP2, b: CEDGE, style: wan}
+  - {a: CEDGE, b: SDWAN, style: tunnel, label: "DTLS/OMP"}
+  - {a: CORE2, b: ISE, style: routed}
+  - {a: CORE2, b: TOOLBOX, style: mgmt}
+  - {a: ISE, b: SRV, style: access}

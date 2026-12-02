@@ -1,0 +1,28 @@
+# --- Jamais dans ce dépôt public ---
+# Livre et documents sous copyright
+*.pdf
+*.epub
+# Images et licences Cisco / EVE-NG
+*.bin
+*.iol
+*.qcow2
+*.vmdk
+*.ova
+*.image
+iourc
+.iourc
+ioukeygen.py
+CiscoIOUKeygen.py
+# Secrets
+.env
+*.key
+credentials*.json
+
+# --- Divers ---
+__pycache__/
+*.pyc
+.venv/
+.venvs/
+.DS_Store
+*.pcap
+*.pcapng

@@ -1,0 +1,90 @@
+# CCNP & CCIE Enterprise Core — Workbook pratique (ENCOR 350-401)
+
+Workbook **orienté pratique**, chapitre par chapitre, à suivre en parallèle du livre
+***CCNP and CCIE Enterprise Core ENCOR 350-401 Official Cert Guide*, 2e édition** (Cisco Press).
+
+Chaque chapitre du livre a son pendant ici : labs EVE-NG à trois niveaux (CCNA → CCNP → CCIE), schémas, configurations initiales et solutions, captures Wireshark guidées, exercices papier, tickets de dépannage, validation automatique en Python, flashcards Anki et fiche de commandes.
+
+> ⚠️ **Version de l'examen** : le livre suit le blueprint **v1.1**. Depuis le 19 mars 2026, l'examen est en **v1.2** (sans-fil retiré, multicast étendu, domaine « Automation & AI »). Chaque chapitre indique sa correspondance avec la v1.2 (🎯) et un module « Δ v1.2 » couvrira les ajouts. Détails : [00-setup/06-blueprint-v1.2.md](00-setup/06-blueprint-v1.2.md).
+
+![NetCorp](00-setup/img/netcorp.svg)
+
+---
+
+## Démarrage rapide
+
+1. **Prépare la plateforme** : [00-setup/01-proxmox-eve-ng.md](00-setup/01-proxmox-eve-ng.md) puis [00-setup/03-toolbox-ubuntu.md](00-setup/03-toolbox-ubuntu.md).
+2. **Lis la méthode** (10 min) : [00-setup/05-methode.md](00-setup/05-methode.md).
+3. **Découvre les conventions NetCorp** : [00-setup/04-netcorp.md](00-setup/04-netcorp.md).
+4. **Lance le premier lab** :
+
+```bash
+pip install -r scripts/requirements.txt
+export EVE_HOST=<ip-eve-ng> EVE_INSECURE=1
+python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
+```
+
+## Plan du workbook
+
+| Partie | Chapitre | v1.2 | Statut |
+|---|---|---|---|
+| **0 — Plateforme** | [Proxmox & EVE-NG](00-setup/01-proxmox-eve-ng.md) · [Images & ressources](00-setup/02-images-ressources.md) · [Toolbox & scripts](00-setup/03-toolbox-ubuntu.md) · [NetCorp](00-setup/04-netcorp.md) · [Méthode](00-setup/05-methode.md) · [Blueprint](00-setup/06-blueprint-v1.2.md) | — | ✅ |
+| **I — Forwarding** | [1. Packet Forwarding](part01-forwarding/ch01-packet-forwarding/README.md) | 🎯 3.1.a · 📘 | ✅ |
+| **II — Layer 2** | [2. Spanning Tree Protocol](part02-layer2/ch02-stp/README.md) | 🎯 3.1.c | ✅ |
+| | 3. Advanced STP Tuning | 🎯 3.1.c | 🚧 |
+| | 4. Multiple Spanning Tree Protocol | 🎯 3.1.c | 🚧 |
+| | 5. VLAN Trunks and EtherChannel Bundles | 🎯 3.1.a-b | 🚧 |
+| **III — Routing** | 6. IP Routing Essentials (statique, PBR, VRF) | 🎯 2.2 · 3.2.d | 🚧 |
+| | 7. EIGRP | 🎯 3.2.a | 🚧 |
+| | 8. OSPF | 🎯 3.2.a-b | 🚧 |
+| | 9. Advanced OSPF | 🎯 3.2.b | 🚧 |
+| | 10. OSPFv3 | 🎯 3.2.b | 🚧 |
+| | 11. BGP | 🎯 3.2.c | 🚧 |
+| | 12. Advanced BGP | 🎯 3.2.c · 📘 | 🚧 |
+| | 13. Multicast | 🎯 3.3.d | 🚧 |
+| **IV — Services** | 14. Quality of Service | 🎯 1.4 | 🚧 |
+| | 15. IP Services (NTP, PTP, FHRP, NAT) | 🎯 1.1.b · 3.3.a-c | 🚧 |
+| **V — Overlay** | 16. Overlay Tunnels (GRE, IPsec, LISP, VXLAN) | 🎯 2.2-2.3 | 🚧 |
+| **VI — Wireless** | 17-21. Signaux, infrastructure, roaming, authentification, dépannage | 📘 hors v1.2 | 🚧 (version allégée) |
+| **VII — Architecture** | 22. Enterprise Network Architecture | 🎯 1.1 | 🚧 |
+| | 23. Fabric Technologies (SD-Access, SD-WAN) | 🎯 1.2-1.3 | 🚧 |
+| | 24. Network Assurance | 🎯 4.1-4.5 | 🚧 |
+| **VIII — Security** | 25. Secure Network Access Control | 🎯 5.4 · 📘 | 🚧 |
+| | 26. Device Access Control & Infrastructure Security | 🎯 5.1-5.2 | 🚧 |
+| **IX — SDN** | 27. Virtualization | 🎯 2.1 | 🚧 |
+| | 28. Foundational Network Programmability | 🎯 4.6 · 5.3 · 6.1-6.5 | 🚧 |
+| | 29. Introduction to Automation Tools | 🎯 6.6-6.7 | 🚧 |
+| **Final** | 30. Labs d'intégration NetCorp + examens blancs chronométrés | — | 🚧 |
+| | 31. Module Δ v1.2 (SSM, bidir, MSDP, sécurité des API, TrustSec/MACsec, Catalyst Center IA) | 🎯 | 🚧 |
+
+## Structure d'un chapitre
+
+```
+partXX-…/chYY-…/
+├── README.md            ← le workbook du chapitre (objectifs, labs N1/N2/N3, Wireshark, tickets…)
+├── cheatsheet.md        ← fiche de commandes
+├── flashcards.csv       ← import direct dans Anki
+├── checks.py            ← validation automatique (python3 scripts/lab.py check …)
+├── lab/
+│   ├── topology.yaml    ← source unique : schéma + construction EVE-NG
+│   ├── topology.svg     ← schéma (généré)
+│   ├── topology.drawio  ← schéma modifiable (généré)
+│   ├── initial-configs/ ← configurations de départ
+│   └── solutions/       ← configurations finales
+└── tickets/pannes/      ← pannes injectables (encodées pour éviter les spoilers)
+```
+
+## Outils
+
+| Script | Rôle |
+|---|---|
+| [`scripts/topo.py`](scripts/topo.py) | `topology.yaml` → schémas SVG et draw.io |
+| [`scripts/lab.py`](scripts/lab.py) | Construit les labs dans EVE-NG (API REST), pousse des configs, injecte des pannes, valide |
+| [`scripts/eve_kinds.yaml`](scripts/eve_kinds.yaml) | Correspondance type de nœud → template et image EVE-NG (tes images) |
+| [`scripts/toolbox/setup-toolbox.sh`](scripts/toolbox/setup-toolbox.sh) | Installe la VM toolbox (syslog, SNMP, NetFlow, NTP, Python, Ansible) |
+
+## Avertissements
+
+- Ce dépôt **ne contient pas** le livre, ni aucune image Cisco ou licence : procure-toi le livre auprès de Cisco Press. Le workbook renvoie aux sections du livre, et tout son contenu (texte, schémas, labs, questions) est original.
+- Les images IOS/IOS-XE utilisées doivent être obtenues légalement (par exemple via Cisco Modeling Labs).
+- Projet personnel d'apprentissage, sans lien avec Cisco Systems.

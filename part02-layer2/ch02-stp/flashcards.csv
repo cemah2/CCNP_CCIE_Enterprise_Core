@@ -1,0 +1,35 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Les 5 versions de STP citées par le livre ?;802.1D, PVST, PVST+, 802.1w (RSTP), 802.1s (MST).;ch02
+États de port 802.1D ?;Disabled, Blocking, Listening, Learning, Forwarding (+ Broken en cas d'incohérence).;ch02 802.1D
+Que fait un port en Learning ?;Il apprend les MAC mais ne transmet que des BPDU, aucune trame de données.;ch02 802.1D
+Rôles de port 802.1D ?;Root port, designated port, blocking port.;ch02 802.1D
+Combien de root ports par switch et par VLAN ? de designated ports par segment ?;Un seul root port par switch non-root, un seul designated port par segment.;ch02
+Composition du Bridge ID ?;Priorité (4 bits configurables) + sys-id-ext (12 bits = n° de VLAN) + MAC système.;ch02
+Priorité affichée pour le VLAN 10 avec la priorité par défaut ?;32768 + 10 = 32778.;ch02
+Pourquoi la priorité se règle-t-elle par pas de 4096 ?;Les 12 bits de poids faible sont pris par le sys-id-ext : il reste 4 bits, soit des multiples de 2^12.;ch02
+Critères d'élection du root ?;Priorité la plus basse, puis MAC la plus basse.;ch02 élection
+Critères de choix du root port (dans l'ordre) ?;1) coût vers le root 2) Bridge ID de l'émetteur 3) priorité de port de l'émetteur 4) n° de port de l'émetteur.;ch02 élection
+Sur un segment entre deux non-root, qui est designated ?;Le switch au plus faible coût vers le root, puis au plus faible Bridge ID. L'autre bloque.;ch02 élection
+Le coût annoncé dans un BPDU inclut-il le port émetteur ?;Non : c'est le récepteur qui ajoute le coût de son port d'entrée.;ch02 coût
+Coût short / long d'un lien 1 Gb/s ?;4 / 20 000.;ch02 coût
+Commande pour passer en coûts 32 bits ?;spanning-tree pathcost method long (sur tout le domaine).;ch02 coût
+Valeurs par défaut Hello / Max Age / Forward Delay ?;2 s / 20 s / 15 s.;ch02 timers
+Quels temporisateurs sont réellement appliqués dans un VLAN ?;Ceux du root bridge, propagés dans ses BPDU.;ch02 timers
+MAC de destination d'un BPDU IEEE ? d'un BPDU PVST+ ?;01:80:C2:00:00:00 / 01:00:0C:CC:CC:CD (SSTP).;ch02 BPDU
+Deux types de BPDU 802.1D ?;Configuration BPDU et Topology Change Notification (TCN).;ch02 BPDU
+Par où part un TCN ?;Par le root port, vers le root, et chaque switch amont l'acquitte (TCA).;ch02 TCN
+Effet d'un Config BPDU avec flag TC ?;L'aging de la table MAC passe à Forward Delay (15 s) : les MAC inactives sont purgées.;ch02 TCN
+Effet secondaire d'un TC ?;Une hausse temporaire de l'unknown unicast flooding pendant la reconstruction des tables MAC.;ch02 TCN
+Commande pour trouver l'origine du dernier TC ?;show spanning-tree vlan N detail (lignes « occurred » et « from »).;ch02 TCN
+Panne directe avec alternate local : convergence 802.1D ?;30 s (listening 15 + learning 15).;ch02 convergence
+Panne indirecte : convergence 802.1D ?;50 s (Max Age 20 + listening 15 + learning 15).;ch02 convergence
+États RSTP ?;Discarding, Learning, Forwarding.;ch02 RSTP
+Rôles RSTP ?;Root, Designated, Alternate (autre switch vers le root), Backup (même segment partagé).;ch02 RSTP
+Types de ports RSTP ?;Edge (hôte, ≈ PortFast), non-edge (a reçu un BPDU), point-to-point (full duplex).;ch02 RSTP
+Comment RSTP déduit-il un lien point-to-point ?;Par le full duplex.;ch02 RSTP
+Délai de détection d'un voisin perdu en RSTP ?;3 hellos manqués, soit 6 s par défaut.;ch02 RSTP
+Que fait le switch inférieur lors du sync RSTP ?;Il choisit son RP, passe ses ports non-edge en discarding, renvoie un agreement, puis passe son RP en forwarding.;ch02 RSTP
+Sans agreement en réponse à une proposal, que fait RSTP ?;Il retombe sur le comportement 802.1D (temporisateurs) sur ce port.;ch02 RSTP
+Que signifie *TYPE_Inc ou *PVID_Inc dans show spanning-tree ?;Une incohérence avec le voisin (mode accès/trunk, VLAN natif…) : le port est bloqué (BKN).;ch02 dépannage

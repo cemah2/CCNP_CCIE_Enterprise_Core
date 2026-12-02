@@ -1,0 +1,34 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Sur quelle adresse un switch se base-t-il pour APPRENDRE et pour TRANSMETTRE ?;Il apprend avec la MAC <b>source</b> et transmet selon la MAC <b>destination</b>.;ch01 L2
+Que fait un switch d'une trame dont la MAC destination est inconnue ?;Il l'inonde sur tous les ports du VLAN, sauf le port d'entrée (<i>unknown unicast flooding</i>).;ch01 L2
+Domaine de collision vs domaine de diffusion : quel équipement réduit lequel ?;Le switch découpe les domaines de collision (un par port). Le routeur, ou un VLAN, découpe les domaines de diffusion.;ch01 L2
+Champs de l'étiquette 802.1Q et leurs tailles ?;TPID 16 bits (0x8100), PCP 3 bits (CoS), DEI 1 bit, VID 12 bits.;ch01 VLAN
+Plages de VLAN sur Catalyst ?;0 réservé, 1 par défaut, 2-1001 normaux, 1002-1005 réservés, 1006-4094 étendus, 4095 réservé.;ch01 VLAN
+Quand un VLAN est-il réellement créé après la commande « vlan 10 » ?;En sortant du sous-mode VLAN (exit, end, ou passage à un autre VLAN).;ch01 VLAN
+Que devient une trame non étiquetée reçue sur un trunk 802.1Q ?;Elle est placée dans le VLAN natif du port.;ch01 trunk
+Pourquoi choisir un VLAN natif inutilisé plutôt que le VLAN 1 ?;Le VLAN 1 porte le trafic de contrôle par défaut, et un VLAN natif utilisé expose au VLAN hopping par double étiquetage.;ch01 trunk
+Danger de « switchport trunk allowed vlan 30 » sur un trunk existant ?;La commande remplace toute la liste : les autres VLAN sont coupés. Il faut utiliser add, remove ou except.;ch01 trunk
+Les 3 sections de « show interfaces trunk » ?;1) mode, encapsulation, état, VLAN natif 2) VLAN autorisés 3) VLAN autorisés et actifs, puis en forwarding STP et non élagués.;ch01 trunk
+Plusieurs MAC apprises sur un même port d'accès : qu'est-ce que cela indique ?;Un switch, un hub ou un hyperviseur (vSwitch) est branché derrière ce port.;ch01 L2
+Dans quel type de mémoire réside la table MAC ?;La CAM (Content Addressable Memory), à correspondance exacte binaire.;ch01 archi
+Qu'apporte la TCAM par rapport à la CAM ?;Un 3e état « X » (don't care) et la recherche sur plusieurs champs en une seule passe (ACL, QoS, plus long préfixe).;ch01 archi
+Format de stockage des entrées TCAM ?;VMR : Value, Mask, Result.;ch01 archi
+Quel est l'AD d'une route connectée ?;0 : aucune route statique ni dynamique ne peut la remplacer.;ch01 L3
+Commande pour une 2e adresse IPv4 sur une interface ?;ip address A.B.C.D M.M.M.M secondary;ch01 L3
+Et pour une 2e adresse IPv6 ?;Répéter ipv6 address …/64 : pas de mot-clé secondary en IPv6.;ch01 L3
+Ordre obligatoire sur une sous-interface ?;encapsulation dot1Q VLAN d'abord, ensuite ip address.;ch01 L3
+Conditions pour qu'une SVI soit up/up ?;Le VLAN existe localement et au moins un port du VLAN est actif (accès, ou trunk en forwarding).;ch01 L3
+Avantage d'un port routé (no switchport) sur un VLAN de transit + SVI ?;Pas de domaine de diffusion ni de spanning-tree sur le lien, et pas de risque que le VLAN de transit existe ailleurs.;ch01 L3
+Entre deux sauts L3, qu'est-ce qui change dans un paquet ?;MAC source et destination (réécriture), TTL décrémenté, checksum IP recalculé. Les adresses IP ne changent pas (hors NAT).;ch01 L3
+Pour un destinataire distant, de qui l'hôte demande-t-il la MAC par ARP ?;Celle de sa passerelle (next-hop), jamais celle du destinataire distant.;ch01 L3
+Process switching : quel processus IOS ?;ip_input, sur le CPU généraliste.;ch01 archi
+3 exemples de paquets punted vers le CPU ?;Paquets destinés au routeur (contrôle, routage), paquets avec options IP, ARP non résolu.;ch01 archi
+Les 2 composants de CEF ?;La FIB (copie de la RIB, récursion résolue) et la table d'adjacences (réécriture L2 vers les next-hops).;ch01 CEF
+Qu'est-ce qu'une adjacence glean ?;Une entrée pour un réseau connecté dont la MAC du destinataire est inconnue : punt vers le CPU, qui lance l'ARP.;ch01 CEF
+Architecture centralisée vs distribuée ?;Centralisée : le moteur de transmission du RP décide. Distribuée : chaque carte de ligne a son moteur (dCEF), le RP est contourné.;ch01 archi
+ASIC vs NPU ?;ASIC : figé et très rapide. NPU : programmable (firmware modifiable).;ch01 archi
+Rôle d'un template SDM ?;Répartir statiquement les ressources TCAM entre fonctions (MAC, routes, ACL, QoS…). Changement par sdm prefer + reload.;ch01 SDM
+Que se passe-t-il quand une région de la TCAM est pleine ?;Les entrées en excès sont traitées par le CPU, et les performances chutent fortement.;ch01 SDM
+Commande pour voir le chemin exact choisi par CEF ?;show ip cef exact-route SOURCE DESTINATION;ch01 CEF

@@ -1,0 +1,75 @@
+# Topologie du lab — Chapitre 1 : Packet Forwarding
+# Source unique : schéma (scripts/topo.py) + construction EVE-NG (scripts/lab.py build)
+title: "Chapitre 1 — Packet Forwarding (NetCorp HQ, bâtiment A)"
+subtitle: "VLAN · trunks 802.1Q · SVI · router-on-a-stick · port routé · ARP · CEF"
+footer: "CCNP_CCIE_Enterprise_Core · ch01"
+canvas: {width: 1120, height: 760}
+
+eve:
+  lab: ch01-packet-forwarding
+  description: "Workbook ENCOR ch01 — L2/L3 forwarding, VLAN, trunk, SVI, CEF"
+
+nodes:
+  R2:
+    kind: iol-l3
+    role: router
+    x: 560
+    y: 130
+    label: right
+    info: ["Cœur / « Internet » simulé", "Lo0 10.255.255.2/32", "Lo1 198.51.100.1/24 · Lo2 203.0.113.1/24"]
+  SW1:
+    kind: iol-l2
+    role: mlswitch
+    x: 560
+    y: 310
+    label: left
+    info: ["Distribution (multilayer)", "SVI10 .254 · SVI20 .254 · SVI100 10.1.101.101"]
+  SW2:
+    kind: iol-l2
+    role: switch
+    x: 560
+    y: 480
+    label: left
+    label_dy: -12
+    info: ["Accès (L2 pur)"]
+  R1:
+    kind: iol-l3
+    role: router
+    x: 900
+    y: 330
+    label: right
+    info: ["Router-on-a-stick", "e0/0.30 172.16.30.254", "e0/0.100 10.1.101.1"]
+  PC1:
+    kind: iol-host
+    role: host
+    x: 230
+    y: 660
+    info: ["VLAN 10", "172.16.10.11"]
+  PC2:
+    kind: iol-host
+    role: host
+    x: 450
+    y: 660
+    info: ["VLAN 20", "172.16.20.12"]
+  PC3:
+    kind: iol-host
+    role: host
+    x: 670
+    y: 660
+    info: ["VLAN 10", "172.16.10.13"]
+  PC4:
+    kind: iol-host
+    role: host
+    x: 900
+    y: 660
+    info: ["VLAN 30", "172.16.30.14"]
+
+links:
+  - {a: R2, ai: e0/0, b: SW1, bi: e0/1, style: routed, label: "10.2.101.0/24"}
+  - {a: SW1, ai: e0/0, b: SW2, bi: e0/0, style: trunk, label: ["Trunk 10,20,100", "native 999"]}
+  - {a: SW2, ai: e1/0, b: R1, bi: e0/0, style: trunk, label: ["Trunk 30,100", "native 999"]}
+  - {a: SW2, ai: e0/1, b: PC1, bi: e0/0, style: access, label: "VLAN 10"}
+  - {a: SW2, ai: e0/2, b: PC2, bi: e0/0, style: access, label: "VLAN 20"}
+  - {a: SW2, ai: e0/3, b: PC3, bi: e0/0, style: access, label: "VLAN 10"}
+  - {a: SW2, ai: e1/1, b: PC4, bi: e0/0, style: access, label: "VLAN 30"}
+  - {a: SW1, ai: e0/2, b: R1, bi: e0/1, style: routed, faded: true, label: "réserve (shut) — défi D1"}

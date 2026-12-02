@@ -1,0 +1,210 @@
+# Correspondance « kind » (utilisé dans les topology.yaml) → template/image EVE-NG.
+#
+# Les noms d'images reprennent EXACTEMENT ceux présents sur ton serveur
+# (/opt/unetlab/addons/{iol/bin,qemu}). Si tu ajoutes/renommes une image,
+# c'est le seul fichier à modifier.
+#
+# Champs :
+#   type       iol | qemu | dynamips
+#   template   nom du template EVE-NG (liste : python3 scripts/lab.py templates)
+#   image      fichier .bin (IOL) ou dossier (QEMU)
+#   ram/nvram  Mo ; cpu : vCPU (QEMU) ; ethernet : nb d'interfaces (QEMU)
+#              (pour IOL, le nombre de groupes de 4 ports est calculé automatiquement)
+#   if_offset  QEMU : numéro de la 1re interface (Gi1 → 1, e0 → 0)
+#   icon       icône EVE-NG (/opt/unetlab/html/images/icons)
+#   ≈ RAM réelle consommée : voir 00-setup/02-images-ressources.md
+
+iol-l3:
+  type: iol
+  template: iol
+  image: x86_64_crb_linux-adventerprisek9-ms.iol.bin
+  ram: 1024
+  nvram: 1024
+  icon: Router.png
+
+iol-l2:
+  type: iol
+  template: iol
+  image: x86_64_crb_linux_l2-adventerprisek9-ms.iol.bin
+  ram: 1024
+  nvram: 1024
+  icon: Switch L3.png
+
+# Un IOL L3 « déguisé » en poste client (no ip routing + default-gateway) :
+# ~10x plus léger qu'une VM Linux, suffisant pour ping/traceroute/ARP/SLAAC.
+iol-host:
+  type: iol
+  template: iol
+  image: x86_64_crb_linux-adventerprisek9-ms.iol.bin
+  ram: 768
+  nvram: 512
+  icon: Desktop.png
+
+vios:
+  type: qemu
+  template: vios
+  image: vios-adventerprisek9-m.SPA.159-3.M6
+  cpu: 1
+  ram: 1024
+  ethernet: 4
+  if_offset: 0
+  icon: Router.png
+
+c8000v:
+  type: qemu
+  template: c8000v
+  image: c8000v-17-15-01a
+  cpu: 2
+  ram: 4096
+  ethernet: 4
+  if_offset: 1
+  icon: CSRv1000.png
+
+c8000v-sdwan:        # cEdge SD-WAN compatible avec les contrôleurs 20.9.x
+  type: qemu
+  template: c8000v
+  image: c8000v-17-09-04a
+  cpu: 2
+  ram: 4096
+  ethernet: 4
+  if_offset: 1
+  icon: CSRv1000.png
+
+csr1000v:
+  type: qemu
+  template: csr1000vng
+  image: csr1000vng-17-3-8a
+  cpu: 1
+  ram: 3072
+  ethernet: 4
+  if_offset: 1
+  icon: CSRv1000.png
+
+cat9kv:
+  type: qemu
+  template: cat9kv
+  image: cat9kvq200-17-15-01
+  cpu: 4
+  ram: 18432
+  ethernet: 9
+  if_offset: 0
+  icon: Switch L3.png
+
+nxosv9k:
+  type: qemu
+  template: nxosv9k
+  image: nxosv9k-10.5.1-f
+  cpu: 2
+  ram: 10240
+  ethernet: 8
+  if_offset: 1
+  icon: Nexus 7K.png
+
+asav:
+  type: qemu
+  template: asav
+  image: asav-922-11
+  cpu: 1
+  ram: 2048
+  ethernet: 4
+  if_offset: 0
+  icon: ASA.png
+
+ise:
+  type: qemu
+  template: ise
+  image: ise-3.4.0.608
+  cpu: 4
+  ram: 16384
+  ethernet: 1
+  if_offset: 0
+  icon: Server.png
+
+ubuntu:
+  type: qemu
+  template: linux
+  image: linux-ubuntu-24.04-server
+  cpu: 1
+  ram: 2048
+  ethernet: 2
+  if_offset: 0
+  icon: Server.png
+
+lubuntu:
+  type: qemu
+  template: linux
+  image: linux-lubuntu-20.04
+  cpu: 2
+  ram: 4096
+  ethernet: 1
+  if_offset: 0
+  icon: Desktop.png
+
+win11:
+  type: qemu
+  template: win
+  image: win-11-ent-25h2
+  cpu: 2
+  ram: 6144
+  ethernet: 1
+  if_offset: 0
+  icon: Desktop.png
+
+winserver:
+  type: qemu
+  template: winserver
+  image: winserver-2025-eval
+  cpu: 2
+  ram: 6144
+  ethernet: 1
+  if_offset: 0
+  icon: Server.png
+
+vyos:
+  type: qemu
+  template: vyos
+  image: vyos-2026.03
+  cpu: 1
+  ram: 1024
+  ethernet: 4
+  if_offset: 0
+  icon: Router.png
+
+vwlc:
+  type: qemu
+  template: vwlc
+  image: vwlc-8.7.102
+  cpu: 1
+  ram: 2048
+  ethernet: 2
+  if_offset: 0
+  icon: Wireless LAN Controller.png
+
+# Contrôleurs SD-WAN (chapitre 23)
+vtmgmt:
+  type: qemu
+  template: vtmgmt
+  image: vtmgmt-20.9.9.1
+  cpu: 8
+  ram: 24576
+  ethernet: 2
+  if_offset: 0
+  icon: Server.png
+vtsmart:
+  type: qemu
+  template: vtsmart
+  image: vtsmart-20.9.9.1
+  cpu: 2
+  ram: 4096
+  ethernet: 2
+  if_offset: 0
+  icon: Server.png
+vtbond:
+  type: qemu
+  template: vtbond
+  image: vtbond-20.9.9.1
+  cpu: 2
+  ram: 2048
+  ethernet: 2
+  if_offset: 0
+  icon: Server.png
