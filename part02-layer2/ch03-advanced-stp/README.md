@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 3 « Advanced STP Tuning » (p. 58-79) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.1.c « RSTP, MST et améliorations STP : **Root Guard, BPDU Guard** ». PortFast, BPDU Filter, Loop Guard et UDLD complètent le sujet (📘) |
 | 🏷️ **Tags** | 🎯 placement du root, Root Guard, BPDU Guard · 📘 BPDU Filter, Loop Guard, UDLD |
-| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h |
+| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 9 nœuds IOL ≈ 6 Go de RAM (topologie du chapitre 2) |
 | ✅ **Prérequis** | Chapitre 2 : élection, rôles, RSTP |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -255,12 +255,15 @@ SW4/SW5: spanning-tree portfast default
 
 ## 8. Wireshark
 
-| # | Où capturer | Action | Ce qu'il faut trouver |
-|---|---|---|---|
-| W1 | SW4 e0/3 (PC1, PortFast) | Laisser tourner 30 s, puis activer `bpdufilter enable` | Un port Edge **émet quand même** des BPDU, toutes les 2 s. Après le filtre, plus aucun |
-| W2 | SW4 e0/0 (uplink) | `shutdown`/`no shutdown` de SW4 e0/3, avec puis sans PortFast | Sans PortFast, des BPDU RSTP avec le **flag TC** partent vers l'amont. Avec PortFast, aucun |
-| W3 | SW2 e0/2 (si UDLD est supporté) | — | Trames UDLD vers `01:00:0c:cc:cc:cc` (SNAP, PID 0x0111) avec Device ID et Port ID, en écho |
-| W4 | SW2 e0/2 pendant le Lab 2.2 | Priorité 0 sur SW4 | BPDU **supérieurs** venant de SW4 (Root ID = SW4) : c'est ce que Root Guard rejette |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW4 e0/3 (PC1, PortFast) | `stp` | Laisser tourner 30 s, puis activer `bpdufilter enable` | Un port Edge **émet quand même** des BPDU, toutes les 2 s (flag *Port Role* = Designated). Après le filtre, plus aucun |
+| W2 | SW4 e0/0 (uplink) | `stp.flags.tc == 1` | `shutdown`/`no shutdown` de SW4 e0/3, avec puis sans PortFast | Sans PortFast, des BPDU RSTP avec le **flag TC** partent vers l'amont. Avec PortFast, aucun (le port Edge ne génère pas de TC) |
+| W3 | SW2 e0/2 (si UDLD est supporté) | `udld` (ou `llc.pid == 0x0111`) | — | Trames UDLD vers `01:00:0c:cc:cc:cc` (SNAP, PID 0x0111) : *Device ID*, *Port ID*, et dans l'écho la liste des voisins vus. Mode (normal/aggressive) et intervalles dans les TLV |
+| W4 | SW2 e0/2 pendant le Lab 2.2 | `stp.root.prio == 10` (priorité 0 + VLAN 10) | Priorité 0 sur SW4 | BPDU **supérieurs** venant de SW4 (Root ID = SW4, priorité 10) : c'est ce que Root Guard rejette. Note que SW2 continue d'émettre ses propres BPDU (Root ID = SW1) : le port est BKN, pas down |
+| W5 | SW5 e0/0 pendant le Lab 2.4 | `stp` + colonne `frame.time_delta_displayed` | `shutdown` de SW3 e0/2 seulement | Les BPDU s'arrêtent net alors que l'interface reste up ; 6 s plus tard (3 Hello), `%SPANTREE-2-LOOPGUARD_BLOCK` apparaît sur SW5 |
+
+> **Procédure.** Mêmes réglages qu'au chapitre 2. Pour W1 et W2, deux captures « avant/après » côte à côte valent mieux qu'une seule longue : `ch03-W2-sans-portfast.pcapng` et `ch03-W2-avec-portfast.pcapng`.
 
 ## 9. Exercices papier
 
@@ -325,6 +328,8 @@ python3 scripts/lab.py check part02-layer2/ch03-advanced-stp            # niveau
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 3` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Quelles priorités configurent `root primary` et `root secondary` (cas général) ?
 2. Le coût annoncé dans un BPDU inclut-il celui du port émetteur ?
 3. Pourquoi la priorité de port se règle-t-elle en amont ?
@@ -363,3 +368,62 @@ python3 scripts/lab.py check part02-layer2/ch03-advanced-stp            # niveau
 
 - Avec PVST+, chaque VLAN est un arbre à régler : 50 VLAN = 50 arbres. Le **chapitre 4 (MST)** regroupe les VLAN en instances.
 - ➡️ [Chapitre 4 — Multiple Spanning Tree Protocol](../ch04-mst/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. Énoncé fermé ; relis chaque exigence avant de la déclarer faite. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part02-layer2/ch03-advanced-stp initial` (solution du chapitre 2 : rapid-pvst, coût long, aucune priorité).
+
+**Contexte.** Audit de sécurité chez NetCorp : le spanning tree du campus doit être **placé, orienté et protégé**. SW1 et SW2 sont les switchs de cœur, SW3 un switch de distribution, SW4 et SW5 des switchs d'accès.
+
+**Exigences**
+
+1. SW1 root de tous les VLAN (1, 10, 20) et SW2 root de secours, via les macros `root primary` / `root secondary`.
+2. VLAN 10 : SW5 doit utiliser **e0/1** (vers SW4) comme root port, en ne modifiant **qu'un seul paramètre, sur SW5**.
+3. VLAN 20 : SW5 garde e0/0 (vers SW3) comme root port ; mais si ce lien tombe, SW5 doit préférer **e0/2** à e0/1 vers SW4. Configure cela **sur le bon switch**, sans toucher aux coûts.
+4. Sur SW4 et SW5 : tous les ports d'accès (actuels et futurs) en PortFast + BPDU Guard, par une configuration globale ; récupération automatique des ports err-disabled pour la cause BPDU Guard, intervalle **60 s**.
+5. Root Guard sur les ports de SW2 et SW3 qui font face aux switchs d'accès.
+6. Loop Guard par défaut sur SW4 et SW5.
+7. **Test d'intrusion** : donne à SW4 la priorité 0 sur le VLAN 10 pendant 30 s. Note quels ports passent en *ROOT_Inc* et vérifie que PC1 ↔ PC2 fonctionne toujours. Retire ensuite la priorité et vérifie qu'il ne reste **aucun** port incohérent.
+
+**Contraintes**
+
+- C1 : aucun `shutdown` d'interface.
+- C2 : exigence 2 = une seule commande d'interface ; exigence 3 = une seule commande d'interface.
+- C3 : aucune commande `bpdufilter`.
+
+**Grille (10 points)** : root/secondaire (1) · exigence 2 (2) · exigence 3 sur le bon switch (2) · PortFast + BPDU Guard + recovery 60 s (2) · Root Guard aux bons endroits (1) · Loop Guard (1) · test d'intrusion documenté et nettoyé (1).
+
+```bash
+python3 scripts/lab.py check part02-layer2/ch03-advanced-stp --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! SW1 / SW2
+spanning-tree vlan 1,10,20 root primary        ! SW1
+spanning-tree vlan 1,10,20 root secondary      ! SW2
+! SW5 — exigence 2 : une seule commande… sur e0/0, pas sur e0/1 (voir le calcul)
+interface Ethernet0/0
+ spanning-tree vlan 10 cost 5000000
+! SW4 — exigence 3 : la priorité de port se règle sur l'ÉMETTEUR des BPDU
+interface Ethernet0/2
+ spanning-tree vlan 20 port-priority 64
+! SW4 et SW5
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+spanning-tree loopguard default
+errdisable recovery cause bpduguard
+errdisable recovery interval 60
+! SW2 et SW3
+interface Ethernet0/2
+ spanning-tree guard root
+```
+
+- **Exigence 2, le calcul avant la commande.** SW3 annonce un coût de 2 000 000 vers SW1, SW4 en annonce 4 000 000 (il passe par SW2). Depuis SW5 : e0/0 = 2 000 000 + 2 000 000 = **4 000 000** ; e0/1 = 4 000 000 + 2 000 000 = **6 000 000**. Baisser le coût de e0/1 ne peut pas suffire : même à 1, on obtient 4 000 001 > 4 000 000. La seule commande possible **augmente** le coût de e0/0 au-delà de 4 000 000 (ici 5 000 000 → 7 000 000 au total). Entre e0/1 et e0/2 (égalité de coût et de Bridge ID émetteur, priorités de port égales), le **numéro de port de l'émetteur** tranche : SW4 e0/1 (128.2) < SW4 e0/2 (128.3), donc root port = **e0/1**. L'énoncé ne dit pas quel port modifier : c'est le piège, et c'est pourquoi on calcule avant de taper.
+- **Exigence 3** : SW5 départage e0/1 et e0/2 par la priorité de port **de l'émetteur**. On la baisse sur SW4 e0/2 pour le VLAN 20 ; configurer SW5 serait sans effet (ticket T6). Vérification : `show spanning-tree vlan 20` sur SW4 affiche `64.3` pour Et0/2. Sur SW5, e0/1 et e0/2 restent `Altn`, mais si e0/0 tombe c'est e0/2 qui devient root port.
+- **Exigence 7** : *ROOT_Inc* sur SW2 e0/2 **et** SW3 e0/2 (le BPDU supérieur arrive aussi via SW5). PC1 et PC2 sont tous deux sous SW4-SW5 : isolés du cœur, mais joignables entre eux. Après `no spanning-tree vlan 10 priority` sur SW4 : `%SPANTREE-2-ROOTGUARD_UNBLOCK`, et `show spanning-tree inconsistentports` → 0.
+</details>

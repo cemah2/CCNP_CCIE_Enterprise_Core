@@ -103,10 +103,34 @@ def l2_timers(ctx):
            "no spanning-tree vlan 10 hello-time / forward-time / max-age")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : RSTP + root déterministes (SW1 VLAN 10, SW2 VLAN 20)."""
+    for sw in SWITCHES:
+        s = ctx.run(sw, "show spanning-tree summary")
+        ctx.ok(re.search(r"rapid-pvst mode", s) and re.search(r"Pathcost method used\s+is long", s),
+               f"Ex. 1 : {sw} en rapid-pvst, coût long")
+    for vlan, root, prio_root, backup, prio_backup in ((10, "SW1", 4096, "SW2", 8192), (20, "SW2", 4096, "SW1", 8192)):
+        data, bridges = _stp_domain(ctx, vlan)
+        ctx.ok(data[root]["is_root"] and bridges[root][0] == prio_root + vlan,
+               f"Ex. 2/3 : VLAN {vlan} : {root} est root avec la priorité {prio_root} (affichée {prio_root + vlan})",
+               f"spanning-tree vlan {vlan} priority {prio_root} — sans la macro root primary (C1)")
+        ctx.ok(bridges[backup][0] == prio_backup + vlan, f"Ex. 2/3 : VLAN {vlan} : {backup} a la priorité {prio_backup}")
+        ctx.ok(all(d.get("root") == bridges[root] for d in data.values()), f"VLAN {vlan} : les 5 switchs voient {root} comme root")
+        roots = [p for p in data["SW5"]["ports"] if p["role"] == "Root"]
+        alts = [p["if"] for p in data["SW5"]["ports"] if p["role"] == "Altn"]
+        ctx.ok(len(roots) == 1 and len(alts) == 2,
+               f"Ex. 4 : VLAN {vlan} : SW5 root port {roots[0]['if'] if roots else '—'}, Altn {', '.join(alts) or '—'} (compare à ta prédiction)")
+    for sw in SWITCHES:
+        run = ctx.run(sw, "show running-config | include spanning-tree")
+        ctx.ok(not re.search(r"cost|port-priority", run), f"C2 : {sw} : aucun coût ni priorité de port modifié")
+    ctx.ok(ctx.ping("PC1", "172.16.10.12") and ctx.ping("PC3", "172.16.20.14"), "Ex. 5 : PC1 ↔ PC2 et PC3 ↔ PC4")
+
+
 CHECKS = [
     (1, "VLAN et trunks", l1_base),
     (1, "Arbre STP cohérent (VLAN 1, 10, 20)", l1_tree),
     (1, "Connectivité", l1_reach),
     (2, "RSTP et méthode de coût", l2_rstp),
     (2, "Temporisateurs restaurés", l2_timers),
+    (4, "Lab chronométré : STP déterministe", l4_exam),
 ]

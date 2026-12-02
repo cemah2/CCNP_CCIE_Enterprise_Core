@@ -1,0 +1,213 @@
+# QCM — Chapitre 4 : Multiple Spanning Tree Protocol
+version: 1
+chapitre: 4
+domaine: 3
+questions:
+- id: C04Q01
+  question: Quels éléments doivent être identiques pour que deux switchs appartiennent à la même région MST ? (Choisir trois réponses.)
+  choix:
+  - Le nom de la région
+  - Le numéro de révision
+  - La correspondance VLAN → instance (digest)
+  - La priorité de l'instance 0
+  - La méthode de coût
+  reponses: [0, 1, 2]
+  explication: Nom, révision et mapping (résumé par le digest) définissent la région. Les priorités et coûts sont des réglages locaux.
+  livre: Multiple Spanning Tree Protocol, p. 81-83
+- id: C04Q02
+  question: Un switch MST a 60 VLAN répartis sur MST1 et MST2, plus l'IST. Combien de BPDU envoie-t-il toutes les 2 s sur un trunk ?
+  choix:
+  - 60
+  - 3
+  - 1
+  - 2
+  reponses: [2]
+  explication: Un seul BPDU MST, qui porte l'IST et un enregistrement (M-record) par instance. C'est le gain principal face à PVST+.
+  livre: MST Instances, p. 83
+- id: C04Q03
+  question: À quoi sert l'instance 0 (IST) ?
+  choix:
+  - À transporter uniquement le VLAN 1
+  - À faire tourner le spanning tree sur tous les ports de la région, à porter les VLAN non mappés et à représenter la région vis-à-vis de l'extérieur (CIST)
+  - À stocker la configuration de la région
+  - À calculer les coûts des autres instances
+  reponses: [1]
+  explication: L'IST est toujours active sur tous les ports, même les ports d'accès, et c'est elle qui dialogue avec les switchs hors région.
+  livre: MST Instances, p. 83
+- id: C04Q04
+  question: Dans le sous-mode « spanning-tree mst configuration », à quel moment les changements prennent-ils effet ?
+  choix:
+  - Immédiatement à chaque ligne
+  - En sortant du sous-mode (exit/end) ; « abort » les annule
+  - Après « spanning-tree mode mst »
+  - Après un redémarrage
+  reponses: [1]
+  explication: Les modifications sont mises en attente (« show pending ») et appliquées en bloc à la sortie, ce qui évite de traverser des états intermédiaires.
+  livre: MST Configuration, p. 84-85
+- id: C04Q05
+  question: Quelle commande place SW2 comme root de l'instance 1 ?
+  choix:
+  - spanning-tree vlan 10,30 priority 0
+  - spanning-tree mst 1 priority 0
+  - spanning-tree mst 1 root 0
+  - spanning-tree mst configuration ; instance 1 root SW2
+  reponses: [1]
+  explication: En MST, les priorités se règlent par instance, pas par VLAN. La macro « spanning-tree mst 1 root primary » existe aussi.
+  livre: MST Configuration, p. 84-85
+- id: C04Q06
+  question: Dans « show spanning-tree mst 1 », un switch affiche « priority 32769 (32768 sysid 1) ». Que représente le 1 ?
+  choix:
+  - Le numéro du VLAN 1
+  - Le numéro de l'instance MST
+  - Le nombre de switchs dans la région
+  - La révision de la région
+  reponses: [1]
+  explication: En MST, l'extension d'ID système est le numéro d'instance, et non plus le numéro de VLAN comme en PVST+.
+  livre: MST Verification, p. 85-87
+- id: C04Q07
+  question: Quelle commande permet de vérifier en une ligne que deux switchs partagent bien la même région ?
+  choix:
+  - show spanning-tree mst configuration digest
+  - show spanning-tree summary
+  - show spanning-tree mst 0
+  - show vlan brief
+  reponses: [0]
+  explication: Le digest résume le mapping complet ; avec le nom et la révision il permet une comparaison immédiate.
+  livre: MST Verification, p. 85-87
+- id: C04Q08
+  question: Sur un port de frontière (boundary) entre une région MST et un switch Rapid PVST+, quel rôle prennent les instances MST1 et MST2 ?
+  choix:
+  - Chaque instance calcule son propre rôle
+  - Elles suivent toutes le rôle de l'IST (CIST) sur ce port
+  - Elles sont désactivées
+  - Elles passent en état Backup
+  reponses: [1]
+  explication: Hors région, seul le CIST existe ; les MSTI héritent donc du rôle de l'IST sur les ports de frontière.
+  livre: MST Region Boundary, p. 90-91
+- id: C04Q09
+  question: Un switch en rapid-pvst connecté à une région MST voit le même root pour tous ses VLAN. Pourquoi ?
+  choix:
+  - Parce que MST ne supporte qu'un seul VLAN hors région
+  - Parce que la région lui apparaît comme un seul switch et ne lui présente que l'IST/CIST ; les BPDU PVST+ sont simulés pour chaque VLAN avec cette information
+  - Parce que le switch a une configuration incorrecte
+  - Parce que les BPDU MST sont rejetés par les switchs PVST+
+  reponses: [1]
+  explication: "C'est la « PVST simulation » : la région répète l'information du CIST dans chaque VLAN pour rester compatible."
+  livre: MST Region Boundary, p. 90-91
+- id: C04Q10
+  question: Quelles sont les deux configurations valides à la frontière entre une région MST et un domaine PVST+ ? (Choisir deux réponses.)
+  choix:
+  - La région MST est root de tous les VLAN
+  - Un switch PVST+ est root de tous les VLAN, et les BPDU des VLAN 2-4094 sont au moins aussi bons que ceux du VLAN 1
+  - La région est root du VLAN 1 et un switch PVST+ root des autres VLAN
+  - Chaque VLAN a un root différent, alternativement dans et hors de la région
+  reponses: [0, 1]
+  explication: Toute situation mixte déclenche « PVSTSIM_FAIL » et bloque le port de frontière (*PVST_Inc).
+  livre: MST Region as the Root / Not a Root, p. 91-92
+- id: C04Q11
+  question: Un administrateur retire le VLAN 10 d'un trunk entre deux switchs d'une région MST avec « allowed vlan remove 10 ». Le VLAN 10 appartient à MST1 avec le VLAN 30. Quelle est la conséquence ?
+  choix:
+  - MST1 recalcule son arbre sans ce lien
+  - L'arbre de MST1 ne change pas (les BPDU circulent dans l'IST) ; si ce lien est un chemin actif de MST1, le VLAN 10 est coupé alors que le VLAN 30 fonctionne
+  - Le switch sort de la région
+  - Le VLAN 30 est aussi retiré automatiquement
+  reponses: [1]
+  explication: MST ne « voit » pas les VLAN autorisés sur les trunks. On n'élague jamais un VLAN d'un lien qu'utilise son instance ; on règle coût ou priorité par instance.
+  livre: Trunk Link Pruning, p. 90
+- id: C04Q12
+  question: "Deux switchs d'accès sont reliés par deux liens configurés en ports d'accès : l'un dans le VLAN 10 (MST1), l'autre dans le VLAN 99 (IST). Le VLAN 99 ne passe pas entre eux. Pourquoi ?"
+  choix:
+  - Un port d'accès ne participe jamais à STP
+  - L'IST tourne sur tous les ports ; elle a élu l'un des deux liens root port et bloqué l'autre, qui est justement celui du VLAN 99
+  - Le VLAN 99 est réservé à la gestion et ne peut pas être commuté
+  - MST1 a bloqué le lien du VLAN 99
+  reponses: [1]
+  explication: "Le piège de l'IST (figure 4-5 du livre) : l'instance 0 ne sait pas que ses deux ports ne portent pas les mêmes VLAN."
+  livre: VLAN Assignment to the IST, p. 89-90
+- id: C04Q13
+  question: Pourquoi vaut-il mieux prévoir des plages de VLAN par instance (par exemple « instance 1 vlan 10-19 ») même pour des VLAN qui n'existent pas encore ?
+  choix:
+  - Parce que MST refuse les VLAN non créés
+  - "Parce que tout changement de mapping modifie le digest et donc la région : le prévoir évite une reconfiguration de tous les switchs à chaque nouveau VLAN"
+  - Parce que les BPDU sont plus courts
+  - Parce que l'IST ne peut contenir que 10 VLAN
+  reponses: [1]
+  explication: Le mapping peut inclure des VLAN inexistants ; c'est la bonne pratique pour une région stable.
+  livre: Common MST Misconfigurations, p. 89
+- id: C04Q14
+  question: Que signifie « Bound(MSTP) » dans la colonne Type de « show spanning-tree mst » ?
+  choix:
+  - Le voisin est dans la même région et le port est bloqué
+  - Le voisin parle MST mais appartient à une autre région (nom, révision ou mapping différent)
+  - Le voisin est un switch PVST+
+  - Le port est un port d'accès avec PortFast
+  reponses: [1]
+  explication: « Bound(RSTP) » ou « Bound(PVST) » indiqueraient un voisin hors MST. Bound(MSTP) est le symptôme d'une région cassée (révision ou casse du nom).
+  livre: MST Region Boundary, p. 90-91
+- id: C04Q15
+  question: Quel paramètre MST remplace Max Age pour limiter la propagation des BPDU à l'intérieur d'une région ?
+  choix:
+  - Hello time
+  - Max hops (20 par défaut), décrémenté à chaque switch
+  - Forward delay
+  - Revision
+  reponses: [1]
+  explication: À l'intérieur de la région, l'âge du message est remplacé par un compteur de sauts (« rem hops » dans les sorties).
+  livre: MST Verification, p. 85-87
+- id: C04Q16
+  question: Examinez l'extrait de « show spanning-tree mst configuration » d'un switch. Les VLAN 10, 20, 30, 40 et 99 existent. Où se trouve le VLAN 99 ?
+  extrait: |
+    Name      [NETCORP]
+    Revision  1     Instances configured 3
+    Instance  Vlans mapped
+    0         1-9,11-19,21-29,31-39,41-4094
+    1         10,30
+    2         20,40
+  choix:
+  - Dans aucune instance, il n'est pas protégé par STP
+  - Dans l'instance 0 (IST), comme tout VLAN non mappé explicitement
+  - Dans l'instance 1
+  - Dans une instance créée automatiquement
+  reponses: [1]
+  explication: La ligne de l'instance 0 contient 41-4094, donc 99. Tout VLAN non cité est dans l'IST.
+  livre: MST Configuration, p. 84-85
+- id: C04Q17
+  question: Comment déplacer un port bloqué dans MST2 sans affecter MST1, sur un lien partagé par les deux instances ?
+  choix:
+  - spanning-tree cost sur l'interface (s'applique à toutes les instances)
+  - spanning-tree mst 2 cost (ou port-priority) sur l'interface concernée
+  - Retirer les VLAN de MST1 du trunk
+  - Changer la révision de la région
+  reponses: [1]
+  explication: Le réglage par instance est la seule façon propre de faire de l'ingénierie de trafic en MST.
+  livre: MST Tuning, p. 87-89
+- id: C04Q18
+  question: Dans une région MST, quelle est la différence entre le « CIST root » et le « regional root » ?
+  choix:
+  - Aucune, ce sont deux noms du même switch
+  - Le CIST root est le root de l'ensemble du réseau L2 (toutes régions et switchs PVST+ confondus) ; le regional root est le switch de la région le plus proche du CIST root, root de l'IST dans la région
+  - Le CIST root est propre à chaque instance
+  - Le regional root est toujours le switch à la plus petite MAC
+  reponses: [1]
+  explication: Quand la région est root de tout, les deux coïncident. Si un switch extérieur est root, le regional root est le switch de frontière qui en est le plus proche.
+  livre: MST Instances / Region Boundary, p. 83, 90-92
+- id: C04Q19
+  question: Sur un switch de la région, « show spanning-tree » affiche des blocs « MST0 », « MST1 »… Un collègue ajoute le VLAN 50 à MST1 sur ce seul switch. Que se passe-t-il ?
+  choix:
+  - Le VLAN 50 est propagé aux autres switchs par VTP
+  - "Le digest de ce switch change : il forme désormais une région à lui seul, et ses ports vers les voisins deviennent des frontières"
+  - Rien tant que le VLAN 50 n'est pas créé
+  - MST1 est désactivée sur ce switch
+  reponses: [1]
+  explication: Le mapping n'est pas propagé (contrairement aux VLAN par VTP) ; il doit être identique à la main (ou par automatisation) sur chaque switch.
+  livre: Common MST Misconfigurations, p. 89
+- id: C04Q20
+  question: Quelle commande affiche, pour une seule interface, le rôle et l'état dans chaque instance ainsi que son caractère interne ou frontière ?
+  choix:
+  - show spanning-tree interface e0/0 detail
+  - show spanning-tree mst interface e0/0
+  - show spanning-tree mst configuration
+  - show interfaces e0/0 switchport
+  reponses: [1]
+  explication: "Elle liste les instances ligne par ligne, avec les VLAN mappés, et le champ « Boundary : internal | boundary »."
+  livre: MST Verification, p. 85-87

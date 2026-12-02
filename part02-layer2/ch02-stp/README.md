@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 2 « Spanning Tree Protocol » (p. 36-57) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.1.c « Configure and verify common Spanning Tree Protocols (RSTP, MST) and STP enhancements » (RSTP ici, MST au ch. 4, améliorations au ch. 3) |
 | 🏷️ **Tags** | 🎯 RSTP, élection, rôles · 📘 détails 802.1D (états, TCN, temporisateurs) |
-| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h 30 (niveau 1 : 1 h 30, niveau 2 : 2 h, niveau 3 et tickets : 1 h) |
+| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h 30 (niveau 1 : 1 h 30, niveau 2 : 2 h, niveau 3 et tickets : 1 h) · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 9 nœuds IOL ≈ 6 Go de RAM, 2 vCPU |
 | ✅ **Prérequis** | Chapitre 1 (VLAN, trunks, table MAC) |
 
@@ -26,8 +26,9 @@
 11. [Validation automatique](#11-validation-automatique)
 12. [Auto-évaluation](#12-auto-évaluation)
 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+14. [⏱️ Lab chronométré — format examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -333,12 +334,15 @@ Validation : `python3 scripts/lab.py check part02-layer2/ch02-stp --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | SW2 e0/0 (mode pvst) | Deux familles de BPDU : **IEEE** vers `01:80:c2:00:00:00` (VLAN 1) et **PVST+/SSTP** vers `01:00:0c:cc:cc:cd` pour les VLAN 10 et 20, avec étiquette 802.1Q. Champs : Protocol Version = 0, Root ID, Root Path Cost, Bridge ID, Port ID, Message Age, Max Age, Hello, Forward Delay |
-| W2 | SW2 e0/0 (après passage en rapid-pvst) | Protocol Version = **2** (RST). Octet *Flags* : bits Proposal, Port Role, Learning, Forwarding, Agreement, TC |
-| W3 | SW5 e0/0 en **pvst**, puis `shutdown`/`no shutdown` sur SW5 e0/3 | Un BPDU **TCN** (type 0x80, sans aucun autre champ) part vers SW3, puis des Config BPDU arrivent avec les flags TCA et TC |
-| W4 | SW3 e0/1 (port alternate) | Le port bloqué **reçoit** des BPDU mais n'en **émet** pas (en 802.1D) |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW2 e0/0 (mode pvst) | `stp` puis `eth.dst == 01:00:0c:cc:cc:cd` | attendre 10 s | Deux familles de BPDU : **IEEE** vers `01:80:c2:00:00:00` (VLAN 1, non étiqueté) et **PVST+/SSTP** vers `01:00:0c:cc:cc:cd` pour les VLAN 10 et 20, avec étiquette 802.1Q. Champs : Protocol Version = 0, Root ID, Root Path Cost, Bridge ID, Port ID, Message Age, Max Age, Hello, Forward Delay |
+| W2 | SW2 e0/0 (après passage en rapid-pvst) | `stp.version == 2` ; flags : `stp.flags.proposal == 1`, `stp.flags.agreement == 1` | `shutdown`/`no shutdown` sur SW1 e0/0 | Protocol Version = **2** (RST). Octet *Flags* : bits Proposal, Port Role, Learning, Forwarding, Agreement, TC. Repère la paire proposal (de SW1) / agreement (de SW2) |
+| W3 | SW5 e0/0 en **pvst**, puis `shutdown`/`no shutdown` sur SW5 e0/3 | `stp.type == 0x80` puis `stp.flags.tc == 1 \|\| stp.flags.tcack == 1` | brancher/débrancher PC2 | Un BPDU **TCN** (type 0x80, sans aucun autre champ) part vers SW3, puis des Config BPDU arrivent avec les flags TCA et TC |
+| W4 | SW3 e0/1 (port alternate) | `stp && eth.src == <MAC de SW3 e0/1>` | attendre 20 s | Le port bloqué **reçoit** des BPDU mais n'en **émet** pas (en 802.1D) : le filtre sur la MAC source de SW3 ne donne rien |
+| W5 | SW4 e0/1 **et** e0/2 (liens parallèles) | `stp.port` (colonne) | — | Même Root ID, même Root Path Cost, même Bridge ID, seul le **Port ID** (128.2 / 128.3) diffère : c'est le 4e critère, celui qui départagerait si SW4 et SW5 étaient le même switch |
+
+> **Procédure.** Capture sur le lien (clic droit → *Capture*) ; les BPDU partent toutes les 2 s, 10 s suffisent. Colonnes utiles à ajouter : `stp.root.hw`, `stp.root.cost`, `stp.bridge.hw`, `stp.port`. Pour comparer 802.1D et RSTP, garde une capture de chaque (`ch02-W1-pvst.pcapng`, `ch02-W2-rstp.pcapng`).
 
 ## 9. Exercices papier
 
@@ -411,6 +415,8 @@ Le contrôle de l'arbre ne suppose **pas** quel switch est root. Il lit les Brid
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 2` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Quels champs composent un Configuration BPDU ?
 2. Le root path cost annoncé dans un BPDU inclut-il le coût du port **émetteur** ?
 3. Quelle est la différence entre un port *Alternate* et un port *Backup* ?
@@ -451,3 +457,52 @@ Le contrôle de l'arbre ne suppose **pas** quel switch est root. Il lit les Brid
 - Le **chapitre 3** (Advanced STP Tuning) reprend **la même topologie**, avec un lab dédié qui part de la solution de ce chapitre : placement du root, coûts et priorités de port, PortFast, BPDU Guard, Root Guard, Loop Guard, UDLD.
 - 📚 IEEE 802.1D-2004 (qui intègre RSTP) et 802.1Q-2018 (qui intègre MST) sont les normes de référence.
 - ➡️ [Chapitre 3 — Advanced STP Tuning](../ch03-advanced-stp/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**, dont 5 de prédiction sur papier **avant** de taper la première commande. Ne lis le corrigé qu'après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part02-layer2/ch02-stp initial` (connectivité L2 fournie, STP en `pvst` par défaut).
+
+**Contexte.** NetCorp exige un spanning tree **déterministe et rapide** sur le campus : plus question que le root dépende d'une adresse MAC. Les VLAN 10 (DATA) et 20 (VOICE) doivent être répartis sur les deux switchs de cœur.
+
+**Exigences**
+
+1. Tous les switchs en Rapid PVST+, méthode de coût *long* partout.
+2. VLAN 10 : SW1 root avec la priorité **4096**, SW2 root de secours avec **8192**.
+3. VLAN 20 : SW2 root avec la priorité **4096**, SW1 root de secours avec **8192**.
+4. **Prédiction écrite** (avant de configurer l'exigence 3) : pour le VLAN 20, quel sera le root port de SW5 et quels ports de SW5 seront *Altn* ? Justifie par le coût puis le Bridge ID.
+5. PC1 ↔ PC2 (VLAN 10) et PC3 ↔ PC4 (VLAN 20) doivent se joindre.
+6. Test final : `shutdown` des deux côtés du lien SW1-SW2 pendant un ping continu PC1 → PC2 ; la coupure doit rester **inférieure à 3 s**. Remets le lien.
+
+**Contraintes**
+
+- C1 : interdiction des macros `spanning-tree vlan N root primary|secondary` ; les priorités sont saisies explicitement.
+- C2 : aucune modification de coût ni de priorité de port (c'est le chapitre 3).
+- C3 : aucun `shutdown` d'interface en dehors du test de l'exigence 6.
+
+**Grille (10 points)** : mode et méthode de coût partout (2) · priorités VLAN 10 (2) · priorités VLAN 20 (2) · prédiction correcte et justifiée (2) · connectivité (1) · coupure < 3 s mesurée (1).
+
+```bash
+python3 scripts/lab.py check part02-layer2/ch02-stp --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! tous les switchs
+spanning-tree mode rapid-pvst
+spanning-tree pathcost method long
+! SW1
+spanning-tree vlan 10 priority 4096
+spanning-tree vlan 20 priority 8192
+! SW2
+spanning-tree vlan 10 priority 8192
+spanning-tree vlan 20 priority 4096
+```
+
+- **Prédiction VLAN 20** (root = SW2) : SW5 a deux chemins vers SW2 : via SW3 (SW3-SW2 direct, 2 000 000 + 2 000 000 = 4 000 000 depuis SW5) ou via SW4 (SW4-SW2 direct, également 4 000 000). À coût égal, SW5 compare les **Bridge ID des émetteurs** : SW3 et SW4 ont la même priorité (32788), c'est donc la plus petite MAC qui décide. Avec les MAC de `lab.py` (SW3 < SW4), root port = **e0/0** (vers SW3) et **e0/1, e0/2 Altn**. Si tes MAC donnent SW4 < SW3, root port = e0/1 (128.2 < 128.3, 3e critère : priorité de port égale, 4e critère : numéro de port) et **e0/0, e0/2 Altn**. L'examinateur attend le raisonnement, pas un port en particulier.
+- **Exigence 6** : SW2 perd son root port du VLAN 10 ; son port vers SW3 (Altn) passe en forwarding immédiatement (RSTP, lien P2p) : coupure ≈ 1 s. En pvst, ce serait ≈ 30 s (le port alternate traverse listening et learning). Si tu mesures 30 s, un switch est resté en `pvst`.
+- Vérification rapide : `show spanning-tree root` sur SW5 doit montrer `4106 <MAC SW1>` pour VLAN0010 et `4116 <MAC SW2>` pour VLAN0020 (4096 + numéro de VLAN).
+</details>
