@@ -17,7 +17,7 @@
 
 1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Outils](#3-les-outils) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-niveau-1--guidé) · 6. [Niveau 2](#6-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Cas de dépannage](#10-cas-de-dépannage) · 11. [Validation](#11-validation) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`rf.py`](rf.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (résultats de référence) · [`rf.py`](rf.py)
 
 ---
 
@@ -240,6 +240,8 @@ python3 part06-wireless/ch17-wireless-signals/rf.py quiz 20
 Objectif : 18/20 sans calculatrice ni `rf.py` ouvert à côté.
 
 ## 12. Auto-évaluation
+
+> QCM format examen : `python3 scripts/quiz.py --chapitre 17` (20 questions, corrigé immédiat ; `--examen` pour le chrono). Sorties à savoir lire : [`lab/expected-outputs.md`](lab/expected-outputs.md).
 
 1. Unités : Hz, kHz, MHz, GHz ? Qu'est-ce qu'un canal et sa largeur ?
 2. Les trois lois du dB ?

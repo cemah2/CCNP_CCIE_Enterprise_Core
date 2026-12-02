@@ -10,3 +10,5 @@
 **Ce que cette partie apporte à NetCorp** : le réseau entier reconstruit d'un seul tenant, éprouvé par des pannes croisées, et une mesure chiffrée de votre préparation.
 
 > Ordre conseillé : module Δ (ch. 31) d'abord si vous suivez le livre au fil de l'eau, puis le lab d'intégration et les examens blancs dans les dernières semaines (plan au §13 du chapitre 30).
+
+**Contenu v2** : le chapitre 30 pilote la banque transverse (`python3 scripts/quiz.py --banque` ou `examens/examen.py`) ; le chapitre 31 a reçu la grille complète (QCM, sorties annotées, filtres Wireshark, lab chronométré Anycast RP / bidir / filtre SA avec `check --level 4`).

@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 15 « IP Services » (p. 418-465) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.3.a « Interpret network time protocol configurations such as **NTP and PTP** » · 3.3.b « Configure **NAT/PAT** » · 3.3.c « Configure first hop redundancy protocols, such as **HSRP, VRRP** » |
 | 🏷️ **Tags** | 🎯 NTP, PTP (lecture), NAT/PAT, HSRP, VRRP · 📘 GLBP |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 4 routeurs + 1 switch + 2 hôtes IOL ≈ 3 Go de RAM |
 | ✅ **Prérequis** | Chapitres 1 (router-on-a-stick) et 8 (OSPF) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -34,7 +34,7 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 | Section du livre | Page | Où la pratiquer |
 |---|---|---|
 | Time Synchronization · Network Time Protocol | 420-421 | §4.1 · W1 |
-| NTP Configuration · Stratum Preference · NTP Peers | 421-425 | Lab 1.1, 1.2 · Ex. E1 · Ticket T6 |
+| NTP Configuration · Stratum Preference · NTP Peers | 421-425 | Lab 1.1, 1.2 · **Lab 1.6** (authentification, contrôle d'accès) · Ex. E1 · Ticket T6 |
 | Precision Time Protocol · PTP Configuration | 425-429 | §4.2 · Ex. E7 |
 | First-Hop Redundancy Protocol · Object Tracking | 429-432 | Lab 1.3 · Ex. E4 · Ticket T3 |
 | Hot Standby Router Protocol (versions, préemption, suivi) | 432-438 | Lab 1.4 · Tickets T1, T2 |
@@ -187,6 +187,31 @@ vrrp 20 address-family ipv4
 2. Pourquoi R2 maître du VLAN 20 alors que R1 est actif HSRP du VLAN 10 ?
 3. Bascule : `shutdown` sur R2 e0/1, observe, puis `no shutdown`.
 
+### Lab 1.6 — NTP authentifié et contrôlé (📖 NTP Configuration)
+
+> Un serveur NTP non authentifié accepte n'importe quelle source ; un client non authentifié suit n'importe quel serveur. À l'examen, la configuration d'authentification NTP est à **reconnaître** ligne par ligne.
+
+1. Sur R3 (serveur de NetCorp) puis sur R1 et R2 (clients) :
+   ```
+   ntp authentication-key 1 md5 NetCorpNTP
+   ntp trusted-key 1
+   ntp authenticate
+   ```
+   et sur R1/R2 : `ntp server 10.255.255.3 key 1 source Loopback0 prefer` (remplace la ligne du Lab 1.1).
+2. `show ntp associations detail | include authenticated|configured` sur R1. Quel mot indique que la réponse de R3 porte une signature valide ?
+3. **Expérience** : change la clé sur R2 seulement (`ntp authentication-key 1 md5 Mauvaise`). Au bout de quelques minutes : `show ntp associations` (le `*` disparaît, `reach` tombe) et `show ntp status` (*unsynchronized*). Remets la bonne clé.
+4. ❓ Pourquoi R3 continue-t-il de se synchroniser sur R4, qui n'authentifie rien ? (Indice : qui vérifie quoi ? `ntp authenticate` sur un **client** n'exige une signature que des serveurs déclarés avec `key`.)
+5. Contrôle d'accès : sur R3, `access-list 20 permit 10.255.255.0 0.0.0.255` puis `ntp access-group serve-only 20`. R1 et R2 restent-ils synchronisés ? Qu'obtiendrait un client en 172.16.10.11 ? Quelle différence entre `serve-only`, `serve`, `peer` et `query-only` ?
+
+<details>
+<summary>✅ Réponses</summary>
+
+- 2 : `authenticated` sur la ligne de l'association (et `our_master` quand c'est la source retenue).
+- 3 : avec une clé différente, les réponses sont rejetées silencieusement : l'association reste `configured` mais plus `authenticated`, `reach` décroît (377 → 0) et l'horloge dérive. C'est la cause classique du ticket « l'heure a dévié après un changement de clé ».
+- 4 : l'authentification NTP protège le **client** contre un faux serveur ; elle ne force pas le serveur à authentifier ses clients. R3 ↔ R4 n'a pas de `key` : aucune vérification.
+- 5 : `serve-only` répond aux requêtes de temps (mode serveur) des adresses de l'ACL, sans accepter de synchronisation ni de requêtes de contrôle ; `peer` autorise tout (y compris se synchroniser sur eux) ; `serve` = serveur + requêtes de contrôle ; `query-only` = requêtes de contrôle seulement. Un client hors de l'ACL n'obtient aucune réponse.
+</details>
+
 Validation : `python3 scripts/lab.py check part04-services/ch15-ip-services --level 1`
 
 ## 6. Lab niveau 2 — autonome
@@ -252,12 +277,16 @@ Validation : `python3 scripts/lab.py check part04-services/ch15-ip-services --le
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R3 e0/2 | NTP (UDP 123) : mode client puis serveur, champ *Stratum* de la réponse (1) |
-| W2 | SW1 e0/0 (trunk vers R1) | hellos HSRPv2 vers 224.0.0.102 (UDP 1985), VLAN 10 ; annonces VRRP vers 224.0.0.18 (proto IP 112), VLAN 20 |
-| W3 | R3 e0/1 puis R3 e0/2, ping de PC2 vers 198.51.100.1 | même paquet : source 172.16.20.11 avant, 203.0.113.1 après ; identifiant ICMP modifié (PAT) |
-| W4 | SW1 e0/0 pendant le Lab 2.2 | GLBP (UDP 3222) vers 224.0.0.102 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R3 e0/2 | `ntp` ; colonnes `ntp.stratum`, `ntp.flags.mode` | attendre un cycle de poll (64 s) | NTP (UDP 123) : requête en mode **client (3)**, réponse en mode **serveur (4)**, champ *Stratum* de la réponse = 1 (R4), *Reference ID*, horodatages T1-T4 |
+| W2 | SW1 e0/0 (trunk vers R1) | `hsrp` puis `vrrp` ; colonne `vlan.id` | — | hellos HSRPv2 vers 224.0.0.102 (UDP 1985), VLAN 10, *State Active*, priorité, *Virtual IP* ; annonces VRRP vers 224.0.0.18 (proto IP 112), VLAN 20, priorité 110, intervalle 1 s (centisecondes en v3) |
+| W3 | R3 e0/1 puis R3 e0/2, ping de PC2 vers 198.51.100.1 | `icmp` + colonne `icmp.ident` | — | même paquet : source 172.16.20.11 avant, 203.0.113.1 après ; identifiant ICMP éventuellement modifié (PAT) |
+| W4 | SW1 e0/0 pendant le Lab 2.2 | `glbp` | — | GLBP (UDP 3222) vers 224.0.0.102 : TLV *Hello* (AVG, priorité) et *Request/Response* (MAC virtuelles des AVF) ; puis `arp` : la réponse ARP de l'AVG donne une MAC 0007.b400.0a0x différente à chaque client |
+| W5 | SW1 e0/0 pendant une bascule HSRP | `hsrp.state == 16 \|\| arp.isgratuitous == 1` | `shutdown` de R1 e0/1 | Coup d'État du standby (*Coup*), passage *Active*, puis **ARP gratuit** avec la MAC virtuelle pour mettre à jour les tables MAC des switchs |
+| W6 | R1 e0/1 (Lab 1.6) | `ntp.flags.mode == 3` ; déplier *Authenticator* | — | Les requêtes NTP de R1 portent un *Key ID* 1 et un condensé MD5 ; sans `key`, le paquet s'arrête après *Transmit Timestamp* (48 octets) |
+
+> **Procédure.** HSRP/VRRP sont étiquetés sur le trunk : capture sur SW1 e0/0 et ajoute la colonne `vlan.id`. Pour W5, lance la capture, puis `shutdown`/`no shutdown` de l'uplink de R1 et retrouve les trois phases : coup, bascule, ARP gratuit.
 
 ## 9. Exercices papier
 
@@ -324,6 +353,8 @@ python3 scripts/lab.py check part04-services/ch15-ip-services
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 15` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Pourquoi synchroniser l'heure des équipements ? Port de NTP ?
 2. Que représente la strate ? Comment un client choisit-il entre plusieurs serveurs ?
 3. Différence entre un serveur NTP et un pair NTP ?
@@ -366,3 +397,84 @@ python3 scripts/lab.py check part04-services/ch15-ip-services
 
 - Fin de la partie IV. La partie V aborde les tunnels (GRE, IPsec, LISP, VXLAN).
 - ➡️ [Chapitre 16 — Overlay Tunnels](../../part05-overlay/ch16-overlay-tunnels/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Trois items du blueprint en un : 3.3.a (NTP, interpréter), 3.3.b (NAT/PAT, configurer), 3.3.c (HSRP/VRRP, configurer). Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part04-services/ch15-ip-services initial` (OSPF, VLAN, R4 `ntp master 1`).
+
+**Contexte.** Mise en service des services du siège, **rôles inversés** par rapport au chapitre : R2 porte le VLAN 10, R1 le VLAN 20.
+
+**Exigences**
+
+1. **NTP** : R3 client du FAI (203.0.113.6). R1 et R2 clients **authentifiés** de R3 (clé n° 5, MD5 `NetCorp-Time`), source Loopback0. R3 ne doit **servir** que les loopbacks 10.255.255.0/24 (pas de synchronisation sur eux, pas de requêtes de contrôle).
+2. **VLAN 10 — HSRPv2**, groupe 10, VIP 172.16.10.254 : R2 actif (priorité 120), préemption avec un délai minimum de **30 s**, et suivi de la **joignabilité de la route par défaut** (pas de l'interface) avec un décrément de **30**. R1 standby avec préemption.
+3. **VLAN 20 — VRRPv3**, groupe 20, VIP 172.16.20.254 : R1 maître (priorité 120), suivi de son uplink e0/1, décrément 30.
+4. **NAT** sur R3 : PAT de 172.16.0.0/16 sur l'adresse de e0/2 ; publication de **PC2** (172.16.20.11) en 203.0.113.90.
+5. **Prédictions écrites** : (a) la MAC virtuelle du groupe HSRP 10 ; (b) ce qui se passe si R2 perd sa route par défaut alors que R1 est à 100 ; (c) pourquoi la préemption n'a pas à être configurée en VRRP.
+6. Tests : PC1 → 198.51.100.1 (PAT), R4 → 203.0.113.90 (statique), `show ntp status` sur R1 synchronisé.
+
+**Contraintes**
+
+- C1 : HSRP version 2 obligatoire ; `track` par **route**, pas par interface, pour le VLAN 10.
+- C2 : aucune adresse 203.0.113.x ajoutée sur une interface de R3.
+- C3 : `ntp master` interdit sur R1-R3.
+
+**Grille (10 points)** : NTP authentifié + serve-only (2) · HSRP complet (preempt delay, track route, decrement) (3) · VRRPv3 (1) · PAT + statique (2) · prédictions (1) · tests (1).
+
+```bash
+python3 scripts/lab.py check part04-services/ch15-ip-services --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R3
+ntp server 203.0.113.6
+ntp authentication-key 5 md5 NetCorp-Time
+ntp trusted-key 5
+ntp authenticate
+access-list 20 permit 10.255.255.0 0.0.0.255
+ntp access-group serve-only 20
+ip nat inside                      ! e0/0, e0/1
+ip nat outside                     ! e0/2
+ip access-list standard ACL-NAT
+ permit 172.16.0.0 0.0.255.255
+ip nat inside source list ACL-NAT interface Ethernet0/2 overload
+ip nat inside source static 172.16.20.11 203.0.113.90
+! R1 et R2
+ntp authentication-key 5 md5 NetCorp-Time
+ntp trusted-key 5
+ntp authenticate
+ntp server 10.255.255.3 key 5 source Loopback0 prefer
+! R2
+track 2 ip route 0.0.0.0/0 reachability
+interface Ethernet0/0.10
+ standby version 2
+ standby 10 ip 172.16.10.254
+ standby 10 priority 120
+ standby 10 preempt delay minimum 30
+ standby 10 track 2 decrement 30
+! R1
+interface Ethernet0/0.10
+ standby version 2
+ standby 10 ip 172.16.10.254
+ standby 10 preempt
+track 1 interface Ethernet0/1 line-protocol
+fhrp version vrrp v3
+interface Ethernet0/0.20
+ vrrp 20 address-family ipv4
+  address 172.16.20.254 primary
+  priority 120
+  track 1 decrement 30
+! R2 : fhrp version vrrp v3 + vrrp 20 address-family ipv4 / address 172.16.20.254 primary
+```
+
+- **5a** : HSRPv2, groupe 10 → `0000.0C9F.F00A` (v1 aurait donné `0000.0C07.AC0A`).
+- **5b** : R2 passe à 120 − 30 = 90 < 100 : R1 (preempt) devient actif. Suivre la **route** plutôt que l'interface détecte aussi une panne au-delà de l'uplink (R3 qui n'annonce plus la défaut) : c'est le défi D1 du chapitre.
+- **5c** : VRRP préempte par défaut (`Pre Y` dans `show vrrp brief`) ; HSRP non.
+- **NTP** : `serve-only` répond aux requêtes de temps des loopbacks seulement ; R3 reste client de R4 (l'ACL ne concerne pas ses propres requêtes sortantes). Compte 5 à 10 minutes pour la synchronisation ; `show ntp associations detail | include authenticated`.
+- **Pièges** : `standby 10 track 2 decrement 30` **avant** d'avoir créé l'objet 2 (accepté mais inopérant) ; oublier `ip nat inside` sur **les deux** sous-interfaces de R3 ; `preempt delay minimum 30` : le délai ne s'applique qu'à la **reprise** du rôle, pas à la perte.
+</details>

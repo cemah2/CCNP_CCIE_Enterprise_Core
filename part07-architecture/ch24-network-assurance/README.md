@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 24 « Network Assurance » (p. 672-735) |
 | 🎯 **Blueprint ENCOR v1.2** | 4.1 « Diagnose network problems using tools such as debugs, conditional debugs, traceroute, ping, SNMP, and syslog » · 4.2 « Configure and verify Flexible NetFlow » · 4.3 « Configure SPAN/RSPAN/ERSPAN » · 4.4 « Configure and verify IP SLA » · 4.5 « Describe Catalyst Center workflows… » |
 | 🏷️ **Tags** | 🎯 tout le chapitre (4.5 : description ; les workflows d'IA de la v1.2 sont repris dans le module Δ) |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 1 c8000v (4 Go) + 9 nœuds IOL ≈ 10 Go · **toolbox** (VM Ubuntu hors EVE-NG, [00-setup/03](../../00-setup/03-toolbox-ubuntu.md)) reliée par Cloud1 |
 | ✅ **Prérequis** | Chapitres 5 (trunks), 8 (OSPF), 15 (suivi d'objets) · toolbox installée |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -295,13 +295,16 @@ Toute la solution est dans [`lab/solutions/`](lab/solutions/).
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | lien SW1 e0/3 – SNIF1 | copies des Echo Request **et** Reply de PC1 (session both) |
-| W2 | lien SW1 e0/0 – SW2 e0/0 | trames étiquetées VLAN 900 qui transportent le trafic reçu de PC2 |
-| W3 | toolbox, fichier `/tmp/erspan.pcap` | GRE (protocole 47) → en-tête ERSPAN (ID 100) → trame Ethernet d'origine |
-| W4 | lien R4 Gi4 – Cloud1, filtre `udp.port == 2055 \|\| udp.port == 514 \|\| udp.port == 162` | NetFlow v9 (templates puis données), syslog, traps SNMP |
-| W5 | lien R4 Gi3 – R6, filtre `udp` | contrôle IP SLA (UDP 1967) puis rafales UDP jitter vers le port 17000 |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | lien SW1 e0/3 – SNIF1 | `icmp` | ping PC1 → 198.51.100.1 | copies des Echo Request **et** Reply de PC1 (session both) ; aucun BPDU ni CDP (non copiés par défaut) |
+| W2 | lien SW1 e0/0 – SW2 e0/0 | `vlan.id == 900` | ping vers PC2 | trames étiquetées VLAN 900 qui transportent le trafic **reçu** de PC2 (rx seulement : les Echo Reply de PC2, pas les Request qui lui arrivent) |
+| W3 | toolbox, fichier `/tmp/erspan.pcap` | `erspan` ; colonne `erspan.spanid` | ping PC1 → 198.51.100.1 | GRE (protocole 47, type 0x88BE) → en-tête ERSPAN (ID 100, version I) → trame Ethernet d'origine, lisible |
+| W4 | lien R4 Gi4 – Cloud1 | `cflow` puis `syslog` puis `snmp` (ou `udp.port == 2055 \|\| udp.port == 514 \|\| udp.port == 162`) | trafic + shut/no shut | NetFlow v9 : d'abord des *Template FlowSet* (ID 0) puis des *Data FlowSet* ; syslog (UDP 514) avec facilité/sévérité ; traps SNMPv2c (UDP 162) avec l'OID linkDown et ifIndex |
+| W5 | lien R4 Gi3 – R6 | `udp.port == 1967 \|\| udp.port == 17000` | opération udp-jitter | contrôle IP SLA (UDP 1967, négociation avec le responder) puis rafales de 10 paquets UDP vers le port 17000 toutes les 20 ms |
+| W6 | lien R4 Gi2 – R5 | `icmp && ip.dst == 10.255.255.5` + colonne `frame.time_delta_displayed` | — | les sondes ICMP de l'opération 1 toutes les 5 s (frequency) : c'est ce rythme qui borne le temps de détection |
+
+> **Procédure.** La toolbox voit tout ce qui sort de R4 Gi4 : une seule capture sur `ens19` (`sudo tcpdump -ni ens19 -w /tmp/mgmt.pcap`) suffit pour W3 et W4. Pour les sessions SPAN, la capture EVE-NG se fait sur le lien du SNIFx.
 
 ## 9. Exercices papier
 
@@ -370,6 +373,8 @@ python3 scripts/lab.py check part07-architecture/ch24-network-assurance
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 24` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Options utiles d'un ping étendu ?
 2. Comment traceroute découvre-t-il les sauts ?
 3. Pourquoi désactiver la journalisation console avant un debug ?
@@ -412,3 +417,81 @@ python3 scripts/lab.py check part07-architecture/ch24-network-assurance
 
 - ⬅️ [Chapitre 23 — Fabric Technologies](../ch23-fabric/README.md)
 - ➡️ [Chapitre 25 — Secure Network Access Control](../../part08-security/ch25-network-access-control/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Quatre items du domaine 4 (4.1 à 4.4) en une passe. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part07-architecture/ch24-network-assurance solutions`, toolbox allumée.
+
+**Contexte.** Le NOC de NetCorp demande des mesures supplémentaires et un durcissement de la supervision, **sans toucher** à ce qui existe.
+
+**Exigences**
+
+1. **FNF** : second moniteur `TOPTALK-MON` sur R4, appliqué en **sortie** de Gi2 (vers le FAI primaire), avec un record `TOPTALK-REC` (clés : adresse source, adresse destination, port destination ; compteurs : octets et paquets *long*) et un exporteur `TOPTALK-EXP` vers 192.168.250.10 **UDP 9995 en IPFIX**, source Gi4.
+2. **SPAN** : la session 1 de SW1 doit désormais copier **tout le VLAN 10** (deux sens) vers SNIF1, au lieu du seul port de PC1. La session RSPAN reste inchangée.
+3. **Syslog** : SW1 et SW2 envoient à la toolbox **seulement** les messages de sévérité ≤ 4 (warnings), avec l'adresse source Vlan99 ; leur tampon local reste au niveau 7.
+4. **SNMP** : sur R1 et R4, renseigner `location` (`NetCorp-HQ`) et `contact` (`noc@netcorp.example`) ; la communauté v2c ne doit permettre **que la lecture** (vérifier) ; activer les traps OSPF de changement d'état de voisin.
+5. **IP SLA** : la route de secours via R6 (10.4.6.6, AD 250) ne doit être installée que si R6 répond : opération 10 (ICMP vers 10.255.255.6, source Gi3, toutes les 10 s), objet `track 10`, et la route de secours liée à cet objet. La route principale (track 1) ne change pas.
+6. **Debug (par écrit)** : donne la séquence exacte de commandes pour voir sur R1 **uniquement** les paquets ICMP entre PC2 (172.16.10.12) et 198.51.100.1, sans risque pour la console, puis pour tout arrêter proprement.
+7. **Interprétation (par écrit)** : dans `show ip sla statistics 2`, « Number of Latency one-way Samples: 0 » alors que la gigue est mesurée : pourquoi, et que manque-t-il ?
+
+**Contraintes**
+
+- C1 : ne pas supprimer ni modifier `NETCORP-MON`, la session 2 de SW1, la session 1 de SW2, ni l'opération 1.
+- C2 : aucun `debug` laissé actif.
+- C3 : pas de communauté RW.
+
+**Grille (10 points)** : FNF (2) · SPAN VLAN (1) · syslog niveau 4 + source (1) · SNMP (1) · IP SLA + route de secours suivie (2) · debug écrit (2) · interprétation (1).
+
+```bash
+python3 scripts/lab.py check part07-architecture/ch24-network-assurance --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R4
+flow record TOPTALK-REC
+ match ipv4 source address
+ match ipv4 destination address
+ match transport destination-port
+ collect counter bytes long
+ collect counter packets long
+flow exporter TOPTALK-EXP
+ destination 192.168.250.10
+ source GigabitEthernet4
+ transport udp 9995
+ export-protocol ipfix
+flow monitor TOPTALK-MON
+ record TOPTALK-REC
+ exporter TOPTALK-EXP
+ cache timeout active 60
+interface GigabitEthernet2
+ ip flow monitor TOPTALK-MON output
+ip sla 10
+ icmp-echo 10.255.255.6 source-interface GigabitEthernet3
+ frequency 10
+ip sla schedule 10 life forever start-time now
+track 10 ip sla 10 reachability
+no ip route 0.0.0.0 0.0.0.0 10.4.6.6 250
+ip route 0.0.0.0 0.0.0.0 10.4.6.6 250 track 10
+! SW1
+no monitor session 1 source interface Ethernet0/1
+monitor session 1 source vlan 10 both
+monitor session 1 destination interface Ethernet0/3
+! SW1 et SW2
+logging trap warnings
+logging source-interface Vlan99
+! R1 et R4
+snmp-server location NetCorp-HQ
+snmp-server contact noc@netcorp.example
+snmp-server enable traps ospf state-change
+```
+
+- **6 (debug)** : `logging buffered 64000 debugging` · `no logging console` (ou `logging console warnings`) · `access-list 150 permit icmp host 172.16.10.12 host 198.51.100.1` · `access-list 150 permit icmp host 198.51.100.1 host 172.16.10.12` · `debug ip packet 150 detail` · `show logging` · `undebug all` · `no access-list 150` (facultatif) · `logging console` si tu l'avais retiré. Bonus : `debug condition interface Ethernet0/0.10` restreint encore.
+- **7** : la latence à sens unique exige des horloges **synchronisées** (NTP) entre R4 et le responder R6 ; la gigue et le RTT, eux, n'ont besoin que des horodatages relatifs. Il manque `ntp server` sur R4 et R6 (chapitre 15).
+- **Exigence 5** : sans suivi, la flottante est toujours « prête » même si R6 est en panne (l'interface Gi3 reste up) ; avec `track 10`, une double panne devient visible immédiatement (`show ip route 0.0.0.0` → aucune route). `show track 10` : `Reachability is Up`.
+- **Pièges** : `ip flow monitor … input` au lieu de `output` ; oublier `export-protocol ipfix` (v9 par défaut) ; `logging trap 4` = `warnings` (accepté) ; une session SPAN ne peut pas mélanger sources « interface » et « vlan » : retirer la source port d'abord.
+</details>

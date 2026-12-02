@@ -11,6 +11,11 @@ Sous-commandes
   break   <chapitre> <TICKET>       injecte la panne d'un ticket de dépannage (sans la révéler)
   reveal  <chapitre> <TICKET>       affiche le contenu d'une panne (spoiler !)
   check   <chapitre> [--level N]    vérifie automatiquement ton lab (fichier checks.py du chapitre)
+                                    niveaux 1-2 = labs, 3 = défis, 4 = lab chronométré « format examen »
+                                    (résultat ajouté à progress.json ; --sans-log pour l'éviter)
+  progress [--chapitre CH]          tableau de bord de ta progression (checks, quiz, tickets)
+  ticket  <chapitre> <TICKET> --resolu [--note "..."]
+                                    note un ticket comme résolu dans progress.json
   run     <chapitre> <NŒUD> "<commande show>"
                                     exécute une commande et affiche la sortie
 
@@ -34,6 +39,7 @@ import getpass
 import http.cookiejar
 import importlib.util
 import json
+from datetime import datetime
 import os
 import re
 import select
@@ -630,6 +636,29 @@ class CheckContext:
             c.close()
 
 
+PROGRESS = ROOT / "progress.json"
+LEVEL_NAMES = {1: "Niveau 1 (guidé)", 2: "Niveau 2 (autonome)", 3: "Niveau 3 (défis)", 4: "Niveau 4 (lab examen)"}
+
+
+def progress_load() -> dict:
+    if PROGRESS.exists():
+        try:
+            return json.loads(PROGRESS.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    return {"quiz": [], "checks": [], "tickets": []}
+
+
+def progress_append(kind: str, entry: dict):
+    data = progress_load()
+    data.setdefault(kind, []).append({"date": datetime.now().isoformat(timespec="minutes"), **entry})
+    PROGRESS.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def chapter_key(ch: Path) -> str:
+    return ch.relative_to(ROOT).as_posix() if ch.is_relative_to(ROOT) else ch.name
+
+
 def cmd_check(args):
     ch = chapter_dir(args.chapter)
     lab = load_topology(ch)["eve"]["lab"]
@@ -640,8 +669,12 @@ def cmd_check(args):
     ctx = CheckContext(eve, lab)
     try:
         for level, title, fn in mod.CHECKS:
+            if args.level == 4 and level != 4:
+                continue  # le lab chronométré est un scénario à part : on ne vérifie que lui
             if args.level and level > args.level:
                 continue
+            if not args.level and level == 4:
+                continue  # sans --level : niveaux 1 à 3 seulement
             print(f"{BOLD}[Niveau {level}] {title}{RESET}")
             try:
                 fn(ctx)
@@ -653,6 +686,67 @@ def cmd_check(args):
     total = len(ctx.results)
     color = GREEN if good == total else YELLOW if good >= total * 0.7 else RED
     print(f"\n{BOLD}Score : {color}{good}/{total}{RESET}")
+    if total and not getattr(args, "sans_log", False):
+        progress_append("checks", {"chapitre": chapter_key(ch), "niveau_max": args.level or max(l for l, _, _ in mod.CHECKS),
+                                   "score": good, "total": total})
+
+
+def cmd_ticket(args):
+    ch = chapter_dir(args.chapter)
+    if not args.resolu:
+        sys.exit("Usage : lab.py ticket <chapitre> <TICKET> --resolu [--note \"commande décisive\"]")
+    ticket_file(ch, args.ticket)  # vérifie que le ticket existe
+    progress_append("tickets", {"chapitre": chapter_key(ch), "ticket": args.ticket.upper(), "note": args.note or ""})
+    print(f"{GREEN}✔{RESET} {args.ticket.upper()} noté comme résolu pour {ch.name}"
+          + (f" — « {args.note} »" if args.note else "") + ".")
+
+
+def cmd_progress(args):
+    data = progress_load()
+    chapters = sorted({c.parent.name + "/" + c.name for c in ROOT.glob("part*/ch*") if c.is_dir()})
+    if args.chapitre:
+        want = chapter_dir(args.chapitre)
+        chapters = [c for c in chapters if c == chapter_key(want)]
+    best_check: dict[str, dict[int, tuple[int, int, str]]] = {}
+    for e in data.get("checks", []):
+        lvl = int(e.get("niveau_max") or 0)
+        cur = best_check.setdefault(e["chapitre"], {})
+        prev = cur.get(lvl)
+        if prev is None or e["score"] / max(e["total"], 1) >= prev[0] / max(prev[1], 1):
+            cur[lvl] = (e["score"], e["total"], e["date"][:10])
+    best_quiz: dict[str, tuple[int, int, str]] = {}
+    for e in data.get("quiz", []):
+        for chs, (g, t) in (e.get("chapitres") or {}).items():
+            key = str(chs)
+            prev = best_quiz.get(key)
+            if prev is None or g / max(t, 1) > prev[0] / max(prev[1], 1):
+                best_quiz[key] = (g, t, e["date"][:10])
+    tickets: dict[str, set] = {}
+    for e in data.get("tickets", []):
+        tickets.setdefault(e["chapitre"], set()).add(e["ticket"])
+
+    def cell(v):
+        if not v:
+            return f"{DIM}  ·  {RESET}"
+        g, t, _ = v
+        c = GREEN if g == t else YELLOW if g >= 0.7 * t else RED
+        return f"{c}{g:>2}/{t:<2}{RESET}"
+
+    print(f"{BOLD}{'Chapitre':<44} {'N1':^6} {'N2':^6} {'N3':^6} {'N4':^6} {'Quiz':^8} {'Tickets':^8}{RESET}")
+    for c in chapters:
+        num = c.split("/")[1][2:4].lstrip("0") or "0"
+        bc = best_check.get(c, {})
+        q = best_quiz.get(num)
+        qcell = f"{DIM}   ·   {RESET}" if not q else (
+            f"{GREEN if q[0] / q[1] >= 0.8 else YELLOW if q[0] / q[1] >= 0.6 else RED}{100 * q[0] // q[1]:>4} %{RESET} ")
+        nt = len(tickets.get(c, ()))
+        tdir = ROOT / c / "tickets" / "pannes"
+        total_t = len(list(tdir.glob("T*.b64"))) if tdir.exists() else 0
+        tcell = f"{DIM}   ·   {RESET}" if not total_t else (
+            f"{GREEN if nt == total_t else YELLOW if nt else DIM}{nt:>3}/{total_t:<3}{RESET}")
+        print(f"{c:<44} {cell(bc.get(1)):^6} {cell(bc.get(2)):^6} {cell(bc.get(3)):^6} {cell(bc.get(4)):^6} {qcell:^8} {tcell:^8}")
+    print(f"\n{DIM}Checks : meilleur score pour chaque niveau demandé (--level). Quiz : meilleur % par chapitre. "
+          f"Tickets : notés via `lab.py ticket <ch> T1 --resolu`.{RESET}")
 
 
 def cmd_run(args):
@@ -686,8 +780,18 @@ def main():
         p.set_defaults(fn=fn)
     p = sub.add_parser("check")
     p.add_argument("chapter")
-    p.add_argument("--level", type=int, default=0, help="ne vérifier que jusqu'à ce niveau (1, 2 ou 3)")
+    p.add_argument("--level", type=int, default=0, help="jusqu'à ce niveau (1, 2, 3) ; 4 = le lab chronométré seul ; défaut : 1 à 3")
+    p.add_argument("--sans-log", action="store_true", help="ne pas enregistrer le résultat dans progress.json")
     p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("ticket")
+    p.add_argument("chapter")
+    p.add_argument("ticket")
+    p.add_argument("--resolu", action="store_true")
+    p.add_argument("--note", help="la commande décisive, pour ton carnet")
+    p.set_defaults(fn=cmd_ticket)
+    p = sub.add_parser("progress")
+    p.add_argument("--chapitre", help="limiter à un chapitre")
+    p.set_defaults(fn=cmd_progress)
     p = sub.add_parser("run")
     p.add_argument("chapter")
     p.add_argument("node")

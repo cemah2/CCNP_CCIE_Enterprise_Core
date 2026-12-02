@@ -52,10 +52,38 @@ def l2_summary(ctx):
     ctx.ok("Null0" in r4, "R4 : route de résumé vers Null0 (AD 5)")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : R5 nommé, ECMP R2/R3, temporisateurs WAN, résumés vers l'agence."""
+    ctx.ok(re.search(r"VR\(NETCORP\)", ctx.run("R5", "show eigrp protocols")), "Ex. 1 : R5 en mode nommé NETCORP")
+    ctx.ok(len(neighbors(ctx.run("R5", "show ip eigrp neighbors"))) == 1, "Ex. 1 : R5 ↔ R4 adjacents")
+    rt = ctx.run("R1", "show ip route 172.16.30.0")
+    ctx.ok("10.1.2.2" in rt and "10.1.3.3" in rt and "10.1.4.4" not in rt, "Ex. 2 : R1 → 172.16.30.0/24 via R2 ET R3, sans le lien direct",
+           "delay 1 sur le lien R3-R4, variance 1")
+    metrics = re.findall(r"Route metric is (\d+)", rt)
+    ctx.ok(len(metrics) == 2 and metrics[0] == metrics[1], f"Ex. 2 : coûts égaux ({', '.join(metrics) or '—'})")
+    ctx.ok(re.search(r"Maximum metric variance 1\b", ctx.run("R1", "show eigrp protocols")), "Ex. 2 : variance revenue à 1")
+    topo = ctx.run("R1", "show ip eigrp topology 172.16.30.0/24")
+    ctx.ok("2 Successor" in topo and "10.1.4.4" in topo, "Ex. 3 : 2 successeurs, le lien direct reste successeur faisable")
+    for r, intf in (("R4", "Ethernet0/3"), ("R5", "Ethernet0/0")):
+        d = ctx.run(r, f"show ip eigrp interfaces detail {intf}")
+        ctx.ok(re.search(r"Hello-interval is 10, Hold-time is 30", d), f"Ex. 4 : {r} {intf} Hello 10 / Hold 30")
+    r5 = ctx.run("R5", "show ip route eigrp")
+    ctx.ok(re.search(r"^D\s+10\.0\.0\.0/8", r5, re.M) and re.search(r"^D\s+172\.16\.0\.0/16", r5, re.M),
+           "Ex. 5 : R5 reçoit 10.0.0.0/8 et 172.16.0.0/16")
+    others = [l for l in r5.splitlines() if re.match(r"^D\s", l) and not re.search(r"10\.0\.0\.0/8|172\.16\.0\.0/16", l)]
+    ctx.ok(not others, f"Ex. 5 : aucun autre préfixe EIGRP sur R5 ({len(others)} en trop)", "summary-address sur l'af-interface vers R5 uniquement")
+    ctx.ok(re.search(r"Routing entry for 172\.17\.0\.0/16", ctx.run("R1", "show ip route 172.17.10.0")), "Ex. 5 : le cœur ne voit toujours que 172.17.0.0/16")
+    for r in ("R1", "R2", "R3", "R4", "R5"):
+        run = ctx.run(r, "show running-config | include ^ bandwidth|^ip route|metric weights")
+        ctx.ok(not re.search(r"ip route|metric weights", run), f"C1-C3 : {r} sans statique ni metric weights")
+    ctx.ok(ctx.ping("R5", "172.16.30.1", source="Loopback1") and ctx.ping("R1", "172.17.10.1", source="Loopback1"), "Connectivité agence ↔ datacenter")
+
+
 CHECKS = [
     (1, "Adjacences", l1_adj),
     (1, "DUAL : successeur et successeur faisable", l1_dual),
     (2, "Variance", l2_variance),
     (2, "Mode nommé et interopérabilité", l2_named),
     (2, "Résumé", l2_summary),
+    (4, "Lab chronométré : ECMP, résumés, agence en mode nommé", l4_exam),
 ]

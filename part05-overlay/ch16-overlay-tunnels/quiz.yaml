@@ -1,0 +1,210 @@
+# QCM — Chapitre 16 : Overlay Tunnels
+version: 1
+chapitre: 16
+domaine: 2
+questions:
+- id: C16Q01
+  question: "Quel est le surcoût d'encapsulation d'un tunnel GRE sur IPv4, et quelle MTU IP le livre recommande-t-il de fixer sur le tunnel ?"
+  choix:
+  - 24 octets (20 IP + 4 GRE) ; MTU 1476, ou 1400 pour anticiper IPsec
+  - 50 octets ; MTU 1500
+  - 8 octets ; MTU 1492
+  - 36 octets ; MTU 1464
+  reponses: [0]
+  explication: "Fixer « ip mtu » sur le tunnel évite la fragmentation après encapsulation, invisible et coûteuse pour les hôtes."
+  livre: GRE Tunnel Configuration, p. 470-472
+- id: C16Q02
+  question: "Un tunnel GRE configuré d'un seul côté est « up/up ». Pourquoi, et comment détecter l'absence du pair ?"
+  choix:
+  - "GRE est sans état : le tunnel monte dès que la destination est routable ; « keepalive » le fait tomber si le pair ne répond pas"
+  - Parce que le pair répond par défaut
+  - C'est un bug ; le tunnel devrait être down
+  - Parce qu'OSPF maintient l'interface
+  reponses: [0]
+  explication: "Avec IPsec, le keepalive GRE est souvent remplacé par DPD (Dead Peer Detection), qui agit au niveau IKE."
+  livre: GRE Tunnel Configuration, p. 470-474
+- id: C16Q03
+  question: "Qu'est-ce que le routage récursif sur un tunnel, et quelle règle le prévient ?"
+  choix:
+  - "Le tunnel apprend (par l'IGP qui tourne dedans) une route vers sa propre destination : il s'effondre (%TUN-5-RECURDOWN), remonte, et recommence ; ne jamais annoncer l'underlay dans l'overlay"
+  - Deux tunnels se traversent mutuellement
+  - Une boucle STP sur l'interface tunnel
+  - Le TTL expire dans le tunnel
+  reponses: [0]
+  explication: "L'IGP de l'overlay ne doit couvrir que les LAN et le réseau du tunnel ; l'underlay reste en routage statique ou dans un autre protocole."
+  livre: "Problems with Overlay Networks: Recursive Routing, p. 474-475"
+- id: C16Q04
+  question: "Quelle différence y a-t-il entre AH et ESP ?"
+  choix:
+  - AH (proto 51) authentifie et garantit l'intégrité sans chiffrer ; ESP (proto 50) chiffre et peut aussi authentifier ; AH ne traverse pas le NAT
+  - ESP authentifie seulement, AH chiffre
+  - AH est plus récent
+  - Les deux chiffrent
+  reponses: [0]
+  explication: "ESP avec authentification est le choix courant ; AH est rare (intégrité de l'en-tête IP externe, incompatible avec le NAT)."
+  livre: Authentication Header / ESP, p. 476-478
+- id: C16Q05
+  question: "Quelle est la différence entre le mode transport et le mode tunnel d'IPsec ?"
+  choix:
+  - Le mode tunnel ajoute un nouvel en-tête IP et protège le paquet d'origine entier ; le mode transport garde l'en-tête IP d'origine et ne protège que la charge utile (idéal quand GRE encapsule déjà)
+  - Le mode transport chiffre davantage
+  - Le mode tunnel ne fonctionne qu'avec AH
+  - Ils sont identiques avec ESP
+  reponses: [0]
+  explication: "GRE over IPsec en transport évite un double en-tête IP (20 octets économisés) ; une VTI utilise le mode tunnel."
+  livre: Transform Sets, p. 478-480
+- id: C16Q06
+  question: "Que définit un transform set ?"
+  choix:
+  - Les adresses des pairs
+  - La combinaison d'algorithmes IPsec (ESP/AH, chiffrement, intégrité) et le mode (tunnel ou transport) utilisée pour les SA de phase 2
+  - La politique IKE de phase 1
+  - La durée de vie de la session TCP
+  reponses: [1]
+  explication: "Exemple : « crypto ipsec transform-set TS esp-aes 256 esp-sha256-hmac » + « mode transport ». Doit correspondre des deux côtés (ticket T4)."
+  livre: Transform Sets, p. 478-480
+- id: C16Q07
+  question: "Combien de messages IKEv1 (main mode + quick mode) et IKEv2 faut-il pour établir un tunnel IPsec ?"
+  choix:
+  - "IKEv1 : 6 + 3 = 9 ; IKEv2 : 4 (IKE_SA_INIT et IKE_AUTH, la première Child SA incluse)"
+  - "IKEv1 : 3 ; IKEv2 : 9"
+  - "IKEv1 : 4 ; IKEv2 : 6"
+  - "Les deux : 2"
+  reponses: [0]
+  explication: "IKEv2 apporte aussi NAT-T et DPD intégrés, l'authentification asymétrique/EAP et des protections anti-DoS."
+  livre: IKEv1 / IKEv2, p. 480-484
+- id: C16Q08
+  question: "Que négocie la phase 1 d'IKEv1 (ISAKMP) ?"
+  choix:
+  - Les SA IPsec de données
+  - "Un canal sécurisé bidirectionnel (ISAKMP SA) pour protéger les échanges suivants : chiffrement, hash, authentification (pre-share/RSA), groupe DH, durée de vie"
+  - Le transform set
+  - L'ACL de trafic intéressant
+  reponses: [1]
+  explication: "Phase 2 (quick mode) négocie ensuite les SA IPsec unidirectionnelles à partir du transform set et du trafic intéressant."
+  livre: IKEv1, p. 480-482
+- id: C16Q09
+  question: "Dans « show crypto isakmp sa », que signifie l'état QM_IDLE ?"
+  choix:
+  - La phase 1 a échoué
+  - La phase 1 (main mode) est terminée et la SA ISAKMP est prête à négocier des quick modes
+  - Le tunnel est en veille
+  - La clé pré-partagée est incorrecte
+  reponses: [1]
+  explication: "MM_NO_STATE = pas de réponse ; MM_KEY_EXCH bloqué = clé pré-partagée différente ; politique sans correspondance = échec dès le main mode."
+  livre: Site-to-Site IPsec Configuration, p. 486-493
+- id: C16Q10
+  question: "Quelle différence y a-t-il entre protéger un tunnel GRE par « tunnel protection ipsec profile » et par une crypto map ?"
+  choix:
+  - Aucune, c'est la même configuration
+  - Le profil s'attache à l'interface tunnel et protège automatiquement le GRE ; la crypto map s'applique sur l'interface physique avec une ACL qui désigne le trafic GRE ; les deux sont interopérables
+  - La crypto map est obligatoire avec IKEv2
+  - Le profil ne fonctionne qu'en mode tunnel
+  reponses: [1]
+  explication: "Le profil est la méthode moderne (pas d'ACL à maintenir) ; la crypto map reste à savoir lire (Lab 2.2)."
+  livre: Site-to-Site GRE over IPsec, p. 487-493
+- id: C16Q11
+  question: "Qu'est-ce qu'une VTI IPsec (Virtual Tunnel Interface) ?"
+  choix:
+  - Un tunnel GRE sans IPsec
+  - "Une interface tunnel en « tunnel mode ipsec ipv4 » : IPsec en mode tunnel sans GRE, routable comme une interface, avec les SA pour tout le trafic qui y est routé"
+  - Une interface de gestion
+  - Un tunnel L2TP
+  reponses: [1]
+  explication: "Moins d'overhead que GRE over IPsec (pas d'en-tête GRE), mais pas de multicast non-IP ni de transport multi-protocole."
+  livre: Site-to-Site VTI over IPsec, p. 493-495
+- id: C16Q12
+  question: "Examinez l'extrait. Quel type de tunnel est-ce ?"
+  extrait: |
+    Tunnel14 is up, line protocol is up
+      Tunnel source 100.64.1.1 (Ethernet0/0), destination 100.64.4.4
+      Tunnel protocol/transport IPSEC/IP
+      Tunnel protection via IPSec (profile "PROF-VTI")
+  choix:
+  - GRE over IPsec
+  - Une VTI IPsec (tunnel mode ipsec ipv4)
+  - Un tunnel GRE sans protection
+  - DMVPN
+  reponses: [1]
+  explication: "GRE/IP indiquerait un tunnel GRE (protégé ou non selon la présence de la ligne « Tunnel protection »)."
+  livre: Site-to-Site VTI over IPsec, p. 493-495
+- id: C16Q13
+  question: "Parmi les solutions VPN Cisco, laquelle construit dynamiquement des tunnels spoke-à-spoke à partir d'un hub (mGRE + NHRP + IPsec) ?"
+  choix:
+  - GET VPN
+  - DMVPN
+  - FlexVPN
+  - VTI statique
+  reponses: [1]
+  explication: "GET VPN chiffre sans tunnel (en-tête IP conservé, pour les WAN privés) ; FlexVPN unifie les cas d'usage sur IKEv2."
+  livre: IPsec VPNs, p. 484-487
+- id: C16Q14
+  question: "Dans LISP, que sont l'EID et le RLOC ?"
+  choix:
+  - EID = identifiant de l'hôte (adresse dans le site), RLOC = localisateur (adresse du routeur de bordure dans l'underlay) ; LISP sépare les deux rôles d'une adresse IP
+  - EID = adresse du routeur, RLOC = adresse de l'hôte
+  - Deux noms du VNI
+  - EID = MAC, RLOC = IP
+  reponses: [0]
+  explication: "Le plan de contrôle (Map-Server/Map-Resolver) fait la correspondance EID → RLOC ; le plan de données encapsule EID dans RLOC (UDP 4341)."
+  livre: LISP Architecture and Protocols, p. 495-499
+- id: C16Q15
+  question: "Quels rôles LISP assurent respectivement l'enregistrement des EID et la résolution des requêtes ?"
+  choix:
+  - ITR et ETR
+  - Map-Server (reçoit les Map-Register des ETR) et Map-Resolver (reçoit les Map-Request des ITR)
+  - PITR et PETR
+  - Le routeur de cœur
+  reponses: [1]
+  explication: "ITR = entrée (encapsule), ETR = sortie (décapsule, enregistre ses EID) ; PITR/PETR font le pont avec les sites non LISP."
+  livre: LISP Operation, p. 499-504
+- id: C16Q16
+  question: "Que se passe-t-il quand un ITR reçoit un paquet pour un EID inconnu de son cache ?"
+  choix:
+  - Il le jette définitivement
+  - Il envoie un Map-Request au Map-Resolver ; le Map-Server le transmet à l'ETR concerné, qui répond par un Map-Reply avec ses RLOC ; l'ITR met en cache et encapsule
+  - Il inonde tous les ETR
+  - Il le route en unicast classique
+  reponses: [1]
+  explication: "Le cache a une durée de vie ; un changement de localisation (mobilité) est signalé par Map-Notify / SMR."
+  livre: Map Request and Reply / LISP Data Path, p. 500-502
+- id: C16Q17
+  question: "À quoi servent un PETR et un PITR ?"
+  choix:
+  - À chiffrer le trafic LISP
+  - "PETR : permettre aux sites LISP de joindre des destinations non LISP (Internet) ; PITR : permettre aux sites non LISP d'atteindre des EID en attirant le trafic et en l'encapsulant"
+  - À remplacer le Map-Server
+  - À router entre VNI
+  reponses: [1]
+  explication: "Dans SD-Access (chapitre 23), le border node joue ces rôles de proxy."
+  livre: Proxy ETR / Proxy ITR, p. 502-504
+- id: C16Q18
+  question: "Quelles caractéristiques décrivent VXLAN ? (Choisir deux réponses.)"
+  choix:
+  - Encapsulation MAC-in-UDP (port 4789) avec un en-tête de 8 octets portant un VNI de 24 bits (16 millions de segments)
+  - Les points de terminaison sont des VTEP, qui encapsulent/décapsulent les trames
+  - Un identifiant de 12 bits comme 802.1Q
+  - Un protocole de couche 3 sans encapsulation
+  reponses: [0, 1]
+  explication: "VXLAN étend un domaine L2 sur un underlay L3 ; SD-Access l'utilise comme plan de données avec LISP comme plan de contrôle (le VXLAN-GPO porte aussi le SGT)."
+  livre: Virtual Extensible Local Area Network, p. 504-507
+- id: C16Q19
+  question: "Quel surcoût total ajoute VXLAN à une trame Ethernet (IPv4), et quelle conséquence pour l'underlay ?"
+  choix:
+  - "50 octets (14 Ethernet + 20 IP + 8 UDP + 8 VXLAN) : l'underlay doit supporter une MTU d'au moins 1 550 (souvent 9 000 en jumbo)"
+  - 4 octets
+  - 24 octets
+  - 100 octets
+  reponses: [0]
+  explication: "Oublier la MTU de l'underlay est la cause classique de « ça marche pour les pings, pas pour les transferts »."
+  livre: Virtual Extensible Local Area Network, p. 504-507
+- id: C16Q20
+  question: "Quel mécanisme IKE détecte un pair qui ne répond plus, remplaçant le keepalive GRE quand le tunnel est protégé par IPsec ?"
+  choix:
+  - NAT-T
+  - DPD (Dead Peer Detection), périodique ou à la demande, intégré à IKEv2 et optionnel en IKEv1
+  - PFS
+  - Le hold timer ESP
+  reponses: [1]
+  explication: "Sans DPD ni keepalive, une VTI peut rester up/up avec des SA périmées côté distant jusqu'à l'expiration de la durée de vie."
+  livre: IKEv2 / IPsec VPNs, p. 482-487

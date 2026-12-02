@@ -1,0 +1,209 @@
+# QCM — Chapitre 3 : Advanced STP Tuning
+version: 1
+chapitre: 3
+domaine: 3
+questions:
+- id: C03Q01
+  question: Un administrateur tape « spanning-tree vlan 10 root primary » sur un switch alors que la priorité la plus basse du domaine pour ce VLAN est 24576. Quelle priorité le switch se donne-t-il ?
+  choix:
+  - 24576
+  - 20480
+  - 4096
+  - 0
+  reponses: [1]
+  explication: La macro prend 24576 par défaut, ou 4096 de moins que la plus basse priorité existante si celle-ci est déjà inférieure ou égale à 24576.
+  livre: Placing the Root Bridge, p. 60-62
+- id: C03Q02
+  question: Quelle valeur de priorité « spanning-tree vlan 10 root secondary » configure-t-il ?
+  choix:
+  - 24576, calculée dynamiquement
+  - 28672, fixe
+  - 32768 moins 4096 fois le nombre de switchs
+  - La priorité du root plus 4096
+  reponses: [1]
+  explication: "Contrairement à « root primary », la macro secondaire ne calcule rien : toujours 28672 (affiché 28672 + VLAN)."
+  livre: Placing the Root Bridge, p. 62
+- id: C03Q03
+  question: Pourquoi est-il recommandé de configurer explicitement la priorité du root plutôt que d'utiliser la macro « root primary » ?
+  choix:
+  - La macro n'est pas supportée en Rapid PVST+
+  - La macro calcule une valeur au moment où elle est tapée et ne garantit rien si un switch avec une priorité plus basse apparaît ensuite
+  - La macro fixe aussi les temporisateurs
+  - La macro ne fonctionne que pour le VLAN 1
+  reponses: [1]
+  explication: Une priorité explicite (0 ou 4096) et des protections (Root Guard) rendent le placement du root déterministe.
+  livre: Placing the Root Bridge, p. 62-63
+- id: C03Q04
+  question: Sur quel switch et sur quel port faut-il modifier le coût pour changer le root port d'un switch SW-A ?
+  choix:
+  - "Sur SW-A, sur l'interface dont on veut changer le rôle : le coût s'applique au port qui reçoit les BPDU"
+  - Sur le root bridge, sur le port vers SW-A
+  - Sur le voisin amont de SW-A, sur le port vers SW-A
+  - Sur n'importe quel switch du chemin, le coût étant global
+  reponses: [0]
+  explication: Le coût d'un port est ajouté par le switch qui reçoit le BPDU sur ce port. Pour influencer son propre root port, on configure ses propres interfaces.
+  livre: Modifying STP Root Port and Blocked Switch Port Locations, p. 63-65
+- id: C03Q05
+  question: SW5 a deux liens parallèles vers SW4 (son voisin amont). On veut que SW5 utilise le second lien comme root port. Où faut-il configurer « spanning-tree port-priority » ?
+  choix:
+  - Sur SW5, sur le second lien
+  - Sur SW4, sur le second lien
+  - Sur SW5, sur le premier lien
+  - Sur le root bridge
+  reponses: [1]
+  explication: SW5 compare la priorité de port contenue dans les BPDU reçus, c'est-à-dire celle du port émetteur, sur SW4. Configurer SW5 n'a aucun effet (ticket T6).
+  livre: Modifying STP Port Priority, p. 66-67
+- id: C03Q06
+  question: Quelle est la conséquence d'un changement de coût sur un seul port pour un seul VLAN (par exemple « spanning-tree vlan 20 cost 1000000 ») ?
+  choix:
+  - Seul le rôle de ce port change, dans ce VLAN
+  - L'arbre de ce VLAN peut changer bien au-delà de ce port, car le coût annoncé en aval diminue aussi
+  - Tous les VLAN sont affectés
+  - Le switch devient root du VLAN 20
+  reponses: [1]
+  explication: Le coût cumulé que ce switch annonce vers l'aval baisse ; des switchs plus loin peuvent changer de root port ou de ports bloqués (effet en cascade du Lab 2.1).
+  livre: Modifying STP Root Port and Blocked Switch Port Locations, p. 63-65
+- id: C03Q07
+  question: Que fait Root Guard sur un port qui reçoit un BPDU supérieur (annonçant un meilleur root) ?
+  choix:
+  - Il désactive le port en err-disabled jusqu'à intervention manuelle
+  - Il place le port en état « root inconsistent » tant que les BPDU supérieurs arrivent, puis le rétablit automatiquement
+  - Il ignore le BPDU et continue de transmettre
+  - Il transfère le rôle de root au switch voisin après Max Age
+  reponses: [1]
+  explication: "Root Guard protège le placement du root : le port designated passe en BKN (*ROOT_Inc) et revient en forwarding dès que les BPDU supérieurs cessent. Aucune action manuelle."
+  livre: Root Guard, p. 68
+- id: C03Q08
+  question: Sur quels ports Root Guard doit-il être activé ?
+  choix:
+  - Sur les root ports de chaque switch d'accès
+  - Sur les ports designated tournés vers des switchs qui ne doivent jamais devenir root (vers l'accès)
+  - Sur tous les ports du root bridge
+  - Sur les ports d'accès des PC
+  reponses: [1]
+  explication: Root Guard se place côté distribution/cœur, sur les ports qui font face aux switchs d'accès ou aux tiers non maîtrisés.
+  livre: Root Guard, p. 68
+- id: C03Q09
+  question: Quel effet PortFast a-t-il sur un port d'accès ? (Choisir deux réponses.)
+  choix:
+  - Le port passe directement en forwarding, sans listening ni learning
+  - Le port n'émet plus de BPDU
+  - Les changements d'état du port ne génèrent pas de changement de topologie (TC)
+  - Le port refuse les trames étiquetées
+  reponses: [0, 2]
+  explication: PortFast accélère la mise en service et évite les TC inutiles à chaque PC qui démarre. Le port émet toujours des BPDU (W1) ; seul BPDU Filter les supprime.
+  livre: STP Portfast, p. 68-69
+- id: C03Q10
+  question: Un port avec PortFast reçoit un BPDU alors que BPDU Guard est actif. Que se passe-t-il ?
+  choix:
+  - Le port perd PortFast et redevient un port STP normal
+  - Le port passe en err-disabled
+  - Le BPDU est ignoré
+  - Le port devient root port
+  reponses: [1]
+  explication: BPDU Guard coupe le port (err-disabled). Sans BPDU Guard, un port PortFast qui reçoit un BPDU perd simplement son statut edge.
+  livre: BPDU Guard, p. 70-72
+- id: C03Q11
+  question: Quelle commande permet à un port désactivé par BPDU Guard de se rétablir seul après un délai ?
+  choix:
+  - spanning-tree bpduguard recovery
+  - errdisable recovery cause bpduguard
+  - spanning-tree portfast bpduguard default
+  - errdisable detect cause bpduguard
+  reponses: [1]
+  explication: Il faut activer la récupération pour la cause bpduguard ; « errdisable recovery interval » règle le délai (300 s par défaut).
+  livre: BPDU Guard, p. 71-72
+- id: C03Q12
+  question: Quelle est la différence entre « spanning-tree bpdufilter enable » sur une interface et « spanning-tree portfast bpdufilter default » en global ?
+  choix:
+  - Aucune, les deux désactivent STP sur le port
+  - La version interface supprime l'émission et la réception de BPDU inconditionnellement ; la version globale laisse émettre quelques BPDU au démarrage et retire le filtre si un BPDU est reçu
+  - La version globale ne s'applique qu'aux trunks
+  - La version interface ne concerne que les BPDU IEEE, pas PVST+
+  reponses: [1]
+  explication: "Le filtre global est « sûr » : un switch branché plus tard est détecté. Le filtre par interface rend STP aveugle et peut créer une boucle."
+  livre: BPDU Filter, p. 72-73
+- id: C03Q13
+  question: Pourquoi un lien unidirectionnel peut-il créer une boucle de commutation ?
+  choix:
+  - Parce que les trames sont dupliquées dans un sens
+  - Parce qu'un port bloqué qui ne reçoit plus de BPDU finit par passer en forwarding alors que l'autre sens transmet toujours
+  - Parce que le switch perd sa table MAC
+  - Parce que le TTL n'existe pas en couche 2
+  reponses: [1]
+  explication: "Le port alternate cesse de recevoir des BPDU (sens cassé), croit le segment libre et passe en designated forwarding : la boucle se referme par le sens encore actif."
+  livre: Problems with Unidirectional Links, p. 73-74
+- id: C03Q14
+  question: Que fait Loop Guard ?
+  choix:
+  - Il empêche un port root ou alternate de passer en designated forwarding s'il cesse de recevoir des BPDU
+  - Il bloque les ports qui reçoivent des BPDU supérieurs
+  - Il désactive le port en err-disabled si le lien est unidirectionnel
+  - Il limite le nombre de changements de topologie par seconde
+  reponses: [0]
+  explication: Loop Guard place le port en état « loop inconsistent » au lieu de le laisser devenir designated. Il se rétablit seul quand les BPDU reviennent.
+  livre: STP Loop Guard, p. 74-75
+- id: C03Q15
+  question: Quelle différence fondamentale y a-t-il entre Loop Guard et UDLD ?
+  choix:
+  - Loop Guard agit sur STP (rôles de port) ; UDLD est un protocole de couche 2 qui détecte le lien unidirectionnel lui-même par échange d'identifiants
+  - UDLD ne fonctionne qu'en 802.1D, Loop Guard qu'en RSTP
+  - Loop Guard exige la fibre optique
+  - Ce sont deux noms de la même fonction
+  reponses: [0]
+  explication: "Ils se complètent : UDLD (mode aggressive) met le port en err-disabled quand l'écho ne revient plus ; Loop Guard protège contre la conséquence STP."
+  livre: Unidirectional Link Detection, p. 75-76
+- id: C03Q16
+  question: Peut-on activer Root Guard et Loop Guard sur le même port ?
+  choix:
+  - Oui, ils sont indépendants
+  - "Non, ils s'excluent mutuellement : la dernière commande remplace la précédente"
+  - Oui, mais seulement sur un trunk
+  - Oui, si PortFast est aussi activé
+  reponses: [1]
+  explication: Un port est soit designated (Root Guard a un sens) soit root/alternate (Loop Guard a un sens) ; IOS n'accepte qu'un des deux (défi D2).
+  livre: Root Guard / STP Loop Guard, p. 68, 74
+- id: C03Q17
+  question: Examinez l'extrait. Que signifie l'état de Et0/2 ?
+  extrait: |
+    Interface           Role Sts Cost      Prio.Nbr Type
+    Et0/0               Root FWD 2000000   128.1    P2p
+    Et0/2               Desg BKN*2000000   128.3    P2p *ROOT_Inc
+  choix:
+  - Et0/2 est en err-disabled à cause de BPDU Guard
+  - Et0/2 reçoit des BPDU annonçant un meilleur root et Root Guard l'a mis en attente ; il se rétablira seul quand ces BPDU cesseront
+  - Et0/2 ne reçoit plus de BPDU et Loop Guard l'a bloqué
+  - Et0/2 est un port PortFast qui vient de recevoir un BPDU
+  reponses: [1]
+  explication: BKN + *ROOT_Inc = root inconsistent. Loop Guard afficherait *LOOP_Inc ; BPDU Guard ferait disparaître le port de la liste (err-disabled).
+  livre: Root Guard, p. 68
+- id: C03Q18
+  question: Quels messages de journal correspondent respectivement à BPDU Guard et à Root Guard ?
+  choix:
+  - "%SPANTREE-2-BLOCK_BPDUGUARD puis %PM-4-ERR_DISABLE ; %SPANTREE-2-ROOTGUARD_BLOCK"
+  - "%SPANTREE-2-ROOTGUARD_BLOCK ; %SPANTREE-2-LOOPGUARD_BLOCK"
+  - "%PM-4-ERR_RECOVER ; %SPANTREE-2-BLOCK_BPDUGUARD"
+  - "%LINEPROTO-5-UPDOWN ; %CDP-4-NATIVE_VLAN_MISMATCH"
+  reponses: [0]
+  explication: BPDU Guard déclenche un err-disable (PM-4-ERR_DISABLE). Root Guard et Loop Guard produisent des messages SPANTREE-2-…GUARD_BLOCK puis _UNBLOCK, sans err-disable.
+  livre: BPDU Guard / Root Guard, p. 68-72
+- id: C03Q19
+  question: Pour qu'un switch d'accès applique PortFast et BPDU Guard à tous ses ports d'accès présents et futurs, sans toucher aux trunks, quelle paire de commandes globales utilise-t-on ?
+  choix:
+  - spanning-tree portfast default et spanning-tree portfast bpduguard default
+  - spanning-tree portfast trunk et spanning-tree bpduguard enable
+  - spanning-tree guard root et spanning-tree loopguard default
+  - interface range … puis spanning-tree portfast edge
+  reponses: [0]
+  explication: Les deux « default » globaux ne s'appliquent qu'aux ports en mode accès (non trunk). La version par interface est utile pour une exception.
+  livre: STP Portfast / BPDU Guard, p. 68-72
+- id: C03Q20
+  question: Dans quel cas « spanning-tree portfast trunk » est-il légitime ?
+  choix:
+  - Sur tous les trunks entre switchs, pour accélérer la convergence
+  - "Sur un trunk vers un hôte unique qui n'envoie pas de BPDU : serveur de virtualisation ou point d'accès avec plusieurs VLAN"
+  - Sur le root port d'un switch d'accès
+  - "Jamais : la commande est obsolète"
+  reponses: [1]
+  explication: Un port trunk vers un hôte (hyperviseur, AP) est un port de bordure ; le risque est qu'un switch y soit branché plus tard, d'où BPDU Guard en complément.
+  livre: STP Portfast, p. 68-69

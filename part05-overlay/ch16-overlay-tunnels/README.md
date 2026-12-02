@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 16 « Overlay Tunnels » (p. 466-509) |
 | 🎯 **Blueprint ENCOR v1.2** | 2.2 « Configure and verify data path virtualization technologies : VRF, **GRE and IPsec tunneling** » · 2.3 « Describe network virtualization concepts : **LISP, VXLAN** » |
 | 🏷️ **Tags** | 🎯 GRE, IPsec (configuration) · 🎯 LISP, VXLAN (description seulement) |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 4 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 4 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 4 routeurs IOL ≈ 2 Go de RAM |
 | ✅ **Prérequis** | Chapitres 6 (routage statique) et 8 (OSPF) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -38,7 +38,7 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 | Problems with Overlay Networks: Recursive Routing | 474-475 | Lab 1.4 · Ticket T2 |
 | IPsec Fundamentals · Authentication Header · ESP | 475-478 | §4.2 · Ex. E2 |
 | Transform Sets | 478-480 | Lab 2.1 · Ticket T4 |
-| Internet Key Exchange · IKEv1 · IKEv2 | 480-484 | Lab 2.1 · §4.3 · Ex. E3 · Tickets T3, T6 |
+| Internet Key Exchange · IKEv1 · IKEv2 | 480-484 | Lab 2.1 · **Lab 2.4 (IKEv2)** · §4.3 · Ex. E3 · Tickets T3, T6 |
 | IPsec VPNs (site à site, DMVPN, GET VPN, FlexVPN, accès distant) | 484-487 | Défi D4 · Ex. E4 |
 | Site-to-Site GRE over IPsec (crypto map, profil IPsec) | 487-493 | Lab 2.1, 2.2 |
 | Site-to-Site VTI over IPsec | 493-495 | Lab 2.3 · Ticket T5 |
@@ -241,6 +241,43 @@ interface Tunnel12
 2. `show interfaces Tunnel14 | include protocol` : *IPSEC/IP*. Quelle différence d'encapsulation avec Tunnel12 (§4.1) ?
 3. Siège → agence 2 : `ping 172.18.10.1 source Loopback1`. Agence 1 → agence 2 passe-t-elle par le siège ?
 
+### Lab 2.4 — Le même VTI en IKEv2 (📖 IKEv2)
+
+> IKEv2 est la version que l'on déploie aujourd'hui (FlexVPN, SD-WAN). Expérience sur **Tunnel14** (R1 ↔ R4), à défaire à la fin pour retrouver la solution du chapitre (IKEv1), ou à garder si tu préfères : le `check` accepte les deux.
+
+Sur R1 et R4 (exemple pour R1 ; R4 symétrique avec l'adresse 100.64.1.1 du pair) :
+```
+crypto ikev2 proposal PROP-AES256
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+crypto ikev2 policy POL-NETCORP
+ proposal PROP-AES256
+crypto ikev2 keyring KR-NETCORP
+ peer R4
+  address 100.64.4.4
+  pre-shared-key NETCORP-VPN
+crypto ikev2 profile IKEV2-PROF
+ match identity remote address 100.64.4.4 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KR-NETCORP
+crypto ipsec profile PROF-VTI
+ set ikev2-profile IKEV2-PROF
+```
+1. `clear crypto session`, puis `show crypto ikev2 sa` : état *READY*, et les algorithmes négociés (`show crypto ikev2 sa detailed`). `show crypto isakmp sa` est-il encore pertinent pour ce tunnel ?
+2. Compare le nombre de messages IKE pour monter la session (W2 contre W5) : 9 en IKEv1 (6 + 3), combien en IKEv2 ?
+3. ❓ Quelles sont, d'après le livre, les trois raisons de préférer IKEv2 ? Lequel des deux permet l'authentification **asymétrique** (pre-share d'un côté, certificat de l'autre) ?
+4. Retour arrière éventuel : `no set ikev2-profile IKEV2-PROF` dans `PROF-VTI` (le profil retombe sur ISAKMP/IKEv1), `clear crypto session`.
+
+<details>
+<summary>✅ Réponses</summary>
+
+1. *READY* avec la *Local/Remote* spi ; `show crypto isakmp sa` ne montre plus rien pour ce pair (ISAKMP = IKEv1). Les SA IPsec, elles, se lisent toujours dans `show crypto ipsec sa`.
+2. **4** messages (IKE_SA_INIT ×2, IKE_AUTH ×2), la première Child SA étant créée dans IKE_AUTH. Les Child SA suivantes : 2 messages (CREATE_CHILD_SA).
+3. Moins de messages (plus rapide), NAT-T et détection de pair mort intégrés (DPD), authentification asymétrique et EAP, résistance aux dénis de service (cookies). L'asymétrie n'existe qu'en IKEv2 (`authentication remote` et `authentication local` séparés).
+</details>
+
 Validation : `python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels --level 2`
 
 ## 7. Niveau 3 — défis
@@ -264,12 +301,16 @@ Validation : `python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels -
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R3 e0/0, Lab 1.3 | GRE (proto 47) : IP externe 100.64.1.1 → 100.64.2.2, en-tête GRE (type 0x0800), paquet OSPF ou ICMP d'origine lisible |
-| W2 | R3 e0/0, `clear crypto session` sur R1 | ISAKMP UDP 500 : 6 messages main mode, puis 3 quick mode |
-| W3 | R3 e0/0, Lab 2.1 | ESP (proto 50) : SPI, numéro de séquence, contenu illisible |
-| W4 | R3 e0/2, Lab 2.3 | ESP vers R4 : comparer la taille d'un même ping avec W3 (mode tunnel sans GRE) |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R3 e0/0, Lab 1.3 | `gre` ; colonnes `ip.ttl` (externe) et `ip.ttl` du paquet interne | ping/traceroute dans le tunnel | GRE (proto 47) : IP externe 100.64.1.1 → 100.64.2.2 (TTL 255), en-tête GRE (*Protocol Type* 0x0800), puis le paquet OSPF (224.0.0.5) ou ICMP d'origine **lisible**, avec son propre TTL |
+| W2 | R3 e0/0 | `isakmp` ; colonne `isakmp.exchangetype` | `clear crypto session` sur R1 | ISAKMP UDP 500 : **6** messages *Identity Protection (Main Mode)* puis **3** *Quick Mode* ; à partir du 5e message, le contenu est chiffré |
+| W3 | R3 e0/0, Lab 2.1 | `esp` ; colonne `esp.spi` | ping dans Tunnel12 | ESP (proto 50) : SPI (à comparer avec `show crypto ipsec sa`), numéro de séquence croissant, contenu illisible. Plus aucun `gre` visible |
+| W4 | R3 e0/2, Lab 2.3 | `esp` + colonne `frame.len` | ping 100 octets vers l'agence 2 | ESP vers R4 : comparer la taille d'un même ping avec W3 (mode tunnel sans GRE : 4 octets de GRE en moins, 20 d'IP externe en plus par rapport au transport) |
+| W5 | R3 e0/2, Lab 2.4 | `isakmp` (IKEv2 utilise aussi le dissecteur isakmp) ; `isakmp.version == 0x20` | `clear crypto session` sur R1 | IKEv2 : **IKE_SA_INIT** (2 messages, en clair : propositions, KE, nonces) puis **IKE_AUTH** (2 messages chiffrés) : 4 au total |
+| W6 | R3 e0/0 pendant le Lab 1.4 | `gre` + colonne `ip.dst` | routage récursif | Des paquets GRE **dont le paquet interne est lui-même du GRE** vers 100.64.2.2 : la boucle d'encapsulation, juste avant `%TUN-5-RECURDOWN` |
+
+> **Procédure.** Le FAI (R3) voit tout l'underlay : c'est le meilleur point de capture pour comparer GRE clair, GRE over IPsec et VTI. Pour déchiffrer l'ESP dans Wireshark (pédagogique), les clés se lisent avec `show crypto ipsec sa detail` sur certaines images ; sinon, contente-toi des SPI et des tailles.
 
 ## 9. Exercices papier
 
@@ -336,6 +377,8 @@ python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 16` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les étapes de configuration d'un tunnel GRE ?
 2. Quand un tunnel GRE est-il up/up ? À quoi servent les keepalives ?
 3. Qu'est-ce que le routage récursif et comment l'éviter ?
@@ -381,3 +424,98 @@ python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels
 - La partie VII (chapitre 23) remet LISP et VXLAN en scène dans SD-Access.
 - Le chapitre 17 ouvre la partie Wireless (📘 hors v1.2).
 - ➡️ [Chapitre 17 — Wireless Signals and Modulation](../../part06-wireless/ch17-wireless-signals/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Item 2.2 (« configure and verify GRE and IPsec tunneling »). Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part05-overlay/ch16-overlay-tunnels initial` (underlay seul).
+
+**Contexte.** Raccordement de deux agences au siège par Internet, avec des contraintes différentes par agence : l'agence 1 doit transporter de l'OSPF multicast et rester agnostique du protocole (GRE), l'agence 2 n'a besoin que d'IPv4 unicast (VTI). Tout doit être chiffré.
+
+**Exigences**
+
+1. **Tunnel12** (R1 ↔ R2) : GRE, 172.31.12.0/24, MTU IP 1400, source par interface, protégé par IPsec en **mode transport** via un **profil** (IKEv1 : AES-256, SHA-256, DH 14, clé pré-partagée `NetCorp-2026`). Détection de perte du pair par **keepalive GRE 10 s × 3**.
+2. **Tunnel14** (R1 ↔ R4) : **VTI** (pas de GRE), 172.31.14.0/24, profil IPsec en mode tunnel, **IKEv2** (proposition AES-CBC-256 / SHA-256 / groupe 14, clé pré-partagée `NetCorp-2026`).
+3. OSPF zone 0 sur les LAN (passifs) et les deux tunnels **uniquement**. L'adresse publique ne doit apparaître dans aucune instruction OSPF.
+4. L'agence 1 doit joindre l'agence 2 **à travers le siège**.
+5. **Prédictions écrites** : (a) `Tunnel protocol/transport` affiché pour chaque tunnel ; (b) le protocole IP visible par le FAI sur chaque lien une fois tout en place ; (c) ce qu'afficherait `show crypto isakmp sa` pour le pair R4.
+6. Tests : `ping 172.17.10.1 source Loopback1` et `ping 172.18.10.1 source Loopback1` depuis R1 ; `ping 172.18.10.1 source Loopback1` depuis R2 ; `ping 172.17.10.1 source Loopback1 size 1400 df-bit` réussit, `size 1401` échoue.
+
+**Contraintes**
+
+- C1 : aucune crypto map ; profils uniquement.
+- C2 : aucune route statique vers les réseaux privés.
+- C3 : aucun protocole de routage autre qu'OSPF dans l'overlay.
+
+**Grille (10 points)** : Tunnel12 GRE + IPsec transport + keepalive (3) · Tunnel14 VTI IKEv2 (3) · OSPF propre, sans récursion (2) · prédictions (1) · tests (1).
+
+```bash
+python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1 (R2 symétrique pour Tunnel12, R4 symétrique pour Tunnel14)
+crypto isakmp policy 10
+ encryption aes 256
+ hash sha256
+ authentication pre-share
+ group 14
+crypto isakmp key NetCorp-2026 address 100.64.2.2
+crypto ipsec transform-set TS-TRANSPORT esp-aes 256 esp-sha256-hmac
+ mode transport
+crypto ipsec profile PROF-GRE
+ set transform-set TS-TRANSPORT
+interface Tunnel12
+ ip address 172.31.12.1 255.255.255.0
+ ip mtu 1400
+ keepalive 10 3
+ tunnel source Ethernet0/0
+ tunnel destination 100.64.2.2
+ tunnel protection ipsec profile PROF-GRE
+!
+crypto ikev2 proposal PROP-AES256
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+crypto ikev2 policy POL-NETCORP
+ proposal PROP-AES256
+crypto ikev2 keyring KR-NETCORP
+ peer R4
+  address 100.64.4.4
+  pre-shared-key NetCorp-2026
+crypto ikev2 profile IKEV2-PROF
+ match identity remote address 100.64.4.4 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KR-NETCORP
+crypto ipsec transform-set TS-TUNNEL esp-aes 256 esp-sha256-hmac
+ mode tunnel
+crypto ipsec profile PROF-VTI
+ set transform-set TS-TUNNEL
+ set ikev2-profile IKEV2-PROF
+interface Tunnel14
+ ip address 172.31.14.1 255.255.255.0
+ ip mtu 1400
+ tunnel source Ethernet0/0
+ tunnel mode ipsec ipv4
+ tunnel destination 100.64.4.4
+ tunnel protection ipsec profile PROF-VTI
+!
+router ospf 1
+ router-id 10.255.255.1
+ passive-interface Loopback1
+ network 172.16.10.0 0.0.0.255 area 0
+ network 172.31.12.0 0.0.0.255 area 0
+ network 172.31.14.0 0.0.0.255 area 0
+```
+
+- **5a** : Tunnel12 → `GRE/IP` (+ ligne *Tunnel protection via IPSec*), Tunnel14 → `IPSEC/IP`.
+- **5b** : ESP (protocole 50) sur les deux liens, plus UDP 500 (IKE) au démarrage et lors des renouvellements ; plus aucun GRE (47) en clair.
+- **5c** : rien pour R4 : ISAKMP = IKEv1 ; la session IKEv2 se lit dans `show crypto ikev2 sa` (état READY).
+- **Exigence 4** : R2 apprend 172.18.10.0/24 par OSPF via R1 (Tunnel12 → Tunnel14) : deux sauts overlay, zéro route statique. `traceroute` depuis R2 : 172.31.12.1 puis 172.31.14.4.
+- **Pièges** : clé ISAKMP déclarée pour le mauvais pair ; `keepalive` sur un seul côté (il fonctionne quand même mais l'énoncé demande les deux) ; `mode tunnel` oublié dans `TS-TUNNEL` (une VTI refuse le mode transport) ; `network 100.64.x` dans OSPF (routage récursif, exigence 3 et C2).
+</details>

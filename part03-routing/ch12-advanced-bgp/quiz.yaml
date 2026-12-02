@@ -1,0 +1,213 @@
+# QCM — Chapitre 12 : Advanced BGP
+version: 1
+chapitre: 12
+domaine: 3
+questions:
+- id: C12Q01
+  question: "Une entreprise raccordée à deux FAI reçoit la table de chacun et la ré-annonce à l'autre sans filtre. Quel est le problème ?"
+  choix:
+  - Aucun, c'est la redondance attendue
+  - "Elle devient AS de transit entre les deux FAI : du trafic tiers peut traverser ses liens"
+  - Les FAI refusent automatiquement ces annonces
+  - BGP détecte une boucle et coupe les sessions
+  reponses: [1]
+  explication: "Règle : n'annoncer aux FAI que ses propres préfixes (filter-list ^$, prefix-list ou route-map en sortie)."
+  livre: Internet Transit Routing, p. 292-293
+- id: C12Q02
+  question: "Quelle regex sélectionne uniquement les routes originées localement (AS_PATH vide) pour les annoncer aux FAI ?"
+  choix:
+  - ^65001$
+  - ^$
+  - .*
+  - _65001_
+  reponses: [1]
+  explication: "Le filtre de sortie est évalué AVANT l'ajout de l'AS local : les routes locales ont encore un AS_PATH vide."
+  livre: Regular Expressions / AS_Path ACL Filtering, p. 300-311
+- id: C12Q03
+  question: "Que signifie le caractère « _ » dans une regex BGP ?"
+  choix:
+  - Un AS quelconque
+  - "Un séparateur : début, fin, espace, virgule ou accolade ; il évite qu'un AS 6450 ne corresponde à 64501"
+  - Un chiffre
+  - La négation
+  reponses: [1]
+  explication: "« _64502$ » = routes originées par 64502 ; « ^64501_ » = reçues directement du voisin 64501."
+  livre: Regular Expressions, p. 300-301
+- id: C12Q04
+  question: "Quelle est la différence entre « ip prefix-list X permit 172.16.0.0/16 » et « … permit 172.16.0.0/16 le 24 » ?"
+  choix:
+  - Aucune
+  - La première ne correspond qu'au /16 exact ; la seconde au /16 et à tous les préfixes de /17 à /24 qu'il contient
+  - La seconde refuse le /16
+  - La première est plus permissive
+  reponses: [1]
+  explication: "ge/le définissent une plage de longueurs ; sans eux, correspondance exacte du préfixe et de sa longueur."
+  livre: Prefix Lists, p. 297-300
+- id: C12Q05
+  question: "Dans une ACL étendue utilisée comme distribute-list BGP, que représentent les champs source et destination ?"
+  choix:
+  - L'adresse du voisin et le préfixe
+  - Le préfixe réseau (source) et son masque de sous-réseau (destination), chacun avec un masque inverse
+  - Le next-hop et le préfixe
+  - Le préfixe et l'AS d'origine
+  reponses: [1]
+  explication: "Syntaxe héritée et peu lisible : « permit ip 100.64.0.0 0.0.255.255 255.255.255.0 0.0.0.0 » = les /24 dans 100.64.0.0/16. Préférer les prefix-lists."
+  livre: BGP Network Selection / Distribute List Filtering, p. 296-308
+- id: C12Q06
+  question: "Dans une route-map, comment IOS combine-t-il deux clauses « match » placées sur deux lignes d'une même séquence, et plusieurs valeurs sur une même ligne ?"
+  choix:
+  - ET entre lignes, OU entre valeurs d'une même ligne
+  - OU entre lignes, ET entre valeurs
+  - Toujours ET
+  - Toujours OU
+  reponses: [0]
+  explication: "Deux « match » différents doivent tous correspondre ; « match ip address prefix-list A B » correspond si A ou B correspond."
+  livre: Multiple Conditional Match Conditions / Complex Matching, p. 303-304
+- id: C12Q07
+  question: "Une route-map appliquée en entrée ne contient que « sequence 10 : match community X / set local-preference 300 ». Que deviennent les routes qui ne portent pas la communauté X ?"
+  choix:
+  - Elles sont acceptées sans modification
+  - Elles sont rejetées (deny implicite en fin de route-map)
+  - Elles reçoivent la local preference 100
+  - Elles sont marquées « suppressed »
+  reponses: [1]
+  explication: "Toute route-map se termine par un deny implicite : il faut une séquence « permit » sans match pour laisser passer le reste (ticket T4)."
+  livre: Route Maps, p. 301-306
+- id: C12Q08
+  question: "À quoi sert le mot-clé « continue » dans une route-map ?"
+  choix:
+  - À relancer l'évaluation depuis la séquence 10
+  - À poursuivre l'évaluation vers une séquence suivante après une correspondance, au lieu de s'arrêter, pour cumuler des actions « set »
+  - À ignorer les erreurs de syntaxe
+  - À appliquer la route-map aux deux sens
+  reponses: [1]
+  explication: "Sans continue, la première séquence qui correspond termine le traitement."
+  livre: The continue Keyword, p. 305-306
+- id: C12Q09
+  question: "Quelle différence y a-t-il entre « clear bgp ipv4 unicast 10.1.3.3 » et « clear bgp ipv4 unicast 10.1.3.3 soft in » ?"
+  choix:
+  - Aucune
+  - La première coupe la session TCP (hard reset, perte de toutes les routes) ; la seconde demande au voisin de renvoyer ses routes (route refresh) sans couper la session
+  - La seconde coupe la session, la première non
+  - La première ne fonctionne qu'en iBGP
+  reponses: [1]
+  explication: "« soft out » renvoie nos propres annonces après un changement de politique de sortie. Le hard reset est à éviter en production."
+  livre: Clearing BGP Connections, p. 313
+- id: C12Q10
+  question: "Quelle condition faut-il pour que « clear … soft in » fonctionne sans « soft-reconfiguration inbound » ?"
+  choix:
+  - Que le voisin soit en iBGP
+  - Que la capacité route refresh ait été négociée dans les OPEN
+  - Qu'une route-map soit appliquée
+  - Que le voisin ait moins de 100 routes
+  reponses: [1]
+  explication: "Avec route refresh, le routeur envoie un message ROUTE-REFRESH (type 5) ; sinon il rejoue la copie locale de l'Adj-RIB-In, qui coûte de la mémoire."
+  livre: Clearing BGP Connections, p. 313
+- id: C12Q11
+  question: "Quel effet a la communauté bien connue NO_EXPORT ?"
+  choix:
+  - La route n'est annoncée à aucun voisin
+  - La route est annoncée aux voisins iBGP (dans l'AS ou la confédération) mais jamais aux voisins eBGP
+  - La route est supprimée de la table
+  - La route est annoncée uniquement aux voisins eBGP
+  reponses: [1]
+  explication: "NO_ADVERTISE va plus loin (aucun voisin). Il faut « neighbor … send-community » pour que la communauté soit transmise."
+  livre: Well-Known Communities, p. 314
+- id: C12Q12
+  question: "Un routeur applique « set community 65001:30 » (sans « additive ») à une route qui portait déjà 64501:100. Résultat ?"
+  choix:
+  - La route porte les deux communautés
+  - "La route ne porte plus que 65001:30 : les communautés existantes sont remplacées"
+  - La commande est refusée
+  - La route est rejetée
+  reponses: [1]
+  explication: "« additive » ajoute aux communautés existantes ; sans lui, elles sont écrasées."
+  livre: Setting Private BGP Communities, p. 317-318
+- id: C12Q13
+  question: "Quel est l'ordre des trois premiers critères de sélection du meilleur chemin BGP sur IOS ?"
+  choix:
+  - AS_PATH, MED, Local preference
+  - Weight (le plus élevé), Local preference (la plus élevée), route originée localement
+  - Local preference, Weight, Origin
+  - Router-id, AS_PATH, Weight
+  reponses: [1]
+  explication: "Puis AIGP, AS_PATH le plus court, Origin (i < e < ?), MED la plus basse, eBGP > iBGP, métrique IGP, plus ancien, RID, cluster list, adresse de voisin."
+  livre: BGP Best Path Overview, p. 320-321
+- id: C12Q14
+  question: "Quelle affirmation sur le weight est exacte ?"
+  choix:
+  - Il est transmis aux voisins iBGP
+  - Il est propre au routeur local, non transmis ; les routes locales ont 32768 par défaut, les autres 0
+  - Il est transmis en eBGP
+  - Sa valeur par défaut est 100
+  reponses: [1]
+  explication: "Pour influencer tout l'AS, on utilise la local preference (transmise en iBGP) ; le weight ne règle qu'un routeur."
+  livre: Weight, p. 321-322
+- id: C12Q15
+  question: "Comment une entreprise influence-t-elle le trafic ENTRANT venant d'Internet vers l'un de ses deux FAI ?"
+  choix:
+  - En augmentant la local preference côté FAI préféré
+  - En allongeant l'AS_PATH (prepend) des annonces faites au FAI non préféré, ou en annonçant des préfixes plus spécifiques côté préféré
+  - En configurant un weight
+  - En modifiant la métrique IGP
+  reponses: [1]
+  explication: "Local preference et weight n'agissent que sur le trafic sortant. Le plus long préfixe l'emporte sur toute politique (Lab 2.4, étape 3)."
+  livre: Shortest AS Path / Longest Match, p. 319-325
+- id: C12Q16
+  question: "Un FAI reçoit le même préfixe de deux clients différents (AS 65001 et AS 65002) avec des MED différentes. La MED est-elle comparée ?"
+  choix:
+  - Oui, toujours
+  - Non, par défaut la MED n'est comparée qu'entre chemins reçus du même AS voisin ; « bgp always-compare-med » change ce comportement
+  - Oui, si les AS_PATH sont de même longueur
+  - Non, la MED n'est comparée qu'en iBGP
+  reponses: [1]
+  explication: "La MED sert à un AS pour indiquer à UN voisin son point d'entrée préféré quand plusieurs liens les relient (défi D2, Lab 2.7)."
+  livre: Multi-Exit Discriminator, p. 326-327
+- id: C12Q17
+  question: "Examinez l'extrait de « best-path-reason » sur R5. Pourquoi le premier chemin gagne-t-il ?"
+  extrait: |
+      64501 65001
+        10.3.5.3 from 10.3.5.3 (10.255.255.3)
+          Origin IGP, localpref 100, valid, external, best
+          Best path reason: AS Path
+      64502 65001 65001 65001
+        10.4.5.4 from 10.4.5.4 (10.255.255.4)
+          Origin IGP, localpref 100, valid, external
+  choix:
+  - Parce que son next-hop est plus proche
+  - "Parce que son AS_PATH est plus court (2 AS contre 4) : le second a été allongé par prepend"
+  - Parce que 64501 est plus petit que 64502
+  - Parce que son router-id est plus bas
+  reponses: [1]
+  explication: "Weight et local preference égaux, aucun n'est local, donc l'étape AS_PATH tranche. Le prepend est l'outil du trafic entrant."
+  livre: Shortest AS Path, p. 324-325
+- id: C12Q18
+  question: "Quel critère départage deux chemins eBGP identiques sur weight, local preference, AS_PATH, origine, MED et métrique IGP ?"
+  choix:
+  - L'adresse IP du voisin la plus haute
+  - Le chemin eBGP le plus ancien (sauf si « bgp bestpath compare-routerid »), puis le router-id le plus bas, puis l'adresse de voisin la plus basse
+  - Le hold time le plus court
+  - L'AS le plus petit
+  reponses: [1]
+  explication: "Préférer le plus ancien évite les oscillations ; le RID n'intervient que si l'ancienneté n'est pas applicable ou si on force la comparaison."
+  livre: Prefer the Path from the Oldest eBGP Session / Router ID, p. 328-329
+- id: C12Q19
+  question: "Qu'est-ce que l'attribut AIGP ?"
+  choix:
+  - Un attribut optionnel non transitif qui porte une métrique IGP cumulée à travers plusieurs AS d'une même administration, évalué avant l'AS_PATH
+  - Un synonyme de la MED
+  - Une communauté étendue
+  - Le poids attribué par le FAI
+  reponses: [0]
+  explication: "Utile aux opérateurs qui exploitent plusieurs AS ; rarement vu en entreprise, mais présent dans l'ordre de sélection."
+  livre: Accumulated Interior Gateway Metric, p. 323-324
+- id: C12Q20
+  question: "Pourquoi configurer « neighbor … next-hop-self » sur les routeurs de bordure vers leurs voisins iBGP ?"
+  choix:
+  - Pour accélérer la convergence eBGP
+  - Pour que le next-hop des routes eBGP ré-annoncées en iBGP soit l'adresse du routeur de bordure, joignable par l'IGP, au lieu de l'adresse du FAI
+  - Pour activer le route refresh
+  - Pour remplacer le router-id
+  reponses: [1]
+  explication: "Sans cela, le next-hop (adresse externe) est inaccessible pour les routeurs internes et la route n'est pas « best » (Lab 1.1)."
+  livre: BGP Multihoming, p. 291-295

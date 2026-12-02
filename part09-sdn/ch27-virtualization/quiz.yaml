@@ -1,0 +1,205 @@
+# QCM — Chapitre 27 : Virtualization
+version: 1
+chapitre: 27
+domaine: 1
+questions:
+- id: C27Q01
+  question: "Quelle différence y a-t-il entre un hyperviseur de type 1 et de type 2 ?"
+  choix:
+  - Le type 1 tourne au-dessus d'un OS hôte, le type 2 directement sur le matériel
+  - "Le type 1 (bare metal : ESXi, KVM, Hyper-V) s'exécute directement sur le matériel ; le type 2 (VirtualBox, VMware Workstation/Fusion) est une application d'un OS hôte"
+  - Le type 2 est réservé aux serveurs
+  - Aucune différence de performance
+  reponses: [1]
+  explication: "Le type 1 offre de meilleures performances et isolation ; le type 2 convient au poste de travail."
+  livre: Virtual Machines, p. 828-830
+- id: C27Q02
+  question: "Qu'est-ce qu'une machine virtuelle contient toujours, contrairement à un conteneur ?"
+  choix:
+  - Une adresse IP
+  - Son propre système d'exploitation invité (noyau compris), avec un matériel virtuel (CPU, RAM, disque, cartes) fourni par l'hyperviseur
+  - Une image Docker
+  - Un pont virtuel
+  reponses: [1]
+  explication: "Un conteneur partage le noyau de l'hôte et n'embarque que l'application et ses dépendances : démarrage en secondes, quelques Mo."
+  livre: Virtual Machines / Containers, p. 828-831
+- id: C27Q03
+  question: "Quels avantages les conteneurs ont-ils par rapport aux VM ? (Choisir deux réponses.)"
+  choix:
+  - Démarrage plus rapide et empreinte mémoire/disque bien plus faible
+  - "Portabilité : l'image embarque les dépendances de l'application"
+  - Isolation plus forte qu'une VM
+  - Chaque conteneur a son propre noyau
+  reponses: [0, 1]
+  explication: "L'isolation est plus faible (noyau partagé) : une faille du noyau touche tous les conteneurs. Un moteur de conteneurs (Docker) peut lui-même tourner dans une VM."
+  livre: Containers, p. 830-831
+- id: C27Q04
+  question: "Qu'est-ce qu'un commutateur virtuel (vSwitch) ?"
+  choix:
+  - Un commutateur physique administré à distance
+  - Un commutateur logiciel dans l'hyperviseur qui relie les cartes virtuelles des VM entre elles et aux cartes physiques, avec VLAN, trunk, parfois miroir et QoS
+  - Une carte SR-IOV
+  - Un routeur virtuel
+  reponses: [1]
+  explication: "Exemples : pont Linux, Open vSwitch, VMware vSwitch/vDS, Cisco Nexus 1000V, Hyper-V vSwitch."
+  livre: Virtual Switching, p. 831-833
+- id: C27Q05
+  question: "Dans le lab OVS, h1 (VLAN 10) ping h3 (VLAN 20) avec succès. Quel chemin suit la trame ?"
+  choix:
+  - OVS la commute directement entre les deux ports
+  - h1 → port d'accès (tag 10) → trunk → r1 sous-interface .10 → routage → sous-interface .20 → trunk (tag 20) → port d'accès de h3 (étiquette retirée)
+  - h1 → h3 par un tunnel
+  - Le ping ne peut pas réussir sans contrôleur
+  reponses: [1]
+  explication: "Router on a stick entièrement logiciel : la trame traverse deux fois le trunk, avec deux étiquettes différentes (W1)."
+  livre: Virtual Switching, p. 831-833
+- id: C27Q06
+  question: "Que désigne NFV ?"
+  choix:
+  - Une technologie de tunnel
+  - Le remplacement d'appliances réseau matérielles (routeur, pare-feu, équilibreur, WLC) par des fonctions logicielles (VNF) exécutées sur des serveurs standard
+  - Un protocole de contrôle SDN
+  - La virtualisation des commutateurs uniquement
+  reponses: [1]
+  explication: "NFV (ETSI) et SDN sont complémentaires mais distincts : NFV virtualise les fonctions, SDN sépare les plans de contrôle et de données."
+  livre: Network Functions Virtualization, p. 833-836
+- id: C27Q07
+  question: "Associez correctement les blocs de l'architecture ETSI NFV."
+  choix:
+  - NFVI = infrastructure matérielle et logicielle (calcul, stockage, réseau, hyperviseur) ; VNF = la fonction réseau virtualisée ; VIM = gestionnaire de l'infrastructure virtualisée ; MANO = gestion et orchestration (NFVO, VNFM, VIM)
+  - NFVI = la VNF ; VIM = l'application de gestion
+  - MANO = le matériel
+  - EM = le gestionnaire d'infrastructure
+  reponses: [0]
+  explication: "L'EM (Element Manager) gère une VNF (FCAPS) ; l'OSS/BSS est le système du fournisseur de services, au-dessus."
+  livre: NFV Infrastructure / MANO, p. 833-836
+- id: C27Q08
+  question: "Quel rôle joue le VIM ?"
+  choix:
+  - Il configure la VNF
+  - Il contrôle et gère les ressources de la NFVI (calcul, stockage, réseau), par exemple OpenStack, vCenter, ou ici Proxmox
+  - Il orchestre les services de bout en bout
+  - Il gère la facturation
+  reponses: [1]
+  explication: "Le NFVO orchestre les services réseau sur plusieurs VIM ; le VNFM gère le cycle de vie des VNF."
+  livre: Virtualized Infrastructure Manager, p. 835
+- id: C27Q09
+  question: "Pourquoi les performances d'E/S sont-elles le problème principal d'une VNF ?"
+  choix:
+  - Les VNF n'ont pas de disque
+  - "Chaque paquet traverse la carte physique, l'hyperviseur, le vSwitch et la carte virtuelle : interruptions, changements de contexte noyau/utilisateur et copies mémoire limitent le débit"
+  - Le CPU est trop rapide
+  - Les VLAN ne sont pas supportés
+  reponses: [1]
+  explication: "D'où les techniques : paravirtualisation (virtio), OVS-DPDK, PCI passthrough, SR-IOV."
+  livre: VNF Performance, p. 836-839
+- id: C27Q10
+  question: "Qu'apporte OVS-DPDK ?"
+  choix:
+  - Un commutateur matériel
+  - "OVS exécuté en espace utilisateur avec le Data Plane Development Kit : interrogation (polling) des cartes sans interruption, hugepages, traitement des paquets sans passer par le noyau"
+  - Un contrôleur OpenFlow
+  - Une carte avec plusieurs VF
+  reponses: [1]
+  explication: "Compromis : des cœurs dédiés tournent à 100 % en polling, mais le débit du vSwitch augmente fortement."
+  livre: OVS-DPDK, p. 839-840
+- id: C27Q11
+  question: "Qu'est-ce que le PCI passthrough ?"
+  choix:
+  - Un vSwitch rapide
+  - L'attribution directe et exclusive d'un périphérique PCI (une carte réseau entière) à une VM, qui le pilote comme du matériel natif, en contournant l'hyperviseur et le vSwitch
+  - Un protocole de tunnel
+  - Une sous-interface VLAN
+  reponses: [1]
+  explication: "Prérequis : IOMMU (VT-d/AMD-Vi) actif. Inconvénient : la carte n'est plus partageable et la migration à chaud devient difficile."
+  livre: PCI Passthrough, p. 840-841
+- id: C27Q12
+  question: "Qu'apporte SR-IOV par rapport au PCI passthrough ?"
+  choix:
+  - Rien
+  - "Une carte physique (PF) expose plusieurs fonctions virtuelles (VF) attribuables chacune à une VM : les performances du passthrough avec le partage de la carte"
+  - Un vSwitch logiciel
+  - Le chiffrement
+  reponses: [1]
+  explication: "La commutation entre VF se fait dans la carte (embedded switch). La carte et le BIOS doivent le supporter."
+  livre: SR-IOV, p. 841-842
+- id: C27Q13
+  question: "Quelle différence y a-t-il entre espace noyau et espace utilisateur dans le traitement des paquets ?"
+  choix:
+  - Aucune
+  - Le noyau traite les interruptions et la pile réseau avec privilèges ; chaque passage noyau ↔ utilisateur coûte un changement de contexte, que DPDK évite en traitant les paquets entièrement en espace utilisateur
+  - L'espace utilisateur est plus rapide par nature
+  - Le noyau ne traite pas les paquets
+  reponses: [1]
+  explication: "Le DMA permet à la carte d'écrire directement en mémoire sans le CPU ; les interruptions avertissent le CPU de l'arrivée des paquets."
+  livre: VNF Performance, p. 836-839
+- id: C27Q14
+  question: "Qu'est-ce que Cisco Enterprise NFV (ENFV) ?"
+  choix:
+  - Un contrôleur SDN
+  - "La solution de virtualisation des services de succursale : NFVIS (hyperviseur Linux/KVM durci) sur ENCS, UCS ou ISR, des VNF (ISRv/c8000v, ASAv, vWLC, Firepower, tiers) orchestrées par Catalyst Center ou SD-WAN Manager"
+  - Une gamme de commutateurs
+  - Un service cloud
+  reponses: [1]
+  explication: "Objectif : une seule boîte x86 à la succursale au lieu de routeur + pare-feu + WAN opt + WLC."
+  livre: Cisco Enterprise NFV, p. 842-847
+- id: C27Q15
+  question: "Quels éléments forment l'architecture ENFV ? (Choisir trois réponses.)"
+  choix:
+  - "Management and Orchestration : Catalyst Center (ou vManage)"
+  - "VNF : les fonctions réseau virtualisées (routage, sécurité, WLC…)"
+  - "NFVIS : la plateforme logicielle (hyperviseur, vSwitch, gestion, API)"
+  - Un contrôleur OpenFlow obligatoire
+  reponses: [0, 1, 2]
+  explication: "Plus la plateforme matérielle (ENCS 5000, UCS C, UCS E dans un ISR, Catalyst 8200 uCPE)."
+  livre: ENFV Solution Architecture, p. 843-847
+- id: C27Q16
+  question: "Dans NFVIS, comment une VNF accède-t-elle au réseau ?"
+  choix:
+  - Toujours en PCI passthrough
+  - "Par des réseaux virtuels internes (ponts/OVS : LAN-net, WAN-net, service chaining entre VNF) ou, pour les performances, par SR-IOV sur les ports supportés"
+  - Par VXLAN seulement
+  - Par une carte USB
+  reponses: [1]
+  explication: "Le chaînage de services (routeur → pare-feu → WAN) se fait par ces réseaux internes."
+  livre: Cisco ENFV, p. 842-847
+- id: C27Q17
+  question: "Pourquoi EVE-NG (une VM) peut-il lui-même exécuter des VM accélérées ?"
+  choix:
+  - Parce que les c8000v sont des conteneurs
+  - "Grâce à la virtualisation imbriquée : l'hyperviseur expose VT-x à la VM EVE-NG (cpu host, nested=Y), qui dispose alors de /dev/kvm"
+  - Parce que l'hôte est un type 2
+  - C'est impossible
+  reponses: [1]
+  explication: "Lab 1.1 : systemd-detect-virt dit « kvm » mais vmx est visible et /dev/kvm existe."
+  livre: Virtual Machines, p. 828-830
+- id: C27Q18
+  question: "Quelle technique améliore les performances d'une VNF sans matériel particulier ?"
+  choix:
+  - SR-IOV
+  - "La paravirtualisation (pilotes virtio) : le pilote invité coopère avec l'hyperviseur au lieu d'émuler une carte réelle, réduisant interruptions et copies"
+  - Le PCI passthrough
+  - Les hugepages seules
+  reponses: [1]
+  explication: "C'est le choix par défaut de Proxmox (net0: virtio=…)."
+  livre: VNF Performance, p. 836-839
+- id: C27Q19
+  question: "Quel inconvénient le PCI passthrough et SR-IOV ont-ils en commun ?"
+  choix:
+  - Faible débit
+  - "Le trafic contourne le vSwitch de l'hyperviseur : plus de politiques (VLAN, miroir, ACL, QoS) appliquées par le vSwitch, et migration à chaud plus complexe"
+  - Ils exigent DPDK
+  - Ils ne fonctionnent qu'avec Windows
+  reponses: [1]
+  explication: "D'où un arbitrage : performances brutes contre souplesse de gestion."
+  livre: PCI Passthrough / SR-IOV, p. 840-842
+- id: C27Q20
+  question: "Dans le lab OVS, quelle commande montre la table MAC par VLAN, équivalent de show mac address-table ?"
+  choix:
+  - ovs-vsctl show
+  - ovs-appctl fdb/show br-lab
+  - ip netns list
+  - docker stats
+  reponses: [1]
+  explication: "ovs-vsctl show décrit la configuration (ports, tags, trunks) ; ovs-ofctl dump-flows montre les règles OpenFlow (plan de données programmable)."
+  livre: Virtual Switching, p. 831-833

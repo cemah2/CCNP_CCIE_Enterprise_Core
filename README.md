@@ -3,7 +3,7 @@
 Workbook **orienté pratique**, chapitre par chapitre, à suivre en parallèle du livre
 ***CCNP and CCIE Enterprise Core ENCOR 350-401 Official Cert Guide*, 2e édition** (Cisco Press).
 
-Chaque chapitre du livre a son pendant ici : labs EVE-NG à trois niveaux (CCNA → CCNP → CCIE), schémas, configurations initiales et solutions, captures Wireshark guidées, exercices papier, tickets de dépannage, validation automatique en Python, flashcards Anki et fiche de commandes.
+Chaque chapitre du livre a son pendant ici : labs EVE-NG à trois niveaux (CCNA → CCNP → CCIE), schémas, configurations initiales et solutions, captures Wireshark guidées (avec filtres), exercices papier, tickets de dépannage, validation automatique en Python, flashcards Anki, fiche de commandes, **QCM format examen**, **sorties `show` annotées** et un **lab chronométré format examen** par chapitre (v2 : voir [AMELIORATIONS.md](AMELIORATIONS.md) pour l'état d'avancement).
 
 > ⚠️ **Version de l'examen** : le livre suit le blueprint **v1.1**. Depuis le 19 mars 2026, l'examen est en **v1.2** (sans-fil retiré, multicast étendu, domaine « Automation & AI »). Chaque chapitre indique sa correspondance avec la v1.2 (🎯) et un module « Δ v1.2 » couvrira les ajouts. Détails : [00-setup/06-blueprint-v1.2.md](00-setup/06-blueprint-v1.2.md).
 
@@ -24,11 +24,13 @@ export EVE_HOST=<ip-eve-ng> EVE_INSECURE=1
 python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 ```
 
+5. **Après chaque chapitre** : `python3 scripts/quiz.py --chapitre 1` (QCM), puis le lab chronométré (section 14) et `python3 scripts/lab.py progress` pour suivre ta progression.
+
 ## Plan du workbook
 
 | Partie | Chapitre | v1.2 | Statut |
 |---|---|---|---|
-| **0 — Plateforme** | [Proxmox & EVE-NG](00-setup/01-proxmox-eve-ng.md) · [Images & ressources](00-setup/02-images-ressources.md) · [Toolbox & scripts](00-setup/03-toolbox-ubuntu.md) · [NetCorp](00-setup/04-netcorp.md) · [Méthode](00-setup/05-methode.md) · [Blueprint](00-setup/06-blueprint-v1.2.md) | — | ✅ |
+| **0 — Plateforme** | [Proxmox & EVE-NG](00-setup/01-proxmox-eve-ng.md) · [Images & ressources](00-setup/02-images-ressources.md) · [Toolbox & scripts](00-setup/03-toolbox-ubuntu.md) · [NetCorp](00-setup/04-netcorp.md) · [Méthode](00-setup/05-methode.md) · [Blueprint](00-setup/06-blueprint-v1.2.md) · [Carnet de dépannage](00-setup/07-carnet-depannage.md) · [Glossaire FR↔EN](00-setup/08-glossaire.md) | — | ✅ |
 | **I — Forwarding** | [1. Packet Forwarding](part01-forwarding/ch01-packet-forwarding/README.md) | 🎯 3.1.a · 📘 | ✅ |
 | **II — Layer 2** | [2. Spanning Tree Protocol](part02-layer2/ch02-stp/README.md) | 🎯 3.1.c | ✅ |
 | | [3. Advanced STP Tuning](part02-layer2/ch03-advanced-stp/README.md) | 🎯 3.1.c | ✅ |
@@ -61,14 +63,16 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 
 ```
 partXX-…/chYY-…/
-├── README.md            ← le workbook du chapitre (objectifs, labs N1/N2/N3, Wireshark, tickets…)
+├── README.md            ← le workbook du chapitre (objectifs, labs N1/N2/N3, Wireshark, tickets, §14 lab examen)
 ├── cheatsheet.md        ← fiche de commandes
 ├── flashcards.csv       ← import direct dans Anki
-├── checks.py            ← validation automatique (python3 scripts/lab.py check …)
+├── quiz.yaml            ← 20 QCM format examen (python3 scripts/quiz.py --chapitre N)
+├── checks.py            ← validation automatique (python3 scripts/lab.py check … [--level 1-4])
 ├── lab/
 │   ├── topology.yaml    ← source unique : schéma + construction EVE-NG
 │   ├── topology.svg     ← schéma (généré)
 │   ├── topology.drawio  ← schéma modifiable (généré)
+│   ├── expected-outputs.md ← sorties « show » de référence, annotées
 │   ├── initial-configs/ ← configurations de départ
 │   └── solutions/       ← configurations finales
 └── tickets/pannes/      ← pannes injectables (encodées pour éviter les spoilers)
@@ -79,7 +83,8 @@ partXX-…/chYY-…/
 | Script | Rôle |
 |---|---|
 | [`scripts/topo.py`](scripts/topo.py) | `topology.yaml` → schémas SVG et draw.io |
-| [`scripts/lab.py`](scripts/lab.py) | Construit les labs dans EVE-NG (API REST), pousse des configs, injecte des pannes, valide |
+| [`scripts/lab.py`](scripts/lab.py) | Construit les labs dans EVE-NG (API REST), pousse des configs, injecte des pannes, valide (`check`), suit la progression (`progress`, `ticket`) |
+| [`scripts/quiz.py`](scripts/quiz.py) | QCM par chapitre, par partie ou par domaine, et examens blancs chronométrés (banques de chapitres + banque transverse du ch. 30) |
 | [`scripts/eve_kinds.yaml`](scripts/eve_kinds.yaml) | Correspondance type de nœud → template et image EVE-NG (tes images) |
 | [`scripts/toolbox/setup-toolbox.sh`](scripts/toolbox/setup-toolbox.sh) | Installe la VM toolbox (syslog, SNMP, NetFlow, NTP, Python, Ansible) |
 

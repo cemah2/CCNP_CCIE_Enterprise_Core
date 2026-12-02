@@ -1,0 +1,209 @@
+# QCM — Chapitre 5 : VLAN Trunks and EtherChannel Bundles
+version: 1
+chapitre: 5
+domaine: 3
+questions:
+- id: C05Q01
+  question: Deux ports reliés sont tous deux en « switchport mode dynamic auto ». Quel est le résultat ?
+  choix:
+  - Un trunk 802.1Q
+  - Un port d'accès des deux côtés
+  - Un trunk ISL
+  - Le port passe en err-disabled
+  reponses: [1]
+  explication: « auto » attend que l'autre côté propose. Deux « auto » ne négocient jamais ; il faut au moins un « desirable » ou un « trunk ».
+  livre: Dynamic Trunking Protocol, p. 101-103
+- id: C05Q02
+  question: Quelle combinaison est recommandée pour un trunk entre deux switchs en production ?
+  choix:
+  - dynamic desirable des deux côtés
+  - dynamic desirable / dynamic auto
+  - mode trunk + switchport nonegotiate des deux côtés
+  - mode trunk d'un côté, dynamic auto de l'autre
+  reponses: [2]
+  explication: "Type fixé et DTP désactivé : pas de négociation à exploiter, pas de dépendance au domaine VTP, pas de trafic DTP."
+  livre: Dynamic Trunking Protocol, p. 101-103
+- id: C05Q03
+  question: Un trunk négocié par DTP ne se forme pas entre deux switchs configurés en « dynamic desirable ». Les VLAN et l'encapsulation sont corrects. Quelle cause faut-il vérifier ?
+  choix:
+  - Les deux switchs n'ont pas le même domaine VTP
+  - Le VLAN natif est différent
+  - LACP n'est pas activé
+  - Le port-channel n'existe pas
+  reponses: [0]
+  explication: DTP inclut le nom du domaine VTP ; des domaines différents empêchent la négociation (Lab 2.1). Un VLAN natif différent génère une alerte CDP mais n'empêche pas le trunk.
+  livre: Dynamic Trunking Protocol, p. 101-103
+- id: C05Q04
+  question: Quels sont les trois modes VTP classiques, et lequel garde les VLAN dans sa running-config sans les propager ni apprendre ?
+  choix:
+  - Server, client, transparent ; transparent
+  - Primary, secondary, off ; off
+  - Active, passive, on ; passive
+  - Server, client, transparent ; client
+  reponses: [0]
+  explication: Le serveur crée et propage, le client apprend sans pouvoir créer, le transparent relaie les annonces sans les appliquer et garde ses VLAN locaux. VTP v3 ajoute « off » et la notion de serveur primaire.
+  livre: VTP Communication / Configuration, p. 97-99
+- id: C05Q05
+  question: Un switch en mode serveur VTP v2, resté hors ligne, revient dans le domaine avec un numéro de révision supérieur et une base de VLAN vide. Que se passe-t-il ?
+  choix:
+  - Il apprend les VLAN du domaine
+  - "Tous les switchs du domaine adoptent sa base : les VLAN sont effacés partout"
+  - Il est ignoré car son mot de passe a changé
+  - Il passe automatiquement en mode client
+  reponses: [1]
+  explication: "En v1/v2, la révision la plus haute l'emporte, serveur ou client. D'où la règle : remettre la révision à zéro (changer le domaine ou passer en transparent) avant de connecter un switch."
+  livre: VTP Configuration, p. 98-99
+- id: C05Q06
+  question: Quel apport de VTP version 3 protège contre l'écrasement accidentel de la base de VLAN ?
+  choix:
+  - Le chiffrement des annonces
+  - Un seul serveur primaire, désigné par la commande exec « vtp primary », peut modifier la base
+  - La révision n'existe plus
+  - Les clients peuvent refuser les mises à jour
+  reponses: [1]
+  explication: Les autres serveurs sont « secondaires » et ne font que relayer. VTP v3 propage aussi les VLAN étendus et le mapping MST.
+  livre: VTP Communication, p. 97
+- id: C05Q07
+  question: Quelles combinaisons de modes forment un EtherChannel LACP ? (Choisir deux réponses.)
+  choix:
+  - active / active
+  - active / passive
+  - passive / passive
+  - desirable / auto
+  reponses: [0, 1]
+  explication: Au moins un côté doit être « active » pour émettre des LACPDU. passive/passive n'envoie rien ; desirable/auto sont des modes PAgP.
+  livre: LACP Port Modes, p. 106
+- id: C05Q08
+  question: Quel est le risque d'un EtherChannel en « mode on » des deux côtés ?
+  choix:
+  - Il ne peut transporter qu'un seul VLAN
+  - Sans protocole, un membre dont le lien est cassé à distance (équipement intermédiaire) reste dans le bundle et une partie des flux est perdue
+  - Il est limité à deux membres
+  - Il ne fonctionne qu'en couche 3
+  reponses: [1]
+  explication: LACP/PAgP vérifient que les deux extrémités d'un membre se parlent. En mode on, le hachage continue d'envoyer certains flux dans un trou noir (Lab 2.5).
+  livre: EtherChannel Bundle, p. 104-106
+- id: C05Q09
+  question: Dans « show etherchannel summary », que signifie le flag « s » sur un membre ?
+  choix:
+  - Membre standby
+  - Membre suspendu, incompatible avec le bundle ou avec le voisin
+  - Membre de couche 3
+  - Membre en mode silent
+  reponses: [1]
+  explication: Une différence de configuration (VLAN autorisés, mode, vitesse, duplex) ou un voisin qui n'est pas dans le même bundle suspend le membre. « H » = hot-standby, « I » = stand-alone.
+  livre: Verifying EtherChannel Status / Troubleshooting, p. 108-119
+- id: C05Q10
+  question: Examinez l'extrait. Que peut-on en conclure ?
+  extrait: |
+    Group  Port-channel  Protocol    Port
+    ------+-------------+-----------+----------------------------
+    1      Po1(SD)         LACP      Et0/0(I)    Et0/1(I)
+  choix:
+  - Po1 fonctionne avec deux membres actifs
+  - "Les membres sont en mode passif des deux côtés ou le voisin ne parle pas LACP : ils fonctionnent comme des ports indépendants"
+  - Les membres sont suspendus pour incompatibilité de VLAN
+  - Le port-channel est de couche 3
+  reponses: [1]
+  explication: I = stand-alone (aucun partenaire LACP détecté), SD = bundle L2 down. Vérifier le mode de l'autre côté et « show lacp counters ».
+  livre: Troubleshooting EtherChannel Bundles, p. 118-119
+- id: C05Q11
+  question: Pour créer un EtherChannel de couche 3, dans quel ordre faut-il procéder sur les interfaces membres ?
+  choix:
+  - channel-group puis no switchport sur le port-channel seulement
+  - no switchport sur les membres, puis channel-group ; adresse IP sur le port-channel
+  - Adresse IP sur chaque membre puis channel-group
+  - ip routing suffit, le reste est automatique
+  reponses: [1]
+  explication: Le type (L2/L3) des membres doit correspondre à celui du port-channel au moment de l'agrégation ; l'adresse ne se met que sur l'interface logique.
+  livre: EtherChannel Configuration, p. 107
+- id: C05Q12
+  question: Que fait « lacp rate fast » ?
+  choix:
+  - Il accélère la négociation initiale à 1 s au lieu de 30 s
+  - Il demande au voisin d'envoyer des LACPDU toutes les 1 s au lieu de 30 s, ramenant la détection de panne de 90 s à 3 s
+  - Il augmente la bande passante du bundle
+  - Il force le mode active
+  reponses: [1]
+  explication: "Le délai de détection est 3 LACPDU manquées : 90 s en rate normal, 3 s en rate fast. À configurer des deux côtés pour un effet symétrique."
+  livre: LACP Fast, p. 115
+- id: C05Q13
+  question: Quelle commande fait tomber le port-channel si le nombre de membres actifs devient inférieur à 2 ?
+  choix:
+  - lacp max-bundle 2
+  - port-channel min-links 2
+  - lacp min-links 2
+  - channel-group 1 mode active min 2
+  reponses: [1]
+  explication: min-links force le Po à down (flag M) sous le seuil, pour qu'un protocole de routage ou STP bascule sur un autre chemin. max-bundle limite au contraire le nombre de membres actifs.
+  livre: Minimum Number of EtherChannel Member Interfaces, p. 115-116
+- id: C05Q14
+  question: Avec « lacp max-bundle 2 » sur un bundle de quatre membres, quel switch décide quels membres sont actifs, et selon quel critère ?
+  choix:
+  - Les deux switchs à tour de rôle ; au hasard
+  - Le switch à la plus petite priorité système LACP (puis plus petite MAC) ; il choisit les membres à la plus petite priorité de port (puis numéro de port)
+  - Le switch dont les ports sont en mode active
+  - Le root bridge STP
+  reponses: [1]
+  explication: « lacp system-priority » désigne le maître, « lacp port-priority » sur ses interfaces choisit les membres actifs ; les autres passent en Hot-standby (H).
+  livre: LACP System Priority / Interface Priority, p. 117-118
+- id: C05Q15
+  question: Pourquoi un hachage basé sur les adresses MAC est-il un mauvais choix pour un EtherChannel entre un switch et un routeur ?
+  choix:
+  - Les routeurs ne supportent pas les MAC
+  - "Toutes les trames vers le routeur ont la même MAC de destination : le hachage concentre le trafic sur un ou deux membres"
+  - Le routeur rejette les trames hachées
+  - Le hachage MAC n'existe qu'en PAgP
+  reponses: [1]
+  explication: "Il faut hacher sur des champs qui varient d'un flux à l'autre : adresses IP, voire ports L4 (src-dst-ip, src-dst-port)."
+  livre: Load Balancing Traffic with EtherChannel Bundles, p. 119-120
+- id: C05Q16
+  question: Un bundle de trois membres ne répartit pas le trafic à parts égales. Pourquoi ?
+  choix:
+  - LACP ne supporte que des nombres pairs de membres
+  - "Le hachage produit 8 valeurs réparties sur les membres : avec 3 membres, un membre reçoit 2 valeurs sur 8 et les autres 3"
+  - Le troisième membre est toujours en hot-standby
+  - Le mode on est obligatoire au-delà de 2 membres
+  reponses: [1]
+  explication: Les répartitions 3-3-2 (3 membres), 2-2-2-1-1 (5), etc. sont inégales ; 2, 4 ou 8 membres donnent une répartition uniforme.
+  livre: Load Balancing Traffic with EtherChannel Bundles, p. 119-120
+- id: C05Q17
+  question: Quelle commande affiche l'identifiant système LACP du switch local (priorité et MAC) ?
+  choix:
+  - show lacp neighbor
+  - show lacp sys-id
+  - show etherchannel load-balance
+  - show lacp counters
+  reponses: [1]
+  explication: « show lacp sys-id » donne la priorité système et la MAC ; « show lacp neighbor » montre celles du voisin.
+  livre: Advanced LACP Configuration Options, p. 114-118
+- id: C05Q18
+  question: Vers quelle adresse MAC sont envoyées les LACPDU, et vers laquelle les trames PAgP ?
+  choix:
+  - 01:80:c2:00:00:02 (LACP) ; 01:00:0c:cc:cc:cc (PAgP)
+  - 01:00:0c:cc:cc:cd (LACP) ; 01:80:c2:00:00:00 (PAgP)
+  - ff:ff:ff:ff:ff:ff pour les deux
+  - 01:00:5e:00:00:02 (LACP) ; 01:00:0c:cc:cc:cd (PAgP)
+  reponses: [0]
+  explication: LACP est un « Slow Protocol » IEEE (EtherType 0x8809) ; PAgP est propriétaire Cisco et partage l'adresse de CDP/VTP/DTP (SNAP 0x0104).
+  livre: Verifying EtherChannel Packets, p. 113-114
+- id: C05Q19
+  question: Sur un membre d'un EtherChannel de couche 2, un administrateur tape « switchport trunk allowed vlan 10 » alors que le port-channel autorise tous les VLAN. Conséquence ?
+  choix:
+  - Le port-channel n'autorise plus que le VLAN 10
+  - Le membre est suspendu (%EC-5-CANNOT_BUNDLE2) pour incompatibilité avec le bundle
+  - Rien, la configuration du membre est ignorée
+  - Le membre devient stand-alone et transporte le VLAN 10 seul
+  reponses: [1]
+  explication: La configuration L2 se fait sur l'interface Port-channel et se propage aux membres ; un membre divergent est exclu du bundle (ticket T1).
+  livre: Troubleshooting EtherChannel Bundles, p. 118-119
+- id: C05Q20
+  question: Dans une configuration PAgP, que signifie l'option « non-silent » ?
+  choix:
+  - Le port n'émet pas de trames PAgP
+  - Le port exige de recevoir des trames PAgP du voisin pour entrer dans le bundle (utile face à un équipement qui doit répondre)
+  - Le port envoie des LACPDU en plus
+  - Le port accepte les voisins silencieux après 30 s
+  reponses: [1]
+  explication: Par défaut (silent), un port PAgP peut agréger même sans réponse. non-silent impose un partenaire PAgP actif et détecte mieux un voisin muet.
+  livre: PAgP Port Modes, p. 106

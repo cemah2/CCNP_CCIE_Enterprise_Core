@@ -1,0 +1,211 @@
+# QCM — Chapitre 6 : IP Routing Essentials
+version: 1
+chapitre: 6
+domaine: 3
+questions:
+- id: C06Q01
+  question: "Un routeur possède ces routes : 10.0.0.0/8 par OSPF (AD 110, métrique 20), 10.1.0.0/16 par EIGRP (AD 90, métrique 30000) et 10.1.1.0/24 statique (AD 1). Quelle route sert pour 10.1.2.1 ?"
+  choix:
+  - La statique 10.1.1.0/24, car son AD est la plus basse
+  - La route EIGRP 10.1.0.0/16, le plus long préfixe qui contient 10.1.2.1
+  - La route OSPF 10.0.0.0/8, car sa métrique est la plus faible
+  - Les trois, en partage de charge
+  reponses: [1]
+  explication: "10.1.2.1 n'est pas dans 10.1.1.0/24. Entre /8 et /16, le plus long préfixe gagne, avant toute comparaison d'AD ou de métrique."
+  livre: Prefix Length, p. 133
+- id: C06Q02
+  question: "Dans quel ordre un routeur IOS compare-t-il les critères pour installer une route dans la RIB et transmettre un paquet ?"
+  choix:
+  - Métrique, puis AD, puis longueur de préfixe
+  - "Pour un même préfixe : AD puis métrique ; pour transmettre : le plus long préfixe parmi les routes installées"
+  - AD, puis longueur de préfixe, puis métrique
+  - Longueur de préfixe, puis métrique, puis AD
+  reponses: [1]
+  explication: "La RIB garde, pour chaque préfixe, la source d'AD la plus basse (puis la meilleure métrique de cette source). La transmission choisit ensuite le plus long préfixe."
+  livre: Path Selection, p. 132-136
+- id: C06Q03
+  question: "Quelles sont les distances administratives par défaut d'une route connectée, d'une statique, d'EIGRP interne, d'OSPF et d'eBGP ?"
+  choix:
+  - 0, 1, 90, 110, 20
+  - 0, 1, 110, 90, 200
+  - 1, 0, 90, 100, 20
+  - 0, 5, 90, 110, 170
+  reponses: [0]
+  explication: "Connectée 0, statique 1, eBGP 20, EIGRP 90, OSPF 110, IS-IS 115, RIP 120, EIGRP externe 170, iBGP 200."
+  livre: Administrative Distance, p. 133-135
+- id: C06Q04
+  question: "Quel protocole appartient à la famille « vecteur de chemin » ?"
+  choix:
+  - OSPF
+  - EIGRP
+  - BGP
+  - RIP
+  reponses: [2]
+  explication: "BGP transporte la liste des AS traversés (AS_PATH). OSPF et IS-IS sont à état de liens, RIP à vecteur de distance, EIGRP à vecteur de distance avancé."
+  livre: Routing Protocol Overview, p. 126-132
+- id: C06Q05
+  question: "Qu'est-ce qu'une route statique « complète » (fully specified) et pourquoi la préférer sur Ethernet ?"
+  choix:
+  - Une route avec un masque /32 ; elle évite l'agrégation
+  - Une route qui précise l'interface de sortie et le next-hop ; elle évite la récursion et n'exige pas d'ARP pour chaque destination du préfixe
+  - Une route vers Null0 ; elle évite les boucles
+  - Une route avec une AD élevée ; elle sert de secours
+  reponses: [1]
+  explication: "La statique « directement attachée » (interface seule) oblige à de l'ARP par destination et dépend du proxy ARP ; la récursive dépend d'une autre route. La complète combine les deux avantages."
+  livre: Static Route Types, p. 138-141
+- id: C06Q06
+  question: "Une route statique récursive vers 10.4.5.5 n'apparaît pas dans la RIB alors qu'une route par défaut existe. Pourquoi ?"
+  choix:
+  - Les routes statiques ne peuvent pas être récursives
+  - Le next-hop d'une statique doit être résolu par une route autre que la route par défaut
+  - Le next-hop doit être sur un réseau directement connecté
+  - L'AD de la statique est trop basse
+  reponses: [1]
+  explication: "IOS exige une route spécifique (non par défaut) pour résoudre le next-hop d'une statique récursive. Ajouter une route vers 10.4.5.0/24 suffit (Lab 1.3)."
+  livre: Recursive Static Routes, p. 139-140
+- id: C06Q07
+  question: "Qu'est-ce qu'une route statique flottante ?"
+  choix:
+  - Une route dont le next-hop change dynamiquement
+  - Une statique avec une AD supérieure à celle du protocole de routage, installée seulement si la route principale disparaît
+  - Une route apprise par un protocole et convertie en statique
+  - Une route vers une interface tunnel
+  reponses: [1]
+  explication: "Elle sert de secours. Son AD doit dépasser celle de la source principale (par exemple 111 ou 250 face à OSPF)."
+  livre: Floating Static Routing, p. 141-143
+- id: C06Q08
+  question: "Un routeur R2 annonce un résumé 172.16.0.0/16 alors qu'il ne possède que deux /24. Un voisin lui envoie un paquet pour 172.16.99.1, et R2 a une route par défaut vers ce voisin. Que se passe-t-il, et quelle est la parade ?"
+  choix:
+  - Le paquet est jeté immédiatement ; aucune parade nécessaire
+  - "Boucle de routage entre R2 et le voisin jusqu'à expiration du TTL ; parade : une route 172.16.0.0/16 vers Null0 sur R2"
+  - "R2 répond par un ICMP redirect ; parade : désactiver les redirects"
+  - "Le paquet est envoyé à la passerelle du VLAN 99 ; parade : créer le VLAN"
+  reponses: [1]
+  explication: "La route Null0 (discard) absorbe tout ce que le résumé couvre sans route plus précise. Les /24 réels restent joignables par plus long préfixe."
+  livre: Static Routes to Null Interfaces, p. 143-145
+- id: C06Q09
+  question: "Pourquoi IOS refuse-t-il « ipv6 route ::/0 FE80::2 » ?"
+  choix:
+  - Une route par défaut IPv6 ne peut pas être statique
+  - "Un next-hop link-local n'est unique que sur un lien : l'interface de sortie doit être précisée"
+  - FE80::2 est une adresse réservée
+  - Il manque le mot-clé « global »
+  reponses: [1]
+  explication: "La même link-local peut exister sur plusieurs interfaces. Avec un next-hop global (2001:db8:…), l'interface est facultative."
+  livre: IPv6 Static Routes, p. 145-146
+- id: C06Q10
+  question: "Quelle affirmation sur l'ECMP est exacte ?"
+  choix:
+  - Seuls OSPF et EIGRP le supportent
+  - Plusieurs routes de même préfixe, même AD et même métrique sont installées ; CEF répartit le trafic par flux (hachage) et non par paquet
+  - Les paquets sont alternés un par un sur chaque chemin
+  - L'ECMP exige des liens de même bande passante
+  reponses: [1]
+  explication: "Deux statiques de même AD vers deux next-hops donnent aussi de l'ECMP. « show ip cef exact-route » montre le chemin choisi pour un couple source/destination."
+  livre: Equal-Cost Multipathing, p. 135-136
+- id: C06Q11
+  question: "Où faut-il appliquer « ip policy route-map » pour router par politique le trafic qui provient d'un LAN ?"
+  choix:
+  - Sur l'interface de sortie vers Internet
+  - Sur l'interface d'entrée, celle par laquelle le trafic arrive sur le routeur
+  - En configuration globale
+  - Sur la loopback du routeur
+  reponses: [1]
+  explication: "PBR s'exécute à la réception, avant la consultation de la RIB. Appliquée sur la mauvaise interface, la route-map n'a aucun effet (ticket T2)."
+  livre: Policy-based Routing, p. 146-148
+- id: C06Q12
+  question: "Une route-map PBR contient « set ip next-hop 10.2.3.3 10.2.4.4 ». Comment le routeur choisit-il ?"
+  choix:
+  - Partage de charge entre les deux
+  - Le premier next-hop dont l'interface de sortie est up ; sinon le suivant ; sinon la RIB
+  - Toujours le second, le premier étant un secours
+  - Celui qui a la meilleure métrique
+  reponses: [1]
+  explication: "La liste est ordonnée. Attention : « up » ne veut pas dire « joignable » (ticket T1) ; pour tester la joignabilité il faut IP SLA et « verify-availability »."
+  livre: Policy-based Routing, p. 146-148
+- id: C06Q13
+  question: "Les pings émis par le routeur lui-même ne suivent pas la route-map PBR appliquée sur ses interfaces. Pourquoi, et que faire ?"
+  choix:
+  - PBR ne s'applique pas à ICMP ; utiliser une ACL
+  - PBR ne traite que le trafic de transit entrant ; pour le trafic local, utiliser « ip local policy route-map »
+  - Les pings utilisent toujours la loopback ; changer la source
+  - Il faut appliquer la route-map en sortie
+  reponses: [1]
+  explication: "Le trafic généré localement ne traverse pas d'interface d'entrée. « ip local policy » le soumet à une route-map (défi D3)."
+  livre: Policy-based Routing, p. 146-148
+- id: C06Q14
+  question: "Quelle affirmation sur une VRF (VRF-lite) est exacte ?"
+  choix:
+  - Elle exige MPLS pour fonctionner
+  - "Elle crée une table de routage indépendante : le même préfixe peut exister dans la VRF et dans la table globale sans conflit"
+  - Elle partage la table de routage globale mais filtre les routes
+  - Elle ne peut contenir que des routes statiques
+  reponses: [1]
+  explication: "Chaque VRF a sa RIB, sa FIB et ses interfaces. Un RD n'est nécessaire qu'avec MP-BGP ; VRF-lite s'en passe."
+  livre: Virtual Routing and Forwarding, p. 149-152
+- id: C06Q15
+  question: "Un administrateur configure « ip address 10.1.2.2 255.255.255.0 » puis « vrf forwarding MGMT » sur une interface. Que se passe-t-il ?"
+  choix:
+  - L'adresse est conservée et l'interface rejoint la VRF
+  - L'adresse IP est supprimée au moment où l'interface change de VRF ; il faut la ressaisir
+  - La commande vrf forwarding est refusée
+  - L'interface est désactivée
+  reponses: [1]
+  explication: "Changer de VRF réinitialise la configuration IP de l'interface (message « IPv4 disabled and address(es) removed »). Ordre correct : vrf forwarding puis ip address (ticket T3)."
+  livre: Virtual Routing and Forwarding, p. 149-152
+- id: C06Q16
+  question: "Quelle commande vérifie la connectivité dans une VRF depuis une interface de cette VRF ?"
+  choix:
+  - ping 10.255.255.2 source Loopback99
+  - ping vrf MGMT 10.255.255.2 source Loopback99
+  - ping 10.255.255.2 vrf MGMT
+  - traceroute MGMT 10.255.255.2
+  reponses: [1]
+  explication: "Sans le mot-clé vrf, le ping part de la table globale, même si la source indiquée est dans la VRF (la source est alors refusée ou ignorée)."
+  livre: Virtual Routing and Forwarding, p. 149-152
+- id: C06Q17
+  question: "Examinez l'extrait. Pourquoi la route statique vers 172.16.10.0/24 n'apparaît-elle pas, alors qu'elle est configurée ?"
+  extrait: |
+    R2# show ip route 172.16.10.0
+    Routing entry for 172.16.10.0/24
+      Known via "ospf 1", distance 110, metric 11, type intra area
+    R2# show running-config | include 172.16.10.0
+    ip route 172.16.10.0 255.255.255.0 Ethernet0/1 10.1.102.1 250
+  choix:
+  - La statique est mal formée
+  - "Son AD (250) est supérieure à celle d'OSPF (110) : c'est une statique flottante, installée seulement si la route OSPF disparaît"
+  - Ethernet0/1 est down
+  - OSPF a une meilleure métrique que la statique
+  reponses: [1]
+  explication: "La RIB ne montre que la source d'AD la plus basse. La métrique n'est comparée qu'entre routes d'une même source."
+  livre: Administrative Distance / Floating Static, p. 133-143
+- id: C06Q18
+  question: "Quel mécanisme différencie un protocole « à vecteur de distance avancé » comme EIGRP d'un vecteur de distance classique ?"
+  choix:
+  - Il inonde des LSA
+  - Il conserve la topologie de ses voisins (successeurs de secours) et converge sans attendre de temporisateur
+  - Il n'a pas de métrique
+  - Il utilise TCP
+  reponses: [1]
+  explication: "DUAL garde les chemins alternatifs vérifiés sans boucle (feasible successors), d'où une convergence rapide, sans la vue complète de la topologie d'un protocole à état de liens."
+  livre: Enhanced Distance Vector Algorithms, p. 129-130
+- id: C06Q19
+  question: "Pourquoi une route statique qui pointe vers une interface Ethernet (sans next-hop) est-elle déconseillée ?"
+  choix:
+  - Elle a une AD de 0 et masque les routes connectées
+  - Le routeur doit résoudre par ARP chaque adresse de destination du préfixe et dépend du proxy ARP du voisin ; la table ARP grossit et la panne du proxy ARP coupe tout
+  - Elle n'est pas installée dans la FIB
+  - Elle ne fonctionne qu'avec RIP
+  reponses: [1]
+  explication: "Sur les liens point à point série, c'était acceptable ; sur Ethernet multi-accès, il faut un next-hop IP."
+  livre: Directly Attached Static Routes, p. 138-139
+- id: C06Q20
+  question: "La statique « ip route 0.0.0.0 0.0.0.0 Ethernet0/0 10.1.2.2 10 » est en place et le voisin R2 a mis son interface e0/0 en shutdown (la nôtre reste up). Que fait notre routeur ?"
+  choix:
+  - Il bascule immédiatement sur la statique flottante
+  - "Il continue d'utiliser la route : une statique ne surveille que l'état de son interface locale, pas la joignabilité du next-hop"
+  - Il envoie un ICMP unreachable à chaque paquet
+  - Il supprime la route après 3 ARP sans réponse
+  reponses: [1]
+  explication: "C'est la limite des statiques : il faut un protocole de routage, ou IP SLA + track (défi D1, chapitre 24) pour détecter une panne distante."
+  livre: Floating Static Routing, p. 141-143

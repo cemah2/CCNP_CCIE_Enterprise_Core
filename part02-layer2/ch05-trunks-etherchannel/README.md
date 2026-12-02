@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 5 « VLAN Trunks and EtherChannel Bundles » (p. 94-123) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.1.a « Troubleshoot static and dynamic 802.1Q trunking protocols » · 3.1.b « Troubleshoot static and dynamic EtherChannels » |
 | 🏷️ **Tags** | 🎯 DTP, EtherChannel (LACP, PAgP, on), dépannage · 📘 VTP |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 8 nœuds IOL ≈ 5 Go de RAM |
 | ✅ **Prérequis** | Chapitres 1 à 3 |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -304,13 +304,16 @@ Validation : `python3 scripts/lab.py check part02-layer2/ch05-trunks-etherchanne
 
 ## 8. Wireshark
 
-| # | Où capturer | Action | Ce qu'il faut trouver |
-|---|---|---|---|
-| W1 | SW1 Po13 (un membre) | Créer un VLAN sur SW1 | Annonces VTP vers `01:00:0c:cc:cc:cc` (SNAP 0x2003) : *summary* puis *subset*, avec domaine, révision et liste des VLAN |
-| W2 | SW3 e0/2 | Basculer `dynamic desirable` | Trames DTP (SNAP 0x2004), toutes les 30 s, avec le domaine VTP dans le TLV |
-| W3 | SW1 e0/0 | Créer Po1 | LACPDU vers `01:80:c2:00:00:02` (Slow Protocols, 0x8809) : Actor/Partner system-id, clé, port, flags Activity/Timeout/Aggregation/Sync/Collecting/Distributing |
-| W4 | SW1 e1/0 | Créer Po13 | PAgP vers `01:00:0c:cc:cc:cc` (SNAP 0x0104) |
-| W5 | SW1 e0/0 | `lacp rate fast` | Les LACPDU passent de toutes les 30 s à toutes les 1 s (flag *Timeout = Short*) |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW1 Po13 (un membre, e1/0) | `vtp` | Créer un VLAN sur SW1 | Annonces VTP vers `01:00:0c:cc:cc:cc` (SNAP 0x2003) : *Summary Advertisement* (domaine, révision, MD5) puis *Subset Advertisement* (liste des VLAN avec ID, nom, MTU). En v3, repère le *Primary ID* |
+| W2 | SW3 e0/2 | `dtp` | Basculer `dynamic desirable` | Trames DTP (SNAP 0x2004) toutes les 30 s : TLV *Domain* (le nom VTP !), *Status* (TOS/TAS), *Type* (802.1Q/ISL), *Sender ID*. Après `nonegotiate`, plus rien |
+| W3 | SW1 e0/0 | `lacp` ; colonnes `lacp.actor.state`, `lacp.partner.state` | Créer Po1 | LACPDU vers `01:80:c2:00:00:02` (Slow Protocols, 0x8809) : Actor/Partner *System ID*, *Key*, *Port*, et les 8 bits d'état : Activity, Timeout, Aggregation, Synchronization, Collecting, Distributing, Defaulted, Expired |
+| W4 | SW1 e1/0 | `pagp` | Créer Po13 | PAgP vers `01:00:0c:cc:cc:cc` (SNAP 0x0104) : *Flags* (Slow hello, Auto mode), *Local/Partner Device ID*, *Group Capability* |
+| W5 | SW1 e0/0 | `lacp` + colonne `frame.time_delta_displayed` | `lacp rate fast` | Les LACPDU passent de toutes les 30 s à toutes les 1 s ; le bit *Timeout* de l'Actor State passe à 1 (*Short Timeout*) |
+| W6 | SW1 e0/0 | `lacp && lacp.actor.state.synchronization == 0` | `lacp max-bundle 2` | Sur les membres Hot-standby, l'Actor annonce *Synchronization = 0* : le port est maintenu hors du bundle par LACP, pas par une panne |
+
+> **Procédure.** Les protocoles de contrôle L2 (VTP, DTP, PAgP, CDP) partagent l'adresse `01:00:0c:cc:cc:cc` : filtre par protocole, pas par MAC. Pour W1, capture **avant** de créer le VLAN pour voir la révision passer de N à N+1.
 
 ## 9. Exercices papier
 
@@ -372,6 +375,8 @@ python3 scripts/lab.py check part02-layer2/ch05-trunks-etherchannel
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 5` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les 4 rôles VTP et ce que chacun fait des annonces ?
 2. Les 3 types d'annonces VTP ?
 3. Pourquoi faut-il remettre la révision à 0 avant de connecter un switch, et comment ?
@@ -411,3 +416,88 @@ python3 scripts/lab.py check part02-layer2/ch05-trunks-etherchannel
 
 - **Intégration de la partie II** : le campus NetCorp complet avec des pannes croisées est la journée 1 du [chapitre 30](../../part10-final/ch30-integration/README.md).
 - ➡️ [Partie III — Chapitre 6 : IP Routing Essentials](../../part03-routing/ch06-routing-essentials/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Les items 3.1.a et 3.1.b du blueprint sont des items de **dépannage** : ici tu construis, puis tu casses et répares toi-même en aveugle (étape 8). Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part02-layer2/ch05-trunks-etherchannel initial` (rien de configuré : ni VLAN, ni trunk, ni VTP).
+
+**Contexte.** Politique NetCorp pour ce bâtiment : **pas de VTP** (VLAN créés localement), **pas de DTP**, EtherChannels négociés, VLAN natif 999 inutilisé.
+
+**Exigences**
+
+1. VTP désactivé sur les 4 switchs (`off` si l'image l'accepte, sinon `transparent`). VLAN 10 DATA, 20 VOICE, 30 SERVERS et 999 NATIVE-UNUSED créés **localement** partout.
+2. **Po1** SW1 ↔ SW2 (e0/0-3) en LACP : SW1 **initie** la négociation, SW2 ne fait que répondre. Détection de panne en 3 s. Si moins de 2 membres sont actifs, Po1 doit tomber.
+3. **Po13** SW1 ↔ SW3 (SW1 e1/0-1, SW3 e0/0-1) en PAgP : SW1 initie, SW3 répond, et chaque côté exige des trames PAgP de l'autre.
+4. **Po24** SW2 ↔ SW4 (SW2 e1/0-1, SW4 e0/0-1) en LACP, les deux côtés initient.
+5. Tous les trunks (Po1, Po13, Po24 et le lien SW3 e0/2 ↔ SW4 e0/2) : 802.1Q, natif 999, VLAN autorisés **10, 20, 30 uniquement**, DTP désactivé.
+6. **Po10** SW1 ↔ R1 (SW1 e1/2-3, R1 e0/0-1) en LACP, **couche 3** : SW1 10.1.101.101/24, R1 10.1.101.1/24 ; route par défaut de SW1 vers R1.
+7. SVI 10 et 20 sur SW1 (.254) ; ports d'accès : SW3 e0/3 → 10, SW4 e0/3 → 20, SW4 e1/0 → 10. PC1 → PC3, PC1 → PC2, PC2 → 198.51.100.1 doivent fonctionner.
+8. **Dépannage en aveugle** (5 min) : fais exécuter `python3 scripts/lab.py break part02-layer2/ch05-trunks-etherchannel T6` par quelqu'un d'autre, ou sans lire le ticket. Répare, et note la commande décisive.
+
+**Contraintes**
+
+- C1 : la configuration L2 des trunks se tape sur les interfaces **Port-channel**, pas sur les membres (sauf ce que l'agrégation exige).
+- C2 : aucune commande `switchport mode dynamic …`.
+- C3 : pas de `vtp domain` ni de `vtp password`.
+
+**Grille (10 points)** : VTP/VLAN (1) · Po1 avec modes, rate fast et min-links (2) · Po13 PAgP non-silent (1) · Po24 (1) · trunks conformes partout, DTP off (2) · Po10 L3 + route (1) · SVI/accès/connectivité (1) · ticket réparé avec commande décisive notée (1).
+
+```bash
+python3 scripts/lab.py check part02-layer2/ch05-trunks-etherchannel --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! Tous les switchs
+vtp mode off                         ! ou : vtp mode transparent
+vlan 10
+ name DATA
+vlan 20
+ name VOICE
+vlan 30
+ name SERVERS
+vlan 999
+ name NATIVE-UNUSED
+! SW1
+interface range Ethernet0/0 - 3
+ channel-group 1 mode active
+ lacp rate fast
+interface Port-channel1
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30
+ switchport mode trunk
+ switchport nonegotiate
+ port-channel min-links 2
+interface range Ethernet1/0 - 1
+ channel-group 13 mode desirable non-silent
+interface Port-channel13
+ (même bloc trunk)
+ip routing
+interface range Ethernet1/2 - 3
+ no switchport
+ channel-group 10 mode active
+interface Port-channel10
+ no switchport
+ ip address 10.1.101.101 255.255.255.0
+ip route 0.0.0.0 0.0.0.0 10.1.101.1
+interface Vlan10
+ ip address 172.16.10.254 255.255.255.0
+interface Vlan20
+ ip address 172.16.20.254 255.255.255.0
+! SW2 : e0/0-3 mode passive + lacp rate fast ; Po1 même bloc trunk ; e1/0-1 mode active ; Po24 même bloc trunk
+! SW3 : e0/0-1 mode auto non-silent ; Po13 bloc trunk ; e0/2 bloc trunk (sans Po) ; e0/3 access 10
+! SW4 : e0/0-1 mode active ; Po24 bloc trunk ; e0/2 bloc trunk ; e0/3 access 20 ; e1/0 access 10 (+ portfast)
+! R1 : e0/0-1 channel-group 10 mode active ; Po10 ip address 10.1.101.1 255.255.255.0
+```
+
+- **« SW1 initie, SW2 répond »** = active / passive (LACP), desirable / auto (PAgP). « Les deux initient » = active / active. Le `check` lit les flags dans `show lacp internal` (A/P) et `show pagp neighbor`.
+- **`lacp rate fast`** se configure sur les **membres**, et des deux côtés pour une détection symétrique ; `port-channel min-links` sur le Po.
+- **Trunks** : avec `switchport mode trunk` + `switchport nonegotiate` sur le Po, les membres héritent. Sur IOL, `switchport trunk encapsulation dot1q` reste nécessaire avant `mode trunk`.
+- **Pièges** : créer les Po en LACP avant d'avoir mis `no switchport` sur les membres de Po10 (il faut alors supprimer le Po et recommencer) ; oublier le lien SW3-SW4 (exigence 5 le compte) ; `allowed vlan 10,20,30` sans le natif 999 : correct ici, le natif n'a pas besoin d'être autorisé pour que les BPDU et CDP passent, et aucun hôte n'y est.
+- **Étape 8 (T6)** : Po1 est down alors que les 4 liens sont up ; `show etherchannel summary` → `SM` ; `show running-config interface Port-channel1` → `min-links` trop élevé ou membres suspendus ; commande décisive : `show etherchannel summary` + `show lacp internal`.
+</details>

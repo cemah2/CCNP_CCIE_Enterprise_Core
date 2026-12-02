@@ -11,3 +11,5 @@
 **Ce que cette partie apporte à NetCorp** : un réseau qui se décrit par des modèles de données, se configure par API et par Ansible, et se répare en partie tout seul avec EEM.
 
 > La toolbox ([00-setup/03](../00-setup/03-toolbox-ubuntu.md)) est indispensable dans cette partie : c'est elle qui exécute Python, ncclient, Postman, Ansible, Docker et Open vSwitch.
+
+**Contenu v2 (chaque chapitre)** : `quiz.yaml` (20 QCM format examen : `python3 scripts/quiz.py --chapitre N`), `lab/expected-outputs.md` (sorties annotées), filtres Wireshark dans la section 8, et un **lab chronométré format examen** en section 14 (`check --level 4` ; `ovs-lab.sh exam` pour le chapitre 27).

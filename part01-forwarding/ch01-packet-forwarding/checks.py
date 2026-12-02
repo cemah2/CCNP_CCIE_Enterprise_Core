@@ -108,6 +108,37 @@ def l3_challenges(ctx):
     ctx.ok(ctx.ping("PC1", "172.16.30.14"), "D1/D2 : PC1 joint toujours PC4")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : VLAN 40 GUEST routé par SW1, PC3 invité."""
+    v2 = _vlan_ports(ctx.run("SW2", "show vlan brief"))
+    v1 = _vlan_ports(ctx.run("SW1", "show vlan brief"))
+    ctx.ok(40 in v1 and 40 in v2, "Ex. 1 : VLAN 40 existe sur SW1 et SW2")
+    ctx.ok("Et0/3" in v2.get(40, []), "Ex. 2 : SW2 Et0/3 est en accès dans le VLAN 40")
+    ctx.ok("Et0/3" not in v2.get(10, []), "Ex. 2 : SW2 Et0/3 n'est plus dans le VLAN 10")
+    pc = ctx.run("PC3", "show ip interface brief")
+    ctx.ok(re.search(r"Ethernet0/0\s+172\.16\.40\.13", pc), "Ex. 2 : PC3 = 172.16.40.13")
+    sw1 = ctx.run("SW1", "show ip interface brief")
+    ctx.ok(re.search(r"^Vlan40\s+172\.16\.40\.254\s+\S+\s+\S+\s+up\s+up", sw1, re.M), "Ex. 3 : SVI 40 = 172.16.40.254 up/up",
+           "no shutdown ; le VLAN 40 doit exister et avoir un port actif")
+    v6 = ctx.run("SW1", "show ipv6 interface brief")
+    ctx.ok("2001:DB8:16:40::254" in v6.upper(), "Ex. 3 : SVI 40 = 2001:DB8:16:40::254")
+    trunk = ctx.run("SW2", "show interfaces trunk")
+    sec = trunk.split("Vlans allowed on trunk")[1].split("Vlans allowed and active")[0] if "Vlans allowed on trunk" in trunk else ""
+    m00 = re.search(r"^Et0/0\s+(\S+)", sec, re.M)
+    m10 = re.search(r"^Et1/0\s+(\S+)", sec, re.M)
+    allowed00 = m00.group(1) if m00 else ""
+    allowed10 = m10.group(1) if m10 else ""
+    ctx.ok(allowed00 == "10,20,40,100", f"Ex. 4 / C1 : SW2 Et0/0 autorise exactement 10,20,40,100 (lu : {allowed00 or '—'})",
+           "switchport trunk allowed vlan add 40 — sans écraser la liste")
+    ctx.ok(allowed10 == "30,100", f"Ex. 4 : SW2 Et1/0 autorise toujours 30,100 seulement (lu : {allowed10 or '—'})")
+    ctx.ok(ctx.ping("PC3", "203.0.113.1"), "Ex. 5 : PC3 → 203.0.113.1")
+    ctx.ok(ctx.ping("PC3", "2001:DB8:FFFF::2"), "Ex. 5 : PC3 → 2001:DB8:FFFF::2 (SLAAC)")
+    ctx.ok(ctx.ping("PC1", "172.16.30.14") and ctx.ping("PC2", "203.0.113.1"), "Aucune coupure : PC1 → PC4 et PC2 → Internet fonctionnent toujours",
+           "la liste allowed a-t-elle été écrasée ?")
+    r1 = ctx.run("R1", "show running-config | include vlan 40|Vlan40")
+    ctx.ok("40" not in r1, "C2 : aucune configuration liée au VLAN 40 sur R1")
+
+
 CHECKS = [
     (1, "VLAN et ports d'accès", l1_vlans),
     (1, "Trunks 802.1Q", l1_trunks),
@@ -116,4 +147,5 @@ CHECKS = [
     (2, "Adresses secondaires", l2_secondary),
     (2, "CEF : route récursive et adjacences", l2_cef),
     (3, "Défis (D1/D2)", l3_challenges),
+    (4, "Lab chronométré : VLAN invités", l4_exam),
 ]

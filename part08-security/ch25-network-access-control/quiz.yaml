@@ -1,0 +1,213 @@
+# QCM — Chapitre 25 : Secure Network Access Control
+version: 1
+chapitre: 25
+domaine: 5
+questions:
+- id: C25Q01
+  question: "Quels sont les trois rôles de l'architecture 802.1X ?"
+  choix:
+  - Client, serveur, proxy
+  - Supplicant (le terminal), authenticator (le switch ou le WLC, qui relaie), authentication server (RADIUS, qui décide)
+  - Utilisateur, mot de passe, certificat
+  - ISE, Catalyst Center, le pare-feu
+  reponses: [1]
+  explication: "EAPOL entre supplicant et authenticator ; RADIUS (EAP encapsulé) entre authenticator et serveur. Le switch ne lit pas l'EAP."
+  livre: 802.1x, p. 758-760
+- id: C25Q02
+  question: "Quelle différence y a-t-il entre EAP-TLS, PEAP et EAP-FAST ?"
+  choix:
+  - Aucune
+  - "EAP-TLS : certificats des deux côtés (le plus sûr, PKI nécessaire) ; PEAP : tunnel TLS avec certificat serveur, puis une méthode interne (MSCHAPv2, GTC) ; EAP-FAST : tunnel établi par un PAC, méthode interne, permet le chaînage EAP"
+  - PEAP exige un certificat client
+  - EAP-FAST n'a pas de tunnel
+  reponses: [1]
+  explication: "EAP-MD5 n'a ni tunnel ni authentification du serveur : réservé aux labs. LEAP est obsolète."
+  livre: EAP Methods, p. 760-762
+- id: C25Q03
+  question: "Qu'est-ce que le chaînage EAP (EAP chaining) ?"
+  choix:
+  - Plusieurs serveurs RADIUS en cascade
+  - L'authentification de la machine ET de l'utilisateur dans une même session EAP-FAST (ou TEAP), permettant des politiques distinctes (poste d'entreprise avec utilisateur, poste personnel…)
+  - Une double saisie du mot de passe
+  - Le passage de 802.1X à MAB
+  reponses: [1]
+  explication: "Nécessite Cisco Secure Client (AnyConnect NAM) ou le supplicant Windows avec TEAP."
+  livre: EAP Chaining, p. 762
+- id: C25Q04
+  question: "Comment fonctionne MAB (MAC Authentication Bypass) ?"
+  choix:
+  - Le switch apprend la MAC et l'autorise automatiquement
+  - Après l'échec ou l'absence de réponse 802.1X, le switch envoie la MAC du terminal comme identité (User-Name) dans un Access-Request (Service-Type Call-Check) ; ISE la compare à sa base d'endpoints
+  - Le terminal envoie sa MAC en EAPOL
+  - MAB remplace RADIUS
+  reponses: [1]
+  explication: "Faible sécurité (MAC usurpable) : à réserver aux équipements sans supplicant (imprimantes, caméras), idéalement avec profilage."
+  livre: MAC Authentication Bypass (MAB), p. 762-764
+- id: C25Q05
+  question: "Pourquoi un terminal sans supplicant attend-il 30 à 90 s avant d'obtenir le réseau sur un port 802.1X + MAB ?"
+  choix:
+  - Parce qu'ISE est lent
+  - Parce que le switch épuise d'abord les tentatives 802.1X (tx-period × (max-reauth-req + 1)) avant de basculer sur MAB ; réduire tx-period accélère, au risque de manquer un supplicant lent
+  - Parce que DHCP attend
+  - Parce que STP n'a pas PortFast
+  reponses: [1]
+  explication: "Alternative : « authentication order mab dot1x » pour les ports connus sans supplicant, ou le profilage ISE."
+  livre: MAC Authentication Bypass / FlexAuth, p. 762-766
+- id: C25Q06
+  question: "Quels attributs RADIUS un serveur renvoie-t-il pour attribuer un VLAN dynamique ? (Choisir trois réponses.)"
+  choix:
+  - Tunnel-Type = VLAN (13)
+  - Tunnel-Medium-Type = IEEE-802 (6)
+  - Tunnel-Private-Group-ID = numéro ou nom du VLAN
+  - Framed-IP-Address
+  reponses: [0, 1, 2]
+  explication: "Le switch doit avoir « aaa authorization network » pour appliquer les attributs reçus. Une dACL ou un SGT s'envoient de la même manière."
+  livre: 802.1x / ISE, p. 756-760
+- id: C25Q07
+  question: "Quelle est la différence entre Local WebAuth et Central WebAuth ?"
+  choix:
+  - Aucune
+  - "LWA : le portail est hébergé par le switch/WLC qui authentifie ensuite auprès de RADIUS ; CWA : le switch redirige vers le portail d'ISE (après un MAB « continue »), ISE authentifie et envoie un CoA pour appliquer la nouvelle autorisation"
+  - CWA ne fonctionne qu'en Wi-Fi
+  - LWA exige ISE
+  reponses: [1]
+  explication: "CWA est le mode recommandé : portails centralisés, invités, BYOD, et le CoA fait tout le travail côté switch."
+  livre: Web Authentication (WebAuth), p. 764-766
+- id: C25Q08
+  question: "À quoi sert un CoA (Change of Authorization) RADIUS ?"
+  choix:
+  - À changer le mot de passe de l'utilisateur
+  - À permettre au serveur (ISE) de modifier une session déjà autorisée (réauthentification, nouveau VLAN, dACL, déconnexion) sans débrancher le terminal, via UDP 1700/3799 vers le switch
+  - À redémarrer le switch
+  - À synchroniser les horloges
+  reponses: [1]
+  explication: "Sur le switch : « aaa server radius dynamic-author » avec le client ISE et la clé. Indispensable au profilage et au CWA."
+  livre: Central Web Authentication with Cisco ISE, p. 765-766
+- id: C25Q09
+  question: "Qu'apporte IBNS 2.0 (Identity-Based Networking Services) par rapport à la configuration 802.1X historique ?"
+  choix:
+  - Rien, c'est un renommage
+  - "Une politique de contrôle par session (policy-map type control subscriber) pilotée par événements : ordre et priorité des méthodes, actions sur échec, serveur injoignable, templates de service ; syntaxe « access-session »"
+  - La suppression de RADIUS
+  - Le support de MAB uniquement
+  reponses: [1]
+  explication: "« authentication display new-style » convertit une configuration legacy ; FlexAuth est la souplesse que permet cette politique."
+  livre: FlexAuth / IBNS 2.0, p. 766
+- id: C25Q10
+  question: "Quelles sont les trois phases de Cisco TrustSec ?"
+  choix:
+  - Chiffrement, hachage, signature
+  - Classification (attribution du SGT à l'entrée, par ISE ou statiquement), propagation (inline tagging dans la trame ou SXP sur TCP), application (SGACL à la sortie, selon la matrice source/destination)
+  - Découverte, authentification, autorisation
+  - VLAN, ACL, QoS
+  reponses: [1]
+  explication: "Le SGT remplace l'adresse IP comme critère de politique : la matrice ISE suit l'utilisateur, pas le sous-réseau."
+  livre: Cisco TrustSec, p. 766-772
+- id: C25Q11
+  question: "Quand utilise-t-on SXP dans TrustSec ?"
+  choix:
+  - Toujours, c'est le transport du SGT
+  - "Quand un équipement du chemin ne sait pas transporter le SGT dans la trame (inline tagging) : SXP transmet les correspondances IP → SGT sur TCP vers un équipement capable d'appliquer la politique"
+  - Pour chiffrer les trames
+  - Pour attribuer les VLAN
+  reponses: [1]
+  explication: "Rôles SXP : speaker (annonce) et listener (reçoit). Les SGACL sont téléchargées depuis ISE par l'équipement d'application."
+  livre: Propagation, p. 768-770
+- id: C25Q12
+  question: "Qu'est-ce que MACsec et où s'applique-t-il ?"
+  choix:
+  - Un chiffrement de couche 3 comme IPsec
+  - "Le chiffrement de couche 2 IEEE 802.1AE, saut par saut : downlink (entre un terminal MACsec et son port, clés via 802.1X/MKA) ou uplink (entre switchs, clés via MKA avec PSK ou SAP sur les anciens)"
+  - Un filtrage par adresse MAC
+  - Un synonyme de port-security
+  reponses: [1]
+  explication: "Le trafic est déchiffré à chaque saut (pour appliquer QoS/ACL) et rechiffré ; le SGT reste lisible dans l'en-tête CMD."
+  livre: MACsec, p. 772-776
+- id: C25Q13
+  question: "Quel produit Cisco fournit des renseignements sur les menaces (threat intelligence) aux autres solutions de sécurité ?"
+  choix:
+  - Umbrella
+  - Talos
+  - Stealthwatch
+  - ISE
+  reponses: [1]
+  explication: "Talos alimente Secure Firewall, Secure Endpoint, Umbrella, Secure Email/Web… avec ses signatures et réputations."
+  livre: Cisco Talos, p. 741-742
+- id: C25Q14
+  question: "Quel produit assure la sécurité au niveau de la résolution DNS, comme première ligne de défense pour les postes où qu'ils soient ?"
+  choix:
+  - Secure Endpoint (AMP)
+  - Umbrella
+  - Secure Network Analytics
+  - FMC
+  reponses: [1]
+  explication: "Umbrella bloque les domaines malveillants avant toute connexion, avec un proxy sélectif et des politiques par identité."
+  livre: Cisco Umbrella, p. 744-746
+- id: C25Q15
+  question: "Quelle solution détecte les menaces à partir de la télémétrie réseau (NetFlow) et du comportement, y compris dans le trafic chiffré (ETA) ?"
+  choix:
+  - Secure Email (ESA)
+  - Secure Network Analytics (Stealthwatch)
+  - Secure Web Appliance
+  - Secure Client
+  reponses: [1]
+  explication: "Secure Cloud Analytics en est la version SaaS, qui surveille aussi les clouds publics."
+  livre: Cisco Secure Network Analytics, p. 753-756
+- id: C25Q16
+  question: "Quels sont les trois temps de la protection d'un Secure Web Appliance (ou d'un NGFW) décrits par le livre ?"
+  choix:
+  - Avant l'attaque (réputation, filtrage), pendant (détection, blocage), après (analyse rétrospective, remédiation)
+  - Matin, midi, soir
+  - Réseau, hôte, cloud
+  - Prévention, chiffrement, journalisation
+  reponses: [0]
+  explication: "Le modèle « before / during / after » structure la description des produits de défense contre les menaces."
+  livre: Cisco Secure Web Appliance, p. 746-748
+- id: C25Q17
+  question: "Quelle différence y a-t-il entre un NGIPS et un NGFW Cisco ?"
+  choix:
+  - Aucune
+  - Le NGIPS (FirePOWER) inspecte et bloque en profondeur sans faire de contrôle d'accès/NAT/VPN ; le NGFW (Secure Firewall) combine pare-feu avec état, visibilité applicative (AVC), IPS, filtrage URL et AMP ; FMC gère les deux
+  - Le NGIPS fait du NAT
+  - Le NGFW n'inspecte pas les applications
+  reponses: [1]
+  explication: "Secure Firewall Management Center (FMC) centralise politiques, événements et corrélation."
+  livre: Cisco Secure IPS / Secure Firewall / FMC, p. 749-753
+- id: C25Q18
+  question: "Examinez l'extrait. Que s'est-il passé pour ce terminal ?"
+  extrait: |
+    Interface   MAC Address     Method  Domain  Status
+    Gi1/0/4     aabb.cc00.0600  mab     DATA    Auth
+    …
+    Server Policies:  Vlan Group: Vlan: 40
+    Method status list:
+      dot1x   Stopped
+      mab     Authc Success
+  choix:
+  - Il s'est authentifié en 802.1X dans le VLAN 40
+  - 802.1X n'a pas abouti (pas de supplicant), MAB a réussi et ISE a renvoyé le VLAN 40 (règle des MAC inconnues ou d'un groupe d'endpoints)
+  - L'authentification a échoué
+  - Le port est en err-disabled
+  reponses: [1]
+  explication: "Avec « If user not found : Continue » sur la règle MAB, une MAC inconnue reçoit tout de même une autorisation (ici invités)."
+  livre: MAC Authentication Bypass, p. 762-764
+- id: C25Q19
+  question: "Quel composant de la défense contre les menaces fournit l'analyse dynamique de fichiers suspects en bac à sable (sandbox) ?"
+  choix:
+  - Secure Malware Analytics (Threat Grid)
+  - Umbrella
+  - ISE
+  - Catalyst Center
+  reponses: [0]
+  explication: "Secure Endpoint y envoie les fichiers inconnus ; la disposition (malveillant/propre) est partagée via Talos."
+  livre: Cisco Secure Malware Analytics, p. 742
+- id: C25Q20
+  question: "Quelle commande globale active 802.1X sur un switch IOS, sans laquelle « authentication port-control auto » n'a aucun effet ?"
+  choix:
+  - aaa new-model
+  - dot1x system-auth-control
+  - radius-server vsa send
+  - ip device tracking
+  reponses: [1]
+  explication: "« aaa new-model » et les listes « aaa authentication dot1x » / « aaa authorization network » sont aussi nécessaires ; « dot1x pae authenticator » active le rôle sur le port."
+  livre: 802.1x, p. 758-760

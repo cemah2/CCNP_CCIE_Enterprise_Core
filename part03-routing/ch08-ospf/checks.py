@@ -59,9 +59,42 @@ def l2_types_costs(ctx):
     ctx.ok("10.1.2.2" in rt and "10.100.0.2" not in rt, "R1 → LAN de R2 : uniquement par le lien direct (coût)")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : activation par interface, DR sur R4, p2p, coûts, défaut conditionnelle."""
+    for r in ROUTERS:
+        p = ctx.run(r, "show ip protocols")
+        ctx.ok(f"Router ID 10.255.255.{r[1]}" in p, f"Ex. 1 : {r} router-id 10.255.255.{r[1]}")
+        ctx.ok("Routing on Interfaces Configured Explicitly" in p and not re.search(r"Routing for Networks:\s*\n\s+\d", p),
+               f"Ex. 1 / C1 : {r} activé par interface, sans instruction network")
+    i3 = ctx.run("R3", "show ip ospf interface Ethernet0/1")
+    ctx.ok("Passive interface" in i3, "Ex. 2 : R3 e0/1 (LAN PC1) passive")
+    ctx.ok("Passive interface" in ctx.run("R1", "show ip ospf interface Loopback0"), "Ex. 2 : loopbacks passives")
+    ctx.ok(re.search(r"Routing entry for 172\.16\.30\.0/24", ctx.run("R1", "show ip route 172.16.30.0 255.255.255.0")), "Ex. 2 : le LAN de PC1 reste annoncé")
+    ctx.ok(re.search(r"State DR\b", ctx.run("R4", "show ip ospf interface Ethernet0/0")), "Ex. 3 : R4 est DR du segment")
+    ctx.ok(re.search(r"State BDR", ctx.run("R2", "show ip ospf interface Ethernet0/0")), "Ex. 3 : R2 est BDR")
+    for r in ("R1", "R3"):
+        i = ctx.run(r, "show ip ospf interface Ethernet0/0")
+        ctx.ok(re.search(r"State DROTHER", i) and re.search(r"Priority 0\b", i), f"Ex. 3 : {r} DROTHER, priorité 0")
+    ctx.ok(re.search(r"Network Type POINT_TO_POINT", ctx.run("R1", "show ip ospf interface Ethernet0/1")), "Ex. 4 : R1-R2 en point-to-point")
+    ctx.ok(re.search(r"FULL/\s+-", ctx.run("R1", "show ip ospf neighbor")), "Ex. 4 : adjacence FULL/ - (sans DR) sur le lien direct")
+    ctx.ok(re.search(r"Routing entry for 172\.16\.20\.0/24", ctx.run("R3", "show ip route 172.16.20.0 255.255.255.0")), "Ex. 4 : Lo1 de R2 vue en /24")
+    for r in ROUTERS:
+        ctx.ok(re.search(r"Reference bandwidth unit is 100000 mbps", ctx.run(r, "show ip ospf")), f"Ex. 5 : {r} référence 100 Gb/s")
+    rt = ctx.run("R1", "show ip route 172.16.20.0")
+    ctx.ok("10.100.0.2" in rt and "10.1.2.2" not in rt, "Ex. 5 : R1 → LAN de R2 par le segment uniquement", "coût plus élevé sur le lien direct (interface de sortie de R1)")
+    d = ctx.run("R1", "show ip route 0.0.0.0")
+    ctx.ok('Known via "ospf' in d and "10.100.0.4" in d, "Ex. 6 : route par défaut OSPF via R4")
+    ctx.ok("always" not in ctx.run("R4", "show running-config | section router ospf"), "Ex. 6 : default-information originate SANS always")
+    ctx.ok(ctx.ping("PC1", "198.51.100.1"), "Ex. 6 : PC1 → Internet")
+    for r in ROUTERS:
+        run = ctx.run(r, "show running-config | include hello-interval|dead-interval")
+        ctx.ok(not run.strip(), f"C2 : {r} sans temporisateur modifié")
+
+
 CHECKS = [
     (1, "Adjacences", l1_adjacencies),
     (1, "Élection DR/BDR", l1_dr),
     (1, "Interface passive, route par défaut, loopback", l1_passive_default),
     (2, "Types de réseau, temporisateurs, coûts", l2_types_costs),
+    (4, "Lab chronométré : OSPF par interface, DR choisi, défaut conditionnelle", l4_exam),
 ]

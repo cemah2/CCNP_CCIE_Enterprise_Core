@@ -1,0 +1,208 @@
+# QCM — Chapitre 11 : BGP
+version: 1
+chapitre: 11
+domaine: 3
+questions:
+- id: C11Q01
+  question: "Sur quel transport BGP établit-il ses sessions, et quelle en est la conséquence sur la découverte des voisins ?"
+  choix:
+  - UDP 179 ; les voisins sont découverts par multicast
+  - TCP 179 ; aucune découverte automatique, chaque voisin est configuré explicitement et peut être à plusieurs sauts
+  - IP protocole 179 ; découverte par Hello
+  - TCP 179 ; découverte par broadcast sur le lien
+  reponses: [1]
+  explication: "Le transport fiable TCP permet des sessions multi-sauts (iBGP via un IGP, eBGP avec ebgp-multihop)."
+  livre: Inter-Router Communication, p. 248-249
+- id: C11Q02
+  question: "Quels sont les quatre types de messages BGP ?"
+  choix:
+  - Hello, Update, Query, Reply
+  - OPEN, UPDATE, NOTIFICATION, KEEPALIVE
+  - OPEN, DBD, LSU, ACK
+  - SYN, UPDATE, WITHDRAW, FIN
+  reponses: [1]
+  explication: "OPEN négocie la session (AS, hold time, RID, capacités), UPDATE annonce ou retire, NOTIFICATION ferme sur erreur, KEEPALIVE maintient."
+  livre: BGP Messages, p. 252
+- id: C11Q03
+  question: "Une session BGP reste en état « Active ». Qu'est-ce que cela signifie ?"
+  choix:
+  - La session est établie et échange des routes
+  - Le routeur tente d'ouvrir la connexion TCP sans y parvenir (pas de réponse, filtrage, TTL, MD5…)
+  - L'OPEN a été refusé par le voisin
+  - Le hold timer a expiré
+  reponses: [1]
+  explication: "Active = recherche active d'une connexion TCP. Un refus d'OPEN donnerait une NOTIFICATION et un retour en Idle."
+  livre: BGP Neighbor States, p. 253-255
+- id: C11Q04
+  question: "Comment l'état « Established » apparaît-il dans « show bgp ipv4 unicast summary » ?"
+  choix:
+  - Par le mot Established
+  - "Par un nombre dans la colonne State/PfxRcd : le nombre de préfixes reçus"
+  - Par le mot Up
+  - Par une valeur TblVer non nulle
+  reponses: [1]
+  explication: "Tout texte dans cette colonne (Idle, Active, Connect, OpenSent…) signifie que la session n'est PAS établie."
+  livre: Verification of BGP Sessions, p. 257-260
+- id: C11Q05
+  question: "Quelle est la différence entre eBGP et iBGP du point de vue de la distance administrative et du next-hop ?"
+  choix:
+  - eBGP AD 20, next-hop réécrit à chaque session eBGP ; iBGP AD 200, next-hop conservé tel quel par défaut
+  - eBGP AD 200, iBGP AD 20 ; next-hop toujours réécrit
+  - Même AD (110) ; next-hop réécrit en iBGP seulement
+  - eBGP AD 20, iBGP AD 170 ; next-hop jamais réécrit
+  reponses: [0]
+  explication: "Le next-hop iBGP inchangé explique le besoin d'un IGP qui le résolve, ou de next-hop-self (chapitre 12 et ticket T3)."
+  livre: BGP Session Types, p. 249-251
+- id: C11Q06
+  question: "Pourquoi un routeur iBGP n'annonce-t-il pas à un autre voisin iBGP les routes apprises en iBGP ?"
+  choix:
+  - Par manque de mémoire
+  - "Règle de split horizon iBGP : l'AS_PATH ne change pas à l'intérieur d'un AS et ne peut donc pas détecter les boucles ; d'où le maillage complet (ou les route reflectors)"
+  - Parce que l'AD iBGP est trop élevée
+  - Parce que le next-hop n'est pas réécrit
+  reponses: [1]
+  explication: "Lab 1.4 : avec seulement R2 ↔ R4, R3 n'apprend rien et jette le trafic de transit."
+  livre: BGP Session Types, p. 249-251
+- id: C11Q07
+  question: "Comment eBGP évite-t-il les boucles ?"
+  choix:
+  - Par un TTL de 255
+  - En rejetant tout UPDATE dont l'AS_PATH contient déjà son propre numéro d'AS
+  - Par le hold timer
+  - Par le router-id
+  reponses: [1]
+  explication: "L'AS local est ajouté en tête de l'AS_PATH à chaque annonce eBGP ; le voir revenir signale une boucle."
+  livre: Loop Prevention, p. 247-248
+- id: C11Q08
+  question: "Quel effet a « no bgp default ipv4-unicast » ?"
+  choix:
+  - Il désactive BGP pour IPv4
+  - "Les voisins ne sont plus activés automatiquement dans la famille IPv4 : il faut un « neighbor … activate » explicite sous address-family ipv4"
+  - Il force l'utilisation d'IPv6
+  - Il supprime la route par défaut
+  reponses: [1]
+  explication: "Bonne pratique en MP-BGP : chaque famille est activée explicitement. Oublier l'activate laisse la session sans famille (ticket T5)."
+  livre: Basic BGP Configuration, p. 255-257
+- id: C11Q09
+  question: "Quelle condition la commande « network 172.16.0.0 mask 255.255.0.0 » impose-t-elle pour annoncer le préfixe ?"
+  choix:
+  - Qu'une interface porte une adresse dans ce réseau
+  - Qu'une route exactement identique (préfixe ET masque) existe dans la RIB, quelle que soit sa source
+  - Que le préfixe soit appris par OSPF
+  - Aucune, l'annonce est inconditionnelle
+  reponses: [1]
+  explication: "D'où la méthode « statique vers Null0 + network » pour annoncer un agrégat inconditionnel (défi D3)."
+  livre: Route Advertisement, p. 260-262
+- id: C11Q10
+  question: "Que signifient les codes « * », « > » et « i » en première colonne de « show bgp ipv4 unicast » ?"
+  choix:
+  - valide, meilleur, interne (appris en iBGP)
+  - actif, suivant, IGP
+  - supprimé, meilleur, inactif
+  - valide, préféré, incomplet
+  reponses: [0]
+  explication: "Le « i » en fin de ligne (colonne Path) est l'ORIGINE IGP, à ne pas confondre avec le « i » de la première colonne."
+  livre: Receiving and Viewing Routes, p. 262-265
+- id: C11Q11
+  question: "Quelles sont les trois tables BGP d'un routeur ?"
+  choix:
+  - RIB, FIB, LSDB
+  - Adj-RIB-In (reçu, avant politique), Loc-RIB (table BGP après politique), Adj-RIB-Out (annoncé, après politique)
+  - Topology, Neighbor, Routing
+  - Local, Remote, Backup
+  reponses: [1]
+  explication: "Par défaut IOS ne conserve pas l'Adj-RIB-In ; « soft-reconfiguration inbound » la garde (Lab 2.8)."
+  livre: Receiving and Viewing Routes, p. 262-265
+- id: C11Q12
+  question: "Que fait « aggregate-address 172.16.0.0 255.255.0.0 summary-only » ?"
+  choix:
+  - Annonce le /16 et continue d'annoncer les composants
+  - Annonce le /16 (s'il existe au moins un composant dans la table BGP) et supprime l'annonce des composants, marqués « s »
+  - Crée une route statique vers Null0 sans annonce
+  - Annonce le /16 même sans composant
+  reponses: [1]
+  explication: "Sans summary-only, les /24 continuent de sortir et le /16 ne sert à rien. Une route Null0 AD 200 est installée localement."
+  livre: Aggregate Address, p. 269-274
+- id: C11Q13
+  question: "Que signifie l'attribut ATOMIC_AGGREGATE ?"
+  choix:
+  - L'agrégat ne peut pas être désagrégé
+  - Le routeur qui a agrégé a perdu de l'information de chemin (AS_PATH des composants non conservé)
+  - L'agrégat est atomique dans la FIB
+  - L'agrégat a été généré par une route statique
+  reponses: [1]
+  explication: "Avec « as-set », l'AS_PATH garde l'ensemble {…} des AS des composants et ATOMIC_AGGREGATE n'est plus positionné."
+  livre: Atomic Aggregate / AS_SET, p. 274-278
+- id: C11Q14
+  question: "Un FAI agrège 172.16.0.0/12 avec « as-set ». Le client de l'AS 65001, dont les /24 sont des composants, reçoit-il ce /12 ?"
+  choix:
+  - Oui, comme toute route
+  - "Non : son propre AS figure dans l'AS_SET, il rejette l'annonce (prévention de boucle)"
+  - Oui, mais avec une AD de 200
+  - Non, les agrégats ne sont jamais annoncés aux clients
+  reponses: [1]
+  explication: "Lab 2.2 : « advertised-routes » sur le FAI montre l'annonce, « show bgp » sur le client ne la montre pas."
+  livre: Route Aggregation with AS_SET, p. 276-278
+- id: C11Q15
+  question: "Examinez l'extrait pris sur R5. Quel AS a originé 172.16.0.0/16 et par quel AS R5 l'a-t-il appris ?"
+  extrait: |
+    Network          Next Hop            Metric LocPrf Weight Path
+    *>  172.16.0.0   10.4.5.4                               0 64501 65001 i
+  choix:
+  - Originé par 64501, appris de 65001
+  - Originé par 65001 (dernier AS à droite), appris du voisin dans l'AS 64501 (premier à gauche)
+  - Originé par R5 lui-même
+  - Impossible à dire sans l'attribut AGGREGATOR
+  reponses: [1]
+  explication: "L'AS_PATH se lit de gauche (voisin le plus récent) à droite (origine). Le « i » final est l'origine IGP."
+  livre: Path Attributes / Loop Prevention, p. 247-248
+- id: C11Q16
+  question: "Deux routeurs eBGP veulent établir leur session entre loopbacks. Quelles commandes sont nécessaires en plus des routes vers les loopbacks ? (Choisir deux réponses.)"
+  choix:
+  - neighbor … update-source Loopback0
+  - neighbor … ebgp-multihop 2
+  - neighbor … next-hop-self
+  - neighbor … soft-reconfiguration inbound
+  reponses: [0, 1]
+  explication: "update-source fixe l'adresse source TCP ; ebgp-multihop relève le TTL (1 par défaut en eBGP). En iBGP, seul update-source est nécessaire (Lab 2.6)."
+  livre: Inter-Router Communication, p. 248-249
+- id: C11Q17
+  question: "Deux routeurs négocient un hold time : l'un propose 180 s, l'autre 30 s. Quelles valeurs sont retenues ?"
+  choix:
+  - 180 s, keepalive 60 s
+  - 30 s, et chaque côté envoie un keepalive toutes les 10 s (un tiers du hold time négocié)
+  - La moyenne, 105 s
+  - La session échoue (valeurs différentes)
+  reponses: [1]
+  explication: "Le plus petit hold time gagne ; le keepalive est dérivé (défi D2). Un hold time de 0 désactive les keepalives."
+  livre: BGP Messages, p. 252
+- id: C11Q18
+  question: "Que faut-il configurer pour qu'un voisin BGP échange des préfixes IPv6 ?"
+  choix:
+  - Rien, IPv6 est activé par défaut
+  - Déclarer le voisin (adresse IPv6) puis « neighbor … activate » sous address-family ipv6 ; le voisin IPv6 est aussi activé en IPv4 par défaut si « bgp default ipv4-unicast » est resté actif
+  - Un second processus « router bgp » pour IPv6
+  - L'option « ipv6 » sur la commande remote-as
+  reponses: [1]
+  explication: "Lab 2.5 : sur R2 il faut « no neighbor 2001:DB8:1:2::1 activate » sous ipv4 pour éviter une famille IPv4 inutile sur la session IPv6."
+  livre: Multiprotocol BGP for IPv6, p. 278-285
+- id: C11Q19
+  question: "Dans « show ipv6 route bgp », quel next-hop apparaît pour une route apprise en eBGP sur un lien direct ?"
+  choix:
+  - L'adresse IPv6 globale du voisin, utilisée pour la session
+  - La link-local du voisin (transportée dans MP_REACH_NLRI avec l'adresse globale), associée à l'interface
+  - "::"
+  - L'adresse IPv4 du voisin mappée en IPv6
+  reponses: [1]
+  explication: "La table BGP affiche le next-hop global, la RIB préfère la link-local pour un voisin directement connecté."
+  livre: IPv6 Configuration, p. 279-284
+- id: C11Q20
+  question: "Avec « redistribute connected » sur un routeur BGP, quelle origine portent les préfixes injectés et quel en est le risque ?"
+  choix:
+  - Origine « i » ; aucun risque
+  - Origine « ? » (incomplete) ; tous les réseaux connectés, y compris les liens de transit et de gestion, sont annoncés au FAI
+  - Origine « e » ; les routes sont rejetées par les voisins eBGP
+  - Origine « i » ; les routes deviennent iBGP
+  reponses: [1]
+  explication: "Préférer « network » pour contrôler ce qui sort, ou redistribuer avec une route-map (Lab 2.4)."
+  livre: BGP Route Advertisements from Indirect Sources, p. 265-268

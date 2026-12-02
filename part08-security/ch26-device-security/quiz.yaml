@@ -1,0 +1,211 @@
+# QCM — Chapitre 26 : Network Device Access Control and Infrastructure Security
+version: 1
+chapitre: 26
+domaine: 5
+questions:
+- id: C26Q01
+  question: "Quelle différence y a-t-il entre une ACL standard et une ACL étendue ?"
+  choix:
+  - La standard filtre sur source et destination, l'étendue sur la source seule
+  - La standard (1-99, 1300-1999) ne teste que l'adresse source ; l'étendue (100-199, 2000-2699) teste protocole, source, destination et ports
+  - La standard est pour IPv6
+  - Aucune différence
+  reponses: [1]
+  explication: "Placement : une standard près de la destination (elle ne sait pas distinguer les destinations), une étendue près de la source. Les ACL nommées acceptent les deux types et l'édition par séquence."
+  livre: Access Control Lists, p. 781-785
+- id: C26Q02
+  question: "Dans une VACL, que signifie « permit » dans l'ACL référencée par la clause match ?"
+  choix:
+  - Le trafic est autorisé
+  - "Le trafic correspond à la séquence : c'est l'action de l'access-map (forward ou drop) qui décide"
+  - Le trafic est journalisé
+  - Le trafic est redirigé
+  reponses: [1]
+  explication: "Piège classique : une ACL « deny » dans un match ne bloque rien, elle fait passer à la séquence suivante. Une VACL s'applique au trafic commuté dans le VLAN et au trafic routé qui le traverse."
+  livre: VACLs, p. 786-788
+- id: C26Q03
+  question: "Dans quel ordre PACL, VACL et RACL sont-ils évalués pour un paquet qui entre sur un port L2 et est routé vers un autre VLAN ?"
+  choix:
+  - RACL, VACL, PACL
+  - "PACL en entrée du port, puis VACL du VLAN d'entrée, puis RACL en entrée de la SVI ; en sortie : RACL de sortie puis VACL du VLAN de sortie"
+  - VACL seulement
+  - PACL et RACL s'excluent
+  reponses: [1]
+  explication: "La PACL ne s'applique qu'en entrée d'un port L2 ; la RACL sur une interface L3 (SVI, port routé) dans les deux sens."
+  livre: PACL, VACL, and RACL Interaction, p. 787-788
+- id: C26Q04
+  question: "Quels types de mots de passe IOS sont considérés comme sûrs aujourd'hui ?"
+  choix:
+  - Type 0 et type 7
+  - Type 8 (PBKDF2-SHA256) et type 9 (scrypt) ; le type 5 (MD5) est toléré mais dépassé ; le type 7 est réversible
+  - Type 7 avec service password-encryption
+  - Type 4
+  reponses: [1]
+  explication: "« enable algorithm-type scrypt secret … » et « username … algorithm-type scrypt secret … ». Le type 4 (SHA-256 sans sel) a été retiré car vulnérable."
+  livre: Password Types / Password Encryption, p. 789-790
+- id: C26Q05
+  question: "Que fait « service password-encryption » ?"
+  choix:
+  - Il chiffre tous les mots de passe en AES
+  - "Il brouille (type 7, réversible) les mots de passe en clair de la configuration : lignes, « enable password », clés… ; il ne touche pas aux secrets déjà hachés"
+  - Il force SSH
+  - Il crée un secret type 9
+  reponses: [1]
+  explication: "Protection contre la lecture d'écran uniquement ; ne remplace jamais « secret »."
+  livre: Password Encryption, p. 789-790
+- id: C26Q06
+  question: "Quelle différence y a-t-il entre « login » et « login local » sur une ligne vty ?"
+  choix:
+  - Aucune
+  - « login » demande le mot de passe de la ligne (« password ») ; « login local » demande un nom d'utilisateur et un mot de passe de la base locale (« username … secret »)
+  - « login local » désactive l'authentification
+  - « login » exige AAA
+  reponses: [1]
+  explication: "Avec « aaa new-model », ces commandes sont remplacées par « login authentication <liste> »."
+  livre: Username and Password Authentication, p. 790-793
+- id: C26Q07
+  question: "Un utilisateur de niveau de privilège 5 doit pouvoir faire « shutdown » sur une interface. Quelles commandes sont nécessaires ? (Choisir deux réponses.)"
+  choix:
+  - privilege interface level 5 shutdown
+  - privilege configure level 5 interface et privilege exec level 5 configure terminal (le chemin jusqu'au mode interface)
+  - privilege exec level 5 shutdown
+  - enable secret level 5
+  reponses: [0, 1]
+  explication: "Le niveau doit avoir accès à chaque mode du chemin. Les vues (RBAC, « parser view ») sont plus lisibles pour des rôles complexes."
+  livre: Privilege Levels and RBAC, p. 793-796
+- id: C26Q08
+  question: "Comment limiter l'accès aux vty au seul réseau d'administration ?"
+  choix:
+  - Une ACL appliquée avec « ip access-group » sur chaque interface
+  - Une ACL standard appliquée sur les lignes avec « access-class <ACL> in »
+  - « transport input none »
+  - « login block-for »
+  reponses: [1]
+  explication: "L'access-class est évaluée avant l'authentification, sur toutes les lignes vty (0-15 à couvrir). « deny any log » journalise les tentatives."
+  livre: Controlling Access to vty Lines with ACLs, p. 796-797
+- id: C26Q09
+  question: "Quelles commandes sont nécessaires pour activer SSH version 2 sur IOS ? (Choisir trois réponses.)"
+  choix:
+  - hostname et ip domain-name (nécessaires à la génération de la clé)
+  - crypto key generate rsa modulus 2048
+  - ip ssh version 2 et transport input ssh sur les vty
+  - ip http secure-server
+  reponses: [0, 1, 2]
+  explication: "Plus un compte local (ou AAA) et « login local ». « transport input none » sur les vty inutilisées."
+  livre: Enabling SSH vty Access, p. 800-802
+- id: C26Q10
+  question: "Quelle différence y a-t-il entre « exec-timeout » et « absolute-timeout » ?"
+  choix:
+  - Aucune
+  - exec-timeout ferme la session après une inactivité donnée ; absolute-timeout la ferme après une durée totale, même active
+  - absolute-timeout concerne la console seulement
+  - exec-timeout concerne SSH seulement
+  reponses: [1]
+  explication: "« exec-timeout 0 0 » désactive l'inactivité : réservé au lab. « logout-warning » prévient avant la coupure absolue."
+  livre: EXEC Timeout / Absolute Timeout, p. 802-803
+- id: C26Q11
+  question: "Quelles différences majeures y a-t-il entre TACACS+ et RADIUS ?"
+  choix:
+  - "TACACS+ : TCP 49, corps entièrement chiffré, authentification/autorisation/comptabilité séparées, autorisation de commandes ; RADIUS : UDP 1812/1813, seul le mot de passe est chiffré, authentification et autorisation combinées, orienté accès réseau"
+  - RADIUS utilise TCP, TACACS+ UDP
+  - TACACS+ est un standard IETF, RADIUS propriétaire Cisco
+  - Ils sont interchangeables pour l'autorisation de commandes
+  reponses: [0]
+  explication: "D'où TACACS+ pour l'administration des équipements (Device Admin) et RADIUS pour 802.1X (chapitre 25)."
+  livre: TACACS+ / RADIUS, p. 803-805
+- id: C26Q12
+  question: "Examinez l'extrait. Que se passe-t-il si le serveur TACACS+ ne répond pas ?"
+  extrait: |
+    aaa authentication login VTY group ISE-TACACS local
+    aaa authorization exec VTY group ISE-TACACS local
+    line vty 0 4
+     login authentication VTY
+     authorization exec VTY
+  choix:
+  - La connexion est refusée
+  - "Après l'expiration du délai TACACS+, le routeur bascule sur la base locale (méthode suivante) : la connexion aboutit avec un compte local, en retard"
+  - La connexion est acceptée sans mot de passe
+  - Le routeur redémarre AAA
+  reponses: [1]
+  explication: "Une méthode n'est tentée que si la précédente ne RÉPOND pas (pas si elle refuse). Sans « local » en secours, on se verrouille dehors (ticket T6)."
+  livre: Configuring AAA for Network Device Access Control, p. 805-809
+- id: C26Q13
+  question: "Dans un pare-feu par zones (ZBFW), que devient le trafic entre deux zones pour lesquelles aucune zone-pair n'existe ?"
+  choix:
+  - Il est autorisé
+  - Il est jeté ; seul le trafic au sein d'une même zone, ou impliquant la zone self sans politique, passe par défaut
+  - Il est inspecté
+  - Il est journalisé puis autorisé
+  reponses: [1]
+  explication: "Une interface hors de toute zone ne communique qu'avec les interfaces hors zone (sauf « zone security default », défi D3)."
+  livre: Zone-Based Firewall, p. 809-817
+- id: C26Q14
+  question: "Quelle différence y a-t-il entre les actions « inspect », « pass » et « drop » d'une policy-map type inspect ?"
+  choix:
+  - inspect crée une session avec état et autorise le retour automatiquement ; pass laisse passer sans état (il faut une politique dans l'autre sens) ; drop jette (optionnellement avec log)
+  - pass est stateful, inspect non
+  - inspect ne fonctionne que pour TCP
+  - drop est l'action par défaut de la classe correspondante seulement
+  reponses: [0]
+  explication: "class-default a « drop » implicite ; « drop log » pour voir ce qui est bloqué."
+  livre: ZBFW Configuration, p. 811-816
+- id: C26Q15
+  question: "Qu'est-ce que la zone « self » ?"
+  choix:
+  - La zone par défaut des interfaces non assignées
+  - "La zone qui représente le routeur lui-même (trafic à destination ou en provenance de ses propres adresses : SSH, OSPF, ICMP) ; autorisée par défaut tant qu'aucune zone-pair ne l'implique"
+  - La zone de la DMZ
+  - La zone de gestion
+  reponses: [1]
+  explication: "Dès qu'on crée une zone-pair avec self, il faut penser aux protocoles de routage et à la gestion, sinon on les coupe."
+  livre: The Self Zone, p. 810
+- id: C26Q16
+  question: "Que protège CoPP et où s'applique-t-il ?"
+  choix:
+  - Le plan de données, sur chaque interface
+  - "Le plan de contrôle (le processeur) : une policy-map avec des policers appliquée en entrée sous « control-plane », qui limite le trafic destiné au routeur lui-même (ICMP, gestion, routage) et jette l'indésirable"
+  - Les interfaces de gestion, via une ACL
+  - Les mots de passe
+  reponses: [1]
+  explication: "Étapes du livre : ACL par catégorie, class-maps, policy-map (police), « service-policy input » sous control-plane, puis vérification « show policy-map control-plane »."
+  livre: Control Plane Policing (CoPP), p. 817-822
+- id: C26Q17
+  question: "Quel risque une politique CoPP trop stricte fait-elle courir ?"
+  choix:
+  - Aucun
+  - "Jeter du trafic de contrôle légitime (Hello OSPF, BGP keepalives, ARP, gestion) : adjacences qui tombent, perte d'accès ; d'où des classes dédiées et des débits mesurés avant de « drop »"
+  - Saturer le processeur
+  - Désactiver les ACL
+  reponses: [1]
+  explication: "Méthode : commencer par « transmit » sur exceed et observer les compteurs, puis durcir."
+  livre: Control Plane Policing (CoPP), p. 817-822
+- id: C26Q18
+  question: "Quelles mesures font partie du durcissement d'un équipement selon le livre ? (Choisir trois réponses.)"
+  choix:
+  - Désactiver les services inutiles (CDP/LLDP sur les interfaces externes, HTTP, PAD, source-routing, proxy ARP, redirects/unreachables)
+  - Utiliser des protocoles chiffrés (SSH, SNMPv3), des bannières, NTP et la journalisation centralisée
+  - Activer « login block-for » contre les attaques par dictionnaire et des mots de passe forts (min-length)
+  - Laisser Telnet actif en secours
+  reponses: [0, 1, 2]
+  explication: "« no ip unreachables » sur une interface interne peut casser la découverte de MTU : à réserver aux interfaces exposées."
+  livre: Device Hardening, p. 822-825
+- id: C26Q19
+  question: "Que fait « login block-for 120 attempts 3 within 60 » ?"
+  choix:
+  - Il bloque l'utilisateur après 120 tentatives
+  - "Après 3 échecs de connexion en 60 s, le routeur entre en mode silencieux (quiet mode) pendant 120 s : plus aucune connexion n'est acceptée, sauf depuis une ACL « login quiet-mode access-class »"
+  - Il déconnecte après 120 s d'inactivité
+  - Il force un délai de 3 s entre tentatives
+  reponses: [1]
+  explication: "« show login » montre l'état ; « login delay » ajoute une pause entre essais ; « login on-failure log » journalise."
+  livre: Device Hardening, p. 822-825
+- id: C26Q20
+  question: "Quelle liste de méthodes AAA permet de n'exiger aucune authentification sur la console (lab) tout en authentifiant les vty par TACACS+ puis localement ?"
+  choix:
+  - aaa authentication login default none
+  - aaa authentication login CONSOLE none appliquée à « line con 0 » ; aaa authentication login VTY group ISE-TACACS local appliquée aux vty
+  - no aaa new-model
+  - aaa authentication login default group tacacs+
+  reponses: [1]
+  explication: "Dès « aaa new-model », la liste « default » s'applique à toutes les lignes : nommer des listes distinctes évite de se verrouiller. En production, la console s'authentifie aussi."
+  livre: Configuring AAA for Network Device Access Control, p. 805-809

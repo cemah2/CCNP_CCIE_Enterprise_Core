@@ -1,0 +1,210 @@
+# QCM — Chapitre 23 : Fabric Technologies
+version: 1
+chapitre: 23
+domaine: 1
+questions:
+- id: C23Q01
+  question: "Dans SD-Access, quels protocoles constituent le plan de contrôle et le plan de données de la fabric ?"
+  choix:
+  - OSPF et GRE
+  - "LISP (plan de contrôle : correspondance EID → RLOC) et VXLAN-GPO (plan de données, avec le SGT dans l'en-tête)"
+  - BGP EVPN et MPLS
+  - STP et 802.1Q
+  reponses: [1]
+  explication: "Le plan de politique est Cisco TrustSec (SGT/SGACL). L'underlay est un IGP (IS-IS par LAN Automation)."
+  livre: Overlay Network (SD-Access Fabric), p. 649-652
+- id: C23Q02
+  question: "Quel rôle joue le « control plane node » d'une fabric SD-Access ?"
+  choix:
+  - Il route le trafic entre VN
+  - "Il héberge le Map-Server / Map-Resolver LISP : il enregistre les EID (hôtes) et répond aux requêtes de localisation des edges"
+  - Il est le contrôleur Catalyst Center
+  - Il termine les tunnels CAPWAP
+  reponses: [1]
+  explication: "Base de données hôte ↔ RLOC. Souvent colocalisé avec le border sur les petits sites."
+  livre: Fabric Control Plane Node, p. 653-654
+- id: C23Q03
+  question: "Que fait un « edge node » SD-Access ?"
+  choix:
+  - Il connecte la fabric au monde extérieur
+  - Il raccorde les terminaux, les authentifie (802.1X/MAB), porte la passerelle anycast, enregistre leurs EID auprès du control plane et encapsule/décapsule le trafic (xTR)
+  - Il héberge le WLC
+  - Il assure uniquement le routage de l'underlay
+  reponses: [1]
+  explication: "L'intermediate node, lui, ne fait que router l'underlay (pas de LISP, pas de VXLAN)."
+  livre: SD-Access Fabric Roles and Components, p. 652-655
+- id: C23Q04
+  question: "Quelle est la différence entre un border « interne », « externe/par défaut » et « anywhere » ?"
+  choix:
+  - Aucune
+  - "Interne : vers des préfixes connus (datacenter, WAN privé), importés dans LISP ; externe (par défaut) : route par défaut vers l'inconnu (Internet) ; anywhere : les deux"
+  - Interne = L2, externe = L3
+  - Interne = sans fil, externe = filaire
+  reponses: [1]
+  explication: "Le border est PxTR : PETR pour sortir de la fabric, PITR pour attirer le trafic entrant vers les EID."
+  livre: Fabric Border Nodes, p. 654
+- id: C23Q05
+  question: "Qu'est-ce que la passerelle anycast dans SD-Access ?"
+  choix:
+  - Une passerelle HSRP entre deux borders
+  - "La même adresse IP et la même MAC de passerelle configurées sur tous les edge nodes d'un host pool : un hôte garde sa passerelle en se déplaçant, sans FHRP"
+  - Une adresse multicast
+  - Le Map-Resolver
+  reponses: [1]
+  explication: "Avec l'overlay, le VLAN/pool s'étend sur toute la fabric sans STP ni boucle : c'est la mobilité L2 que l'accès routé classique ne permet pas."
+  livre: SD-Access Fabric Concepts, p. 655-656
+- id: C23Q06
+  question: "Comment deux réseaux virtuels (VN) SD-Access sont-ils isolés ?"
+  choix:
+  - Par des ACL sur chaque edge
+  - Chaque VN est une VRF avec sa propre instance LISP (instance-id) et son VNI VXLAN ; le plan de contrôle ne résout pas un EID d'un autre VN ; la communication inter-VN passe par un fusion router derrière le border
+  - Par des VLAN distincts uniquement
+  - Par le SGT
+  reponses: [1]
+  explication: "Le SGT segmente À L'INTÉRIEUR d'un VN (micro-segmentation) ; le VN est la macro-segmentation."
+  livre: SD-Access Fabric Concepts / Overlay Network, p. 649-656
+- id: C23Q07
+  question: "Quels sont les quatre workflows de Catalyst Center (ex-DNA Center) ?"
+  choix:
+  - Design, Policy, Provision, Assurance
+  - Plan, Build, Run, Monitor
+  - Discover, Configure, Verify, Report
+  - Underlay, Overlay, Policy, Wireless
+  reponses: [0]
+  explication: "Design (hiérarchie de sites, pools IP, paramètres), Policy (VN, groupes, contrats), Provision (déploiement, LAN Automation, rôles de fabric), Assurance (santé, analytique)."
+  livre: Cisco DNA Workflows, p. 658-661
+- id: C23Q08
+  question: "Dans une fabric SD-Access, comment un contrôleur sans fil (fabric WLC) intègre-t-il les clients Wi-Fi ?"
+  choix:
+  - Tout le trafic Wi-Fi remonte au WLC en CAPWAP comme en mode centralisé
+  - Le plan de contrôle CAPWAP reste entre AP et WLC, mais le trafic de données des clients est encapsulé en VXLAN par l'AP vers son edge node ; le WLC enregistre les clients auprès du control plane node
+  - Le WLC remplace le control plane node
+  - Les AP sont en mode autonome
+  reponses: [1]
+  explication: "Les clients sans fil bénéficient ainsi de la même segmentation (VN, SGT) et de la même mobilité que les clients filaires."
+  livre: Fabric Wireless Controller, p. 654-655
+- id: C23Q09
+  question: "Quelles sont les caractéristiques recommandées de l'underlay SD-Access ? (Choisir deux réponses.)"
+  choix:
+  - Entièrement routé (IS-IS par LAN Automation, ou OSPF), avec une adresse /32 par nœud servant de RLOC
+  - MTU augmentée (9100) pour absorber l'en-tête VXLAN
+  - VLAN étendus et STP pour la mobilité
+  - NAT entre les nœuds
+  reponses: [0, 1]
+  explication: "L'underlay ne transporte que les RLOC ; il peut être automatisé (LAN Automation) ou manuel (brownfield)."
+  livre: Underlay Network, p. 647-649
+- id: C23Q10
+  question: "Examinez l'extrait de « show lisp site » sur le control plane node. Que signifie la ligne 172.16.10.0/24 ?"
+  extrait: |
+    Site Name   Last      Up    Who Last         Inst  EID Prefix
+                Register        Registered       ID
+    NETCORP     never     no    --               4099  172.16.0.0/16
+                00:00:41  yes#  10.255.255.11    4099  172.16.10.0/24
+  choix:
+  - 172.16.10.0/24 n'est pas enregistré
+  - L'edge dont le RLOC est 10.255.255.11 a enregistré le host pool 172.16.10.0/24 dans le VN d'instance 4099, il y a 41 s
+  - 10.255.255.11 est un hôte du pool
+  - L'instance 4099 est en panne
+  reponses: [1]
+  explication: "La ligne « never / no » est le préfixe agrégé configuré avec accept-more-specifics ; seules les lignes « yes » sont des enregistrements réels."
+  livre: Fabric Control Plane Node, p. 653-654
+- id: C23Q11
+  question: "Dans l'architecture Catalyst SD-WAN, quel composant authentifie et orchestre la découverte initiale des autres éléments ?"
+  choix:
+  - vManage (SD-WAN Manager)
+  - "vBond (SD-WAN Validator) : premier point de contact, il authentifie et indique aux edges où sont le Manager et les Controllers ; il doit avoir une IP publique joignable, NAT compris"
+  - vSmart (SD-WAN Controller)
+  - vAnalytics
+  reponses: [1]
+  explication: "Le Validator facilite aussi la traversée de NAT (il voit les adresses publiques)."
+  livre: vBond Orchestrator, p. 662-663
+- id: C23Q12
+  question: "Quel composant SD-WAN distribue les routes, les TLOC et les politiques aux edges, et avec quel protocole ?"
+  choix:
+  - vManage, via NETCONF
+  - vSmart (Controller), via OMP (Overlay Management Protocol) sur des canaux DTLS/TLS permanents
+  - vBond, via BGP
+  - vAnalytics, via SNMP
+  reponses: [1]
+  explication: "OMP transporte les routes (vRoutes), les TLOC (identité de transport) et les clés IPsec ; le Controller ne voit aucun paquet de données."
+  livre: vSmart Controller, p. 663
+- id: C23Q13
+  question: "Quel est le rôle de vManage (SD-WAN Manager) ?"
+  choix:
+  - Router le trafic entre sites
+  - "Interface unique de gestion : configuration par modèles, politiques, supervision, dépannage, API REST ; il ne participe ni au plan de contrôle des routes ni au plan de données"
+  - Authentifier les edges
+  - Mesurer la qualité des tunnels
+  reponses: [1]
+  explication: "C'est lui que l'on interroge par API au chapitre 28 (et l'item 6.4 du blueprint)."
+  livre: vManage NMS, p. 663
+- id: C23Q14
+  question: "Comment le plan de données SD-WAN est-il sécurisé et surveillé ?"
+  choix:
+  - Par GRE en clair et des pings
+  - Tunnels IPsec entre edges (clés échangées via OMP, sans IKE), avec BFD dans chaque tunnel pour mesurer perte, latence et gigue
+  - Par TLS entre edges et vManage
+  - Par MACsec
+  reponses: [1]
+  explication: "Les mesures BFD alimentent l'Application-Aware Routing. Chaque transport (MPLS, Internet, LTE) est une « couleur » de TLOC."
+  livre: Cisco SD-WAN Edge Devices / Application-Aware Routing, p. 663-666
+- id: C23Q15
+  question: "Qu'est-ce que l'Application-Aware Routing (AAR) ?"
+  choix:
+  - Du routage par le port TCP
+  - Une politique qui choisit le transport (tunnel) d'une application selon des SLA mesurés par BFD (perte, latence, gigue), et bascule quand le SLA n'est plus respecté
+  - Le routage OMP par défaut
+  - Une fonction de QoS par marquage
+  reponses: [1]
+  explication: "Exemple : la voix sur le tunnel dont la latence < 150 ms et la perte < 1 % ; sinon, sur le tunnel suivant qui satisfait la classe de SLA."
+  livre: Application-Aware Routing, p. 665-666
+- id: C23Q16
+  question: "Quelle différence y a-t-il entre Cloud OnRamp for SaaS et Cloud OnRamp for IaaS ?"
+  choix:
+  - Aucune
+  - "SaaS : choisir, pour chaque application cloud (Office 365, Salesforce…), le meilleur chemin de sortie (DIA locale, gateway régionale) d'après des sondes de qualité ; IaaS : étendre la fabric SD-WAN dans le cloud public (AWS, Azure) avec des edges virtuels déployés automatiquement"
+  - SaaS concerne le WAN privé, IaaS Internet
+  - SaaS = sécurité, IaaS = routage
+  reponses: [1]
+  explication: "Dans les deux cas, le Manager mesure et oriente ; le Cloud OnRamp for Colocation ajoute des services (pare-feu virtuel) dans des points d'échange."
+  livre: Cloud OnRamp for SaaS / IaaS, p. 666-669
+- id: C23Q17
+  question: "Quels avantages apporte SD-WAN par rapport à un WAN traditionnel ? (Choisir deux réponses.)"
+  choix:
+  - Indépendance du transport (MPLS, Internet, LTE traités comme des couleurs) et politiques centralisées
+  - Visibilité applicative et bascule selon les SLA mesurés
+  - Suppression du chiffrement, jugé inutile
+  - Plan de contrôle distribué sans contrôleur
+  reponses: [0, 1]
+  explication: "Limites : dépendance aux contrôleurs (hors ligne : le plan de données continue, mais plus de changement de politique), licence, courbe d'apprentissage, et toujours la bande passante physique."
+  livre: Software-Defined WAN, p. 661-669
+- id: C23Q18
+  question: "Comment un campus traditionnel communique-t-il avec une fabric SD-Access ?"
+  choix:
+  - Il ne le peut pas
+  - "Par le border node (PxTR) : les préfixes traditionnels sont importés (border interne) ou atteints par défaut (border externe), avec un handoff L3 (VRF-lite / BGP) vers le réseau existant, et un handoff L2 possible pour un VLAN"
+  - En remplaçant tous les switchs
+  - Via le control plane node
+  reponses: [1]
+  explication: "L'item 1.3 cite explicitement « traditional campus interoperating with SD-Access » : le border et le fusion router en sont la réponse."
+  livre: Fabric Border Nodes / SD-Access Architecture, p. 646-654
+- id: C23Q19
+  question: "Quel composant SD-Access correspond au Map-Resolver interrogé par un edge quand il ne connaît pas la destination ?"
+  choix:
+  - Le border node
+  - Le control plane node
+  - Catalyst Center
+  - ISE
+  reponses: [1]
+  explication: "Edge (ITR) → Map-Request → control plane node (MR) → ETR enregistré → Map-Reply → edge met en cache (EID → RLOC) et encapsule."
+  livre: Fabric Control Plane Node, p. 653-654
+- id: C23Q20
+  question: "Quel rôle joue ISE dans SD-Access ?"
+  choix:
+  - Il remplace le control plane node
+  - Il authentifie les terminaux (802.1X/MAB) sur les edges et attribue le VN et le SGT (scalable group) selon la politique ; Catalyst Center lui pousse les groupes et contrats
+  - Il route entre VN
+  - Il configure l'underlay
+  reponses: [1]
+  explication: "Policy workflow : Catalyst Center définit, ISE applique au moment de l'authentification, les edges étiquettent (SGT dans VXLAN-GPO) et les SGACL filtrent."
+  livre: Controller Layer / Policy Workflow, p. 656-659

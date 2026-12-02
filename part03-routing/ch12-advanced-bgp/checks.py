@@ -68,10 +68,39 @@ def l2_communities(ctx):
     ctx.ok(not entry(o, "172.16.30.0/24"), "Internet ne voit pas 172.16.30.0/24")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : inversion de politique, FAI 2 principal."""
+    o = ctx.run("R1", "show bgp ipv4 unicast 198.51.100.0/24 bestpath")
+    ctx.ok("10.1.2.2" in o and "localpref 200" in o and "internal" in o, "Ex. 1 : R1 sort vers Internet par R2 / FAI 2 (LP 200, iBGP)",
+           "ISP2-IN set local-preference 200 sur R2, ISP1-IN séquence 30 à 100")
+    ctx.ok("10.2.4.4" in ctx.run("R2", "show bgp ipv4 unicast 198.51.100.0/24 bestpath"), "Ex. 1 : R2 sort en direct par le FAI 2")
+    o = ctx.run("R1", "show bgp ipv4 unicast 192.0.2.0/24 bestpath")
+    ctx.ok("10.1.3.3" in o and "localpref 300" in o, "Ex. 1 / C3 : réseau propre au FAI 1 toujours en direct, LP 300")
+    o5 = ctx.run("R5", "show bgp ipv4 unicast 172.16.0.0/16")
+    ctx.ok(re.search(r"64501 65001 65001 65001", o5) and "10.4.5.4" in ctx.run("R5", "show ip route 172.16.0.0 255.255.0.0"),
+           "Ex. 2 : R5 → 172.16.0.0/16 par le FAI 2 ; prepend vu côté FAI 1")
+    ctx.ok(not re.search(r"64502 65001 65001", o5), "Ex. 2 : plus de prepend côté FAI 2")
+    ctx.ok("10.4.5.4" in ctx.run("R5", "show ip route 172.16.10.1"), "Ex. 2 : R5 → DATA (172.16.10.0/24) par le FAI 2")
+    r4 = ctx.run("R4", "show bgp ipv4 unicast neighbors 10.2.4.2 routes")
+    ctx.ok("172.16.10.0" in r4 and "172.16.20.0" in r4 and "172.16.30.0" not in r4 and "192.0.2.0" not in r4,
+           "Ex. 2/3/4 : FAI 2 reçoit /16, DATA, VOICE ; ni SERVERS ni les routes du FAI 1")
+    r3 = ctx.run("R3", "show bgp ipv4 unicast neighbors 10.1.3.1 routes")
+    ctx.ok("172.16.10.0" in r3 and "172.16.30.0" in r3 and "172.16.20.0" not in r3 and "100.64.4.0" not in r3,
+           "Ex. 3/4 : FAI 1 reçoit /16, DATA, SERVERS ; ni VOICE ni les routes du FAI 2")
+    ctx.ok("no-export" in ctx.run("R3", "show bgp ipv4 unicast 172.16.30.0/24") and not entry(ctx.run("R5", "show bgp ipv4 unicast 172.16.30.0/24"), "172.16.30.0/24"),
+           "Ex. 3 : SERVERS toujours NO_EXPORT, invisible d'Internet")
+    for r in ("R1", "R2"):
+        run = ctx.run(r, "show running-config | section router bgp")
+        ctx.ok("weight" not in run, f"C2 : pas de weight sur {r}")
+        ctx.ok("route-map ISP" in ctx.run(r, "show running-config | include ^route-map ISP"), f"C1 : route-maps ISPx conservées sur {r}")
+    ctx.ok(ctx.ping("R1", "198.51.100.1", source="Loopback1") and ctx.ping("R5", "172.16.10.1"), "Connectivité dans les deux sens")
+
+
 CHECKS = [
     (1, "Multihoming et iBGP", l1_multihoming),
     (1, "Pas de transit, annonces filtrées", l1_no_transit),
     (2, "Trafic sortant : local preference, AS_PATH, communautés", l2_outbound),
     (2, "Trafic entrant : prepend et plus long préfixe", l2_inbound),
     (2, "Communauté NO_EXPORT", l2_communities),
+    (4, "Lab chronométré : FAI 2 principal", l4_exam),
 ]

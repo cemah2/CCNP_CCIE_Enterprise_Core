@@ -1,0 +1,210 @@
+# QCM — Chapitre 2 : Spanning Tree Protocol
+version: 1
+chapitre: 2
+domaine: 3
+questions:
+- id: C02Q01
+  question: Quatre switchs ont tous la priorité par défaut. Leurs MAC sont 0c00.1111.0001, 0c00.0a0a.0001, 0c00.0a0a.0010 et 0c00.ffff.0001. Lequel devient root du VLAN 10 ?
+  choix:
+  - 0c00.1111.0001
+  - 0c00.0a0a.0001
+  - 0c00.0a0a.0010
+  - 0c00.ffff.0001
+  reponses: [1]
+  explication: À priorité égale (32768 + 10 partout), la plus petite MAC l'emporte. 0a0a < 1111 < ffff, et 0001 < 0010.
+  livre: Root Bridge Election, p. 41-43
+- id: C02Q02
+  question: Un switch affiche « Priority 32788 » pour le VLAN 20. Quelle commande a été tapée ?
+  choix:
+  - spanning-tree vlan 20 priority 32788
+  - "Aucune : 32768 + 20 (extension d'ID système) est la valeur par défaut"
+  - spanning-tree vlan 20 root secondary
+  - spanning-tree extend system-id 20
+  reponses: [1]
+  explication: Avec l'extension d'ID système, la priorité affichée = priorité configurée (multiple de 4096) + numéro de VLAN. 32788 = 32768 + 20.
+  livre: STP Key Terminology (Bridge ID), p. 39-40
+- id: C02Q03
+  question: Quel critère un switch non-root applique-t-il en premier pour choisir son root port ?
+  choix:
+  - Le plus petit Bridge ID du switch voisin
+  - Le plus faible coût cumulé vers le root
+  - La plus faible priorité de port du voisin
+  - Le plus petit numéro de port local
+  reponses: [1]
+  explication: "Ordre : coût vers le root, puis Bridge ID de l'émetteur, puis priorité de port de l'émetteur, puis numéro de port de l'émetteur."
+  livre: Locating Root Ports, p. 44-45
+- id: C02Q04
+  question: Deux switchs non-root sont reliés par un lien, et chacun a le même coût vers le root par ailleurs. Lequel bloque son port sur ce lien ?
+  choix:
+  - Celui qui a le plus grand Bridge ID
+  - Celui qui a le plus petit Bridge ID
+  - Celui dont le numéro de port est le plus grand
+  - Les deux bloquent, jusqu'à expiration de Max Age
+  reponses: [0]
+  explication: Sur un segment, le switch au plus petit Bridge ID (à coût égal) devient designated ; l'autre place son port en Alternate/blocking.
+  livre: Locating Blocked Designated Switch Ports, p. 45-47
+- id: C02Q05
+  question: Un BPDU reçu annonce « Root Path Cost 38 ». Le port de réception coûte 19. Quel coût ce switch annoncera-t-il à son tour s'il choisit ce port comme root port ?
+  choix:
+  - 38
+  - 19
+  - 57
+  - 76
+  reponses: [2]
+  explication: Le récepteur ajoute le coût de son port d'entrée (38 + 19 = 57) et annonce ce total. L'émetteur n'ajoute jamais le coût de son port de sortie.
+  livre: Spanning Tree Path Cost, p. 41
+- id: C02Q06
+  question: Quel est l'ordre des états d'un port 802.1D qui vient d'être élu designated, et combien de temps dure la transition complète avec les temporisateurs par défaut ?
+  choix:
+  - Listening → Learning → Forwarding, 30 s
+  - Blocking → Learning → Forwarding, 20 s
+  - Learning → Listening → Forwarding, 15 s
+  - Discarding → Forwarding, 6 s
+  reponses: [0]
+  explication: "Listening (15 s, Forward Delay) puis Learning (15 s) avant Forwarding : 30 s. Si l'info venait d'expirer, il faut ajouter Max Age (20 s)."
+  livre: 802.1D Port States, p. 39
+- id: C02Q07
+  question: En 802.1D, un switch non-root détecte une panne directe de son root port et dispose d'un port alternate. Combien de temps dure environ l'interruption ?
+  choix:
+  - Moins d'une seconde
+  - Environ 20 s
+  - Environ 30 s
+  - Environ 50 s
+  reponses: [2]
+  explication: "La perte de lien est immédiate ; l'alternate passe listening puis learning (2 × 15 s). Pour une panne indirecte, il faut d'abord attendre Max Age : 50 s."
+  livre: Converging with Direct Link Failures, p. 50-52
+- id: C02Q08
+  question: Quelle situation illustre une panne indirecte du point de vue d'un switch ?
+  choix:
+  - Son root port passe en état down
+  - Le lien reste up mais il ne reçoit plus de BPDU sur son root port
+  - Un nouveau switch avec une MAC plus basse est branché
+  - Un PC est débranché d'un port d'accès
+  reponses: [1]
+  explication: Le switch ne détecte rien physiquement ; il doit attendre l'expiration de Max Age (20 s) avant de reconsidérer ses ports.
+  livre: Indirect Failures, p. 52-53
+- id: C02Q09
+  question: Comment un switch 802.1D signale-t-il un changement de topologie ?
+  choix:
+  - Il envoie un Config BPDU avec le flag TC sur tous ses ports
+  - Il envoie un BPDU TCN par son root port, relayé de proche en proche jusqu'au root
+  - Il envoie une trame broadcast « topology change » dans le VLAN
+  - Il vide sa table MAC et attend que les voisins fassent de même
+  reponses: [1]
+  explication: Le TCN remonte vers le root ; chaque switch l'acquitte (TCA). Le root diffuse alors des Config BPDU avec le flag TC, qui réduisent l'aging des MAC à Forward Delay.
+  livre: STP Topology Changes, p. 49-50
+- id: C02Q10
+  question: Que fait un switch qui reçoit un Config BPDU avec le flag TC ?
+  choix:
+  - Il redémarre l'élection du root
+  - Il réduit la durée de vie des entrées de sa table MAC à la valeur de Forward Delay
+  - Il place tous ses ports en listening
+  - Il bloque son root port pendant Max Age
+  reponses: [1]
+  explication: Le but est d'oublier rapidement les MAC apprises par des chemins qui n'existent peut-être plus, sans vider brutalement la table.
+  livre: STP Topology Changes, p. 49
+- id: C02Q11
+  question: Quels rôles de port existent en RSTP mais pas en 802.1D ? (Choisir deux réponses.)
+  choix:
+  - Root
+  - Alternate
+  - Designated
+  - Backup
+  reponses: [1, 3]
+  explication: 802.1D ne connaît que root et designated (les autres ports sont simplement « blocking »). RSTP nomme explicitement Alternate (vers le root via un autre switch) et Backup (redondance vers un segment déjà desservi).
+  livre: RSTP Port Roles, p. 54
+- id: C02Q12
+  question: Quels sont les trois états de port en RSTP ?
+  choix:
+  - Blocking, Listening, Forwarding
+  - Discarding, Learning, Forwarding
+  - Disabled, Blocking, Forwarding
+  - Listening, Learning, Forwarding
+  reponses: [1]
+  explication: RSTP fusionne disabled, blocking et listening en « discarding ». Il garde learning et forwarding.
+  livre: RSTP Port States, p. 54
+- id: C02Q13
+  question: Comment RSTP détermine-t-il qu'un lien est de type point-to-point, condition du handshake proposal/agreement ?
+  choix:
+  - Par la présence d'un seul voisin CDP
+  - "Par le mode duplex du port : full-duplex = point-to-point, half-duplex = shared"
+  - "Par la vitesse du port : 1 Gb/s et plus"
+  - Par la configuration de PortFast
+  reponses: [1]
+  explication: Un port full-duplex est supposé n'avoir qu'un seul voisin ; on peut le forcer avec « spanning-tree link-type point-to-point ».
+  livre: RSTP Port Types, p. 54-55
+- id: C02Q14
+  question: Au bout de combien de temps un switch RSTP considère-t-il un voisin comme perdu s'il ne reçoit plus ses BPDU ?
+  choix:
+  - 20 s (Max Age)
+  - 6 s (3 fois le Hello)
+  - 2 s (un Hello)
+  - 30 s (2 fois Forward Delay)
+  reponses: [1]
+  explication: En RSTP chaque switch émet ses propres BPDU toutes les 2 s ; trois absences consécutives suffisent. C'est ce qui ramène la panne indirecte de 50 s à quelques secondes.
+  livre: RSTP Convergence, p. 55
+- id: C02Q15
+  question: Examinez l'extrait. Quelle affirmation est exacte ?
+  extrait: |
+    Interface           Role Sts Cost      Prio.Nbr Type
+    Et0/0               Root FWD 4         128.1    P2p
+    Et0/1               Altn BLK 4         128.2    P2p
+    Et0/2               Desg FWD 4         128.3    P2p
+  choix:
+  - Ce switch est le root bridge
+  - Le switch tourne en 802.1D classique (mode pvst)
+  - Et0/1 offre un chemin de secours vers le root et passerait en forwarding presque instantanément si Et0/0 tombait
+  - Et0/2 est relié à un autre switch qui le voit comme root port
+  reponses: [2]
+  explication: Un root port exclut le rôle de root bridge ; le rôle « Altn » affiché avec « P2p » est typique de RSTP ; rien ne dit ce qu'il y a derrière Et0/2 (un PC donnerait aussi Desg).
+  livre: RSTP Port Roles, p. 54-55
+- id: C02Q16
+  question: Un port de switch relié à un PC met 30 s à passer en forwarding, même en Rapid PVST+. Pourquoi ?
+  choix:
+  - RSTP n'est pas actif sur les ports d'accès
+  - Le PC n'envoie pas d'agreement à la proposal ; sans PortFast le port retombe sur les temporisateurs
+  - Le PC envoie des BPDU inférieurs
+  - Le port est en half-duplex
+  reponses: [1]
+  explication: Le handshake exige un partenaire RSTP. Un port « edge » (PortFast) passe directement en forwarding.
+  livre: RSTP Convergence, p. 55
+- id: C02Q17
+  question: Pourquoi la méthode de coût (short ou long) doit-elle être identique sur tous les switchs d'un domaine ?
+  choix:
+  - Sinon les BPDU sont rejetés comme invalides
+  - Sinon un switch en « short » annonce des coûts bien plus faibles et attire le trafic, déplaçant les ports bloqués de façon imprévue
+  - Sinon le root change toutes les deux secondes
+  - La méthode long n'est compatible qu'avec MST
+  reponses: [1]
+  explication: "Les coûts sont additionnés tels quels : 100 (short) face à 2 000 000 (long) fausse toute la comparaison. Lab 2.3 et ticket T5."
+  livre: Spanning Tree Path Cost, p. 41
+- id: C02Q18
+  question: Avec PVST+, un switch transporte 60 VLAN sur ses trunks. Combien d'instances STP calcule-t-il et quel en est l'inconvénient principal ?
+  choix:
+  - Une seule ; aucun inconvénient
+  - 60 ; charge CPU et BPDU proportionnelles au nombre de VLAN
+  - 2 (une par mode de coût) ; incompatibilité avec RSTP
+  - 60 ; impossibilité de répartir le trafic entre deux uplinks
+  reponses: [1]
+  explication: Une instance par VLAN permet de répartir les VLAN sur des chemins différents, mais coûte en ressources. MST (chapitre 4) regroupe les VLAN en quelques instances.
+  livre: Spanning Tree Protocol Fundamentals, p. 38
+- id: C02Q19
+  question: Sur un switch non-root, les lignes « Root ID » et « Bridge ID » de « show spanning-tree vlan 10 » affichent des temporisateurs différents. Lesquels sont appliqués ?
+  choix:
+  - Ceux de la ligne Bridge ID, configurés localement
+  - Ceux de la ligne Root ID, diffusés par le root dans ses BPDU
+  - La plus petite des deux valeurs pour chaque temporisateur
+  - "Aucun : les temporisateurs ne s'appliquent qu'au root"
+  reponses: [1]
+  explication: Hello, Max Age et Forward Delay sont imposés par le root à tout le domaine. Les valeurs locales ne serviraient que si ce switch devenait root.
+  livre: STP Key Terminology, p. 39-40
+- id: C02Q20
+  question: Quelle adresse MAC de destination portent les BPDU PVST+ des VLAN autres que le VLAN natif sur un trunk 802.1Q ?
+  choix:
+  - 01:80:c2:00:00:00 (IEEE)
+  - 01:00:0c:cc:cc:cd (Cisco SSTP/PVST+)
+  - ff:ff:ff:ff:ff:ff
+  - 01:00:5e:00:00:01
+  reponses: [1]
+  explication: Les BPDU du VLAN natif utilisent l'adresse IEEE standard ; ceux des autres VLAN sont étiquetés et envoyés à l'adresse propriétaire Cisco (W1).
+  livre: Spanning Tree Protocol Fundamentals, p. 38

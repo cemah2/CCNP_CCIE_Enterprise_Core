@@ -1,0 +1,205 @@
+# QCM — Chapitre 18 : Wireless Infrastructure
+version: 1
+chapitre: 18
+domaine: 1
+questions:
+- id: C18Q01
+  question: "Quelle différence y a-t-il entre un AP autonome et un AP léger (lightweight) ?"
+  choix:
+  - L'AP autonome n'a pas de radio
+  - L'AP autonome embarque toute l'intelligence (SSID, sécurité, RF) et se gère seul ; l'AP léger délègue le plan de contrôle à un WLC par CAPWAP (architecture split-MAC) et ne garde que les fonctions temps réel
+  - L'AP léger se gère par SNMP uniquement
+  - Aucune différence
+  reponses: [1]
+  explication: "Split-MAC : l'AP gère beacons, ACK, chiffrement, files d'attente ; le WLC gère association, authentification, RRM, QoS, mobilité."
+  livre: Wireless LAN Topologies / Split-MAC, p. 544-550
+- id: C18Q02
+  question: "Qu'est-ce que CAPWAP et quels ports utilise-t-il ?"
+  choix:
+  - Un protocole de chiffrement Wi-Fi
+  - "Le tunnel entre AP léger et WLC : UDP 5246 (contrôle, chiffré DTLS) et UDP 5247 (données, DTLS optionnel), qui transporte le trafic des clients jusqu'au WLC"
+  - TCP 443 et 80
+  - UDP 1812 et 1813
+  reponses: [1]
+  explication: "Le trafic d'un client en mode local traverse le tunnel : le WLC le place dans le VLAN de l'interface dynamique du WLAN."
+  livre: CAPWAP, p. 548-550
+- id: C18Q03
+  question: "Par quelles méthodes un AP découvre-t-il un WLC ? (Choisir trois réponses.)"
+  choix:
+  - DHCP option 43 (adresses des WLC en TLV f1), DNS (CISCO-CAPWAP-CONTROLLER.<domaine>), broadcast sur le sous-réseau local
+  - "WLC mémorisés (primed : primaire, secondaire, tertiaire) et contrôleurs appris lors d'une jointure précédente"
+  - Diffusion vers un réseau distant via ip helper-address + ip forward-protocol udp 5246
+  - Un message OSPF
+  reponses: [0, 1, 2]
+  explication: "Lab 1.2 : option 43 = f1 + longueur (4 × nb) + adresses hexa. L'AP envoie une Discovery Request à chaque candidat puis choisit (primed > moins chargé)."
+  livre: WLC Discovery, p. 554-558
+- id: C18Q04
+  question: "Comment se construit la valeur de l'option DHCP 43 pour les WLC 172.16.99.21 et 172.16.99.22 ?"
+  choix:
+  - ascii 172.16.99.21,172.16.99.22
+  - "hex f108ac106315ac106316 : type f1, longueur 08 (2 × 4 octets), puis chaque adresse en hexadécimal"
+  - hex f104ac106315
+  - hex 2b08…
+  reponses: [1]
+  explication: "172 = ac, 16 = 10, 99 = 63, 21 = 15, 22 = 16. Une erreur de longueur rend l'option invalide (ticket classique)."
+  livre: WLC Discovery, p. 554-558
+- id: C18Q05
+  question: "Quelles sont les étapes de l'état d'un AP léger ?"
+  choix:
+  - Boot, Join, Run
+  - Découverte du WLC (Discovery Request/Response), Join (DTLS, certificat), téléchargement d'image si nécessaire, téléchargement de configuration, Run (opérationnel), puis Reset si besoin
+  - Association, authentification, DHCP
+  - Discovery puis directement Run
+  reponses: [1]
+  explication: "show ap join stats summary indique la dernière étape atteinte et la raison d'un échec."
+  livre: AP State Machine, p. 550-554
+- id: C18Q06
+  question: "Quels modes de fonctionnement un AP léger peut-il prendre ? (Choisir trois réponses.)"
+  choix:
+  - "Local : mode par défaut, sert les clients, trafic tunnelé vers le WLC, scan hors canal"
+  - "FlexConnect : commutation locale possible, survie si le WLC est perdu (agences)"
+  - Monitor, Sniffer, Rogue Detector, Bridge/Flex+Bridge (mesh), SE-Connect (analyse de spectre)
+  - "Autonomous : mode léger sans WLC"
+  reponses: [0, 1, 2]
+  explication: "Un AP en Monitor/Sniffer/Rogue Detector ne sert aucun client."
+  livre: AP Modes, p. 558-560
+- id: C18Q07
+  question: "Quelle différence y a-t-il entre un WLC en mode local (centralisé) et FlexConnect pour le trafic d'un client ?"
+  choix:
+  - Aucune
+  - En local, tout le trafic client passe dans le tunnel CAPWAP jusqu'au WLC qui le commute ; en FlexConnect avec commutation locale, l'AP place le trafic directement dans le VLAN du site (port trunk de l'AP), sans traverser le WAN
+  - FlexConnect chiffre, local non
+  - Le mode local ne supporte pas 802.1X
+  reponses: [1]
+  explication: "FlexConnect central vs local switching, central vs local authentication : quatre combinaisons."
+  livre: FlexConnect / Deployment Models, p. 560-566
+- id: C18Q08
+  question: "Quels modèles de déploiement de WLC le livre décrit-il ? (Choisir trois réponses.)"
+  choix:
+  - "Centralisé (unified) : WLC au cœur ou au centre de données, AP en mode local, pour les campus (jusqu'à des milliers d'AP)"
+  - "Cloud-based : WLC dans le cloud (ex. Catalyst 9800-CL en cloud public, Meraki) ; distribué/embedded : WLC embarqué dans un commutateur (9800 embedded) ou un AP (EWC), pour petits sites et agences"
+  - "SD-Access wireless : le WLC gère le contrôle, le trafic client sort localement par VXLAN depuis l'AP vers le fabric edge"
+  - "Autonome : des WLC sans AP"
+  reponses: [0, 1, 2]
+  explication: "Critère de choix : nombre d'AP/clients, latence AP-WLC (local : < 100 ms recommandé), survie, trafic local vs central."
+  livre: Comparing Wireless LAN Topologies / Deployment Models, p. 560-566
+- id: C18Q09
+  question: "Comment un WLC relie-t-il un WLAN à un VLAN sur AireOS ?"
+  choix:
+  - Avec une ACL
+  - Par une interface dynamique (VLAN, adresse IP, passerelle, serveur DHCP) sur laquelle on mappe le WLAN ; sur le 9800, c'est le policy profile qui porte le VLAN
+  - Par une route statique
+  - Par le port de service
+  reponses: [1]
+  explication: "Lab 1.4 : config interface create corp 50 … puis config wlan interface 1 corp. L'interface de management porte CAPWAP et la gestion."
+  livre: WLC Interfaces / WLAN, p. 566-572
+- id: C18Q10
+  question: "À quoi servent les interfaces management, AP-manager, virtual et service-port d'un WLC AireOS ?"
+  choix:
+  - Toutes au même usage
+  - "Management : gestion, CAPWAP (fait aussi AP-manager par défaut) ; virtual : adresse non routée (ex. 192.0.2.1) pour relais DHCP, WebAuth et mobilité ; service-port : accès hors bande, dans un sous-réseau distinct"
+  - "Virtual : passerelle des clients"
+  - "Service-port : trafic des clients"
+  reponses: [1]
+  explication: "La virtual IP doit être identique sur tous les WLC du groupe de mobilité ; l'assistant la demande (Lab 1.1)."
+  livre: WLC Interfaces, p. 566-569
+- id: C18Q11
+  question: "Qu'est-ce qu'un WLAN sur un WLC et combien peut-on en diffuser par AP ?"
+  choix:
+  - Un VLAN sans fil
+  - "L'association d'un SSID, d'une politique de sécurité/QoS et d'une interface (VLAN) ; un WLC peut définir jusqu'à 512 WLAN mais un AP n'en diffuse que 16 au plus (moins conseillé : chaque SSID ajoute des beacons)"
+  - Un seul par AP
+  - Autant que de VLAN
+  reponses: [1]
+  explication: "Les groupes d'AP (AP groups) choisissent quels WLAN chaque groupe d'AP diffuse, et sur quelle interface."
+  livre: WLAN Configuration / AP Groups, p. 569-575
+- id: C18Q12
+  question: "À quoi servent les groupes d'AP et les profils RF sur AireOS, et à quoi correspondent-ils sur un Catalyst 9800 ?"
+  choix:
+  - À rien de différent du WLAN
+  - "AP group : quels WLAN sont diffusés par un ensemble d'AP et vers quelles interfaces (≈ policy tag + site tag du 9800) ; RF profile : paramètres radio d'un groupe (puissance, canaux, débits ; ≈ RF tag)"
+  - Les profils RF définissent les SSID
+  - Les groupes d'AP configurent le DHCP
+  reponses: [1]
+  explication: "Sur le 9800 : policy tag (WLAN profile ↔ policy profile), site tag (AP join profile, Flex profile), RF tag (RF profiles 2,4/5/6 GHz)."
+  livre: Segmenting Wireless Configurations, p. 572-575
+- id: C18Q13
+  question: "Comment assurer la disponibilité des WLC pour les AP ? (Choisir trois réponses.)"
+  choix:
+  - "Priming : WLC primaire, secondaire, tertiaire configurés par AP, plus un backup primaire/secondaire global"
+  - Heartbeats AP ↔ WLC (30 s par défaut, réduisibles ; fast heartbeat en local/Flex) pour détecter la perte du WLC
+  - Redondance N+1, N+N, ou SSO (paire active/standby avec état partagé, un seul AP join)
+  - Un WLC par SSID
+  reponses: [0, 1, 2]
+  explication: "Lab 2.2 : ap-heartbeat-timeout 10, fast-heartbeat 3 s, ap-priority (les AP critiques évincent les autres sur un WLC plein), backup-controller."
+  livre: Maintaining WLC Availability, p. 575-578
+- id: C18Q14
+  question: "Quelle différence y a-t-il entre la redondance N+1 et SSO ?"
+  choix:
+  - Aucune
+  - "N+1 : un WLC de secours pour N actifs, les AP rejoignent le secours après le délai de heartbeat (coupure de service) ; SSO : paire active/standby synchronisée (AP et clients), bascule quasi transparente"
+  - SSO nécessite plus de WLC que N+1
+  - N+1 est sans coupure
+  reponses: [1]
+  explication: "La priorité d'AP et les timers courts limitent la coupure en N+1."
+  livre: Maintaining WLC Availability, p. 575-578
+- id: C18Q15
+  question: "Quels types d'antennes correspondent à quels usages ?"
+  choix:
+  - "Omnidirectionnelle (dipôle, intégrée : donut, 2-5 dBi) pour une couverture uniforme autour du plafond ; patch (directionnelle, 6-10 dBi) pour un couloir, une allée, une façade ; Yagi (10-15 dBi) pour un couloir long ou un lien court ; parabole/dish (20-30 dBi) pour un pont point à point longue distance"
+  - Parabole en salle de réunion
+  - Omnidirectionnelle pour un pont de 800 m
+  - Yagi pour une couverture uniforme
+  reponses: [0]
+  explication: "Plus le gain est élevé, plus le lobe est étroit (diagramme de rayonnement en azimut et élévation)."
+  livre: Antenna Characteristics / Types, p. 578-590
+- id: C18Q16
+  question: "Que représentent les diagrammes de rayonnement en azimut (plan H) et en élévation (plan E) et la largeur de faisceau ?"
+  choix:
+  - La portée en mètres
+  - Les vues de dessus et de côté de la puissance rayonnée relative ; la largeur de faisceau est l'angle entre les points à −3 dB du maximum (demi-puissance)
+  - La fréquence de l'antenne
+  - Le nombre de flux MIMO
+  reponses: [1]
+  explication: "Une antenne 4 dBi dipôle a un azimut circulaire et une élévation aplatie ; un patch a un lobe avant et un faible lobe arrière."
+  livre: Radiation Patterns / Beamwidth, p. 578-582
+- id: C18Q17
+  question: "Qu'est-ce que la polarisation d'une antenne et pourquoi compte-t-elle ?"
+  choix:
+  - La direction du faisceau
+  - "L'orientation du champ électrique (verticale, horizontale) : émetteur et récepteur doivent être alignés, une polarisation croisée coûte jusqu'à 20 dB ; MIMO exploite des antennes de polarisations différentes"
+  - La couleur de l'antenne
+  - Le gain
+  reponses: [1]
+  explication: "Les antennes intégrées des AP de plafond sont conçues pour des clients tenus dans diverses orientations."
+  livre: Antenna Polarization, p. 582-583
+- id: C18Q18
+  question: "Quels composants un AP met-il en œuvre pour les liens filaires et l'alimentation ?"
+  choix:
+  - Toujours deux ports 10 Gb/s
+  - Un port Ethernet (souvent mGig 2,5/5 Gb/s pour Wi-Fi 6/6E) alimenté en PoE/PoE+/UPoE selon la consommation ; en PoE insuffisant l'AP désactive des radios ou des chaînes
+  - Un port fibre uniquement
+  - Une alimentation 230 V obligatoire
+  reponses: [1]
+  explication: "show ap config general montre « Power Type/Mode » et si l'AP est bridé (ticket typique de débit)."
+  livre: Wireless Infrastructure, p. 544-560
+- id: C18Q19
+  question: "Dans l'assistant AireOS, pourquoi le port de service doit-il être dans un sous-réseau différent du management, et à quoi sert la virtual gateway ?"
+  choix:
+  - Pour la beauté de la configuration
+  - "Le port de service est une interface hors bande avec sa propre table de routage : un chevauchement casserait le routage ; la virtual gateway (ex. 192.0.2.1, non routée) sert de relais DHCP, d'adresse de redirection WebAuth et doit être identique dans le groupe de mobilité"
+  - Le port de service transporte CAPWAP
+  - La virtual gateway est la passerelle des clients
+  reponses: [1]
+  explication: "Lab 1.1 : 192.168.255.21/24 pour le service port, 172.16.99.21 pour le management (VLAN 99 tagué)."
+  livre: WLC Interfaces, p. 566-569
+- id: C18Q20
+  question: "Un client associé au WLAN NETCORP-CORP sur un AP en mode local reçoit une adresse IP : qui relaie la requête DHCP et dans quel VLAN ?"
+  choix:
+  - L'AP, dans le VLAN de management
+  - "Le WLC : le trafic arrive par CAPWAP, le WLC le place dans le VLAN de l'interface dynamique corp (50) et relaie (ou proxy) vers le serveur DHCP configuré sur cette interface"
+  - Le commutateur d'accès de l'AP
+  - Le client contacte directement le serveur DHCP par le VLAN de l'AP
+  reponses: [1]
+  explication: "D'où « config interface dhcp dynamic-interface corp primary 172.16.50.254 » (Lab 1.4) et le pool WIFI-CORP sur R1."
+  livre: WLC Interfaces / Data Path, p. 548-550 et 566-569

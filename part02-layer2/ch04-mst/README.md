@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 4 « Multiple Spanning Tree Protocol » (p. 80-93) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.1.c « Configure and verify common STP protocols (RSTP, **MST**) » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 4 h |
+| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 4 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 11 nœuds IOL ≈ 7 Go de RAM |
 | ✅ **Prérequis** | Chapitres 2 et 3 |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -261,11 +261,14 @@ Validation : `python3 scripts/lab.py check part02-layer2/ch04-mst --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | SW2 e0/0 (dans la région) | **Un seul** BPDU MST toutes les 2 s, quel que soit le nombre de VLAN. Protocol Version = 3 (MST). Le *MST Extension* contient le Configuration Name, la Revision, le **Digest**, puis un enregistrement **M-record** par MSTI (root, coût, priorité) |
-| W2 | SW4 e1/1 (frontière) | Côté région : BPDU MST et PVST+ simulés (un par VLAN vers `01:00:0c:cc:cc:cd`). Côté SW6 : des BPDU RSTP/PVST+ |
-| W3 | SW2 e0/0 pendant le Lab 2.5 | Le digest reçu de SW5 change dès que sa révision ou son nom change |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW2 e0/0 (dans la région) | `stp.version == 3` | attendre 10 s | **Un seul** BPDU MST toutes les 2 s, quel que soit le nombre de VLAN. Le *MST Extension* contient le *Configuration Name*, la *Revision*, le **Digest**, puis un enregistrement **M-record** par MSTI (root, coût interne, priorité du pont, *remaining hops*) |
+| W2 | SW4 e1/1 (frontière) | `stp` puis `eth.dst == 01:00:0c:cc:cc:cd` | — | Côté région : le BPDU MST (non étiqueté, adresse IEEE) **et** des BPDU PVST+ simulés (un par VLAN, étiquetés, vers `01:00:0c:cc:cc:cd`) qui répètent tous le même root (CIST). Côté SW6 : des BPDU RSTP/PVST+ ordinaires |
+| W3 | SW2 e0/0 pendant le Lab 2.5 | `stp.version == 3` + colonne `mstp.config_digest` (ou lecture du champ *MST Config digest*) | révision 2 sur SW5 | Le digest annoncé par SW5 change dès que sa révision ou son nom change ; SW2 continue d'annoncer l'ancien : deux régions |
+| W4 | SW5 e0/1 pendant le Lab 2.2 | `stp.version == 3` | ports d'accès VLAN 10 et 99 | Des BPDU MST circulent sur un **port d'accès** : l'IST tourne partout, c'est la clé du piège de l'IST |
+
+> **Procédure.** Même méthode qu'aux chapitres 2 et 3. Dans le BPDU MST, déplie *MST Extension* → *MSTID n* pour lire chaque M-record ; compare les coûts internes avec `show spanning-tree mst N` sur le switch récepteur.
 
 ## 9. Exercices papier
 
@@ -326,6 +329,8 @@ python3 scripts/lab.py check part02-layer2/ch04-mst
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 4` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Que signifient CST, IST, CIST et MSTI ?
 2. Les trois paramètres qui définissent une région ?
 3. Le root de l'IST annonce-t-il le mapping VLAN → instance ?
@@ -363,3 +368,61 @@ python3 scripts/lab.py check part02-layer2/ch04-mst
 
 - MST et VTP v3 : VTP v3 sait propager la configuration MST (*Feature MST* dans `show vtp status`), un sujet abordé au chapitre 5.
 - ➡️ [Chapitre 5 — VLAN Trunks and EtherChannel Bundles](../ch05-trunks-etherchannel/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. L'énoncé impose un plan **différent** de celui du niveau 1 : ne recopie pas la solution, applique la méthode. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part02-layer2/ch04-mst initial` (rapid-pvst partout, VLAN 10/20/30/40/99, SVI de gestion sur SW4-SW5-SW6).
+
+**Contexte.** NetCorp migre le campus (SW1 à SW5) en MST. SW6 est un switch d'un prestataire qui **reste en Rapid PVST+** et ne doit subir aucune incohérence. Le plan d'adressage VLAN prévoit des créations futures : 11-19 (données), 21-29 (voix), 31-39 (serveurs), 41-49 (invités).
+
+**Exigences**
+
+1. Région `NETCORP-HQ`, révision **10**, sur SW1 à SW5. Mapping : instance 1 = VLAN de données et de voix, instance 2 = VLAN serveurs et invités, en tenant compte des plages **futures** sans qu'aucune modification de région ne soit nécessaire plus tard.
+2. Le VLAN de gestion 99 doit être placé de sorte que la connectivité SW4 ↔ SW5 en VLAN 99 **ne dépende jamais** du piège de l'IST : mets-le dans l'instance 1.
+3. Roots : instance 1 → SW1 (priorité **4096**) avec SW2 en secours (**8192**) ; instance 2 → SW2 (**4096**) avec SW1 en secours (**8192**) ; IST → SW1 (**4096**).
+4. Aucun port de SW4, SW5 ou SW6 ne doit être incohérent (*PVST_Inc*), et SW6 doit voir le **même root** pour les VLAN 10, 20, 30 et 40.
+5. **Prédiction écrite** avant vérification : dans l'instance 2, quels ports internes de la région sont bloqués ? (SW4 a une MAC plus basse que SW5.)
+6. PC1 ↔ PC2, PC3 ↔ PC4, PC5 ↔ PC1 et SW4 ↔ SW5 (172.16.99.104 ↔ .105) doivent fonctionner.
+
+**Contraintes**
+
+- C1 : prépare la région **avant** de changer de mode sur chaque switch ; utilise `show pending` avant de sortir du sous-mode.
+- C2 : aucune commande sur SW6.
+- C3 : aucune modification des trunks (pas d'`allowed vlan`).
+
+**Grille (10 points)** : région identique sur 5 switchs, nom/révision exacts (2) · mapping avec plages futures (2) · VLAN 99 dans l'instance 1 (1) · roots et secours (2) · aucun port incohérent, SW6 cohérent (1) · prédiction (1) · connectivité (1).
+
+```bash
+python3 scripts/lab.py check part02-layer2/ch04-mst --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! SW1 à SW5, dans cet ordre : région puis mode
+spanning-tree mst configuration
+ name NETCORP-HQ
+ revision 10
+ instance 1 vlan 10-29,99
+ instance 2 vlan 30-49
+ show pending
+ exit
+spanning-tree mode mst
+! SW1
+spanning-tree mst 0 priority 4096
+spanning-tree mst 1 priority 4096
+spanning-tree mst 2 priority 8192
+! SW2
+spanning-tree mst 1 priority 8192
+spanning-tree mst 2 priority 4096
+```
+
+- **Mapping** : `10-29` couvre 10, 20 et les futurs 11-19 / 21-29 ; `30-49` couvre 30, 40 et 31-39 / 41-49. Le digest ne bougera pas quand les VLAN seront créés (défi D1 du chapitre).
+- **VLAN 99 dans l'instance 1** : l'arbre de MST1 est celui qu'empruntent les VLAN de données, présents sur tous les trunks ; le VLAN 99 le suit. Le laisser dans l'IST n'est pas faux ici (tous les liens sont des trunks), mais l'énoncé l'exige : lis les exigences, pas tes habitudes.
+- **Prédiction instance 2** (root SW2, SW1 en 8192) : SW1, SW3 et SW4 sont tous à 2 000 000 de SW2 (liens directs). Segment SW1-SW3 : coûts égaux, **Bridge ID** : SW1 (8192) bat SW3 (32768) → **SW3 e0/0 bloqué**. SW5 : via SW3 (2 000 000 + 2 000 000) ou via SW4 (2 000 000 + 2 000 000), égalité ; Bridge ID de l'émetteur, priorités égales (32768), donc la **MAC** : avec les MAC de `lab.py` (SW3 < SW4), root port = e0/0 vers SW3, et **SW5 e0/1 et e0/2 bloqués**. Si chez toi SW4 < SW3, le root port est e0/1 (Port ID 128.2 < 128.3 de SW4) et ce sont **SW5 e0/0 et e0/2** qui bloquent ; le `check` accepte les deux, mais ta justification doit citer le bon critère à chaque étape.
+- **SW6** : la région est root de tout (SW1 en 4096 pour l'IST, SW6 en 32768) → cas valide 1, aucun *PVST_Inc*. `show spanning-tree root` sur SW6 : même adresse (SW1) pour tous les VLAN.
+- Pièges : taper `spanning-tree mode mst` avant la région (chaque switch forme sa propre région, reconvergences en série) ; oublier `exit` du sous-mode ; `instance 1 vlan 10,20,99` sans les plages (fonctionne aujourd'hui, mais la grille retire 2 points).
+</details>

@@ -62,10 +62,43 @@ def l2_ipsla(ctx):
     ctx.ok("10.4.5.5" in ctx.run("R4", "show ip route 0.0.0.0"), "R4 : route par défaut via le FAI primaire (10.4.5.5)")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : FNF IPFIX, SPAN VLAN, syslog filtré, SNMP, route de secours suivie."""
+    fi = ctx.run("R4", "show flow interface GigabitEthernet2")
+    ctx.ok(re.search(r"TOPTALK-MON.*?direction:\s*Output", fi, re.S), "Ex. 1 : TOPTALK-MON en SORTIE de Gi2", "ip flow monitor TOPTALK-MON output")
+    ex = ctx.run("R4", "show flow exporter TOPTALK-EXP")
+    ctx.ok("192.168.250.10" in ex and "9995" in ex and re.search(r"(?i)ipfix", ex), "Ex. 1 : exporteur IPFIX vers 192.168.250.10:9995")
+    rec = ctx.run("R4", "show flow record TOPTALK-REC")
+    ctx.ok(all(k in rec for k in ("ipv4 source address", "ipv4 destination address", "transport destination-port", "counter bytes long", "counter packets long")),
+           "Ex. 1 : record TOPTALK-REC (3 clés, 2 compteurs long)")
+    ctx.ok(re.search(r"NETCORP-MON.*?direction:\s*Input", ctx.run("R4", "show flow interface GigabitEthernet1"), re.S), "C1 : NETCORP-MON toujours en place")
+    s1 = ctx.run("SW1", "show monitor session 1")
+    ctx.ok(re.search(r"Source VLANs\s*:\s*\n?\s*Both\s*:\s*10", s1) and re.search(r"Destination Ports\s*:\s*Et0/3", s1), "Ex. 2 : SW1 session 1 = VLAN 10 (both) → Et0/3",
+           "no monitor session 1 source interface … puis monitor session 1 source vlan 10 both")
+    ctx.ok(re.search(r"Dest RSPAN VLAN\s*:\s*900", ctx.run("SW1", "show monitor session 2")), "C1 : RSPAN de SW1 intact")
+    for sw in ("SW1", "SW2"):
+        lg = ctx.run(sw, "show logging")
+        ctx.ok(re.search(r"Trap logging: level warnings", lg), f"Ex. 3 : {sw} n'envoie que ≤ warnings (4)", "logging trap warnings")
+        ctx.ok(re.search(r"Buffer logging:\s+level debugging", lg), f"Ex. 3 : {sw} tampon local toujours au niveau 7")
+        ctx.ok(re.search(r"Logging Source-Interface:.*?\n\s*Vlan99", lg, re.S) or "Vlan99" in ctx.run(sw, "show running-config | include logging source"), f"Ex. 3 : {sw} source Vlan99")
+    for r in ("R1", "R4"):
+        run = ctx.run(r, "show running-config | include snmp-server")
+        ctx.ok("location NetCorp-HQ" in run and "contact noc@netcorp.example" in run, f"Ex. 4 : {r} location/contact")
+        ctx.ok("enable traps ospf" in run, f"Ex. 4 : {r} traps OSPF")
+        ctx.ok(not re.search(r"community \S+ RW", run), f"C3 : {r} sans communauté RW")
+    ctx.ok(re.search(r"Latest operation return code:\s*OK", ctx.run("R4", "show ip sla statistics 10")), "Ex. 5 : opération 10 (ICMP vers R6, source Gi3) en succès")
+    ctx.ok(re.search(r"Reachability is Up", ctx.run("R4", "show track 10")), "Ex. 5 : track 10 Up")
+    routes = ctx.run("R4", "show running-config | include ^ip route 0.0.0.0")
+    ctx.ok(re.search(r"10\.4\.6\.6 250 track 10", routes), "Ex. 5 : route de secours via 10.4.6.6 liée à track 10")
+    ctx.ok(re.search(r"10\.4\.5\.5.*track 1\b", routes) and "10.4.5.5" in ctx.run("R4", "show ip route 0.0.0.0"), "C1 : route principale (track 1) inchangée et active")
+    ctx.ok("No matching debug flags" in ctx.run("R1", "show debugging") or not re.search(r"debugging is on", ctx.run("R1", "show debugging")), "C2 : aucun debug actif sur R1")
+
+
 CHECKS = [
     (1, "Connectivité de base et toolbox", l1_base),
     (1, "Syslog et SNMP", l1_syslog_snmp),
     (2, "Flexible NetFlow", l2_netflow),
     (2, "SPAN, RSPAN et ERSPAN", l2_span),
     (2, "IP SLA et suivi", l2_ipsla),
+    (4, "Lab chronométré : mesures supplémentaires pour le NOC", l4_exam),
 ]

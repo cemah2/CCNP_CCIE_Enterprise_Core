@@ -2,6 +2,7 @@
 # Lab Open vSwitch du chapitre 27 — à lancer sur la toolbox (Ubuntu), avec sudo.
 #   sudo ./ovs-lab.sh up        construit le lab (bridge OVS + 4 espaces de noms réseau)
 #   sudo ./ovs-lab.sh check     teste les pings attendus
+#   sudo ./ovs-lab.sh exam      vérifie le lab chronométré du README (§14)
 #   sudo ./ovs-lab.sh break T1  injecte une panne (T1 à T4)
 #   sudo ./ovs-lab.sh reveal T1 affiche la panne (spoiler)
 #   sudo ./ovs-lab.sh down      supprime tout
@@ -53,7 +54,8 @@ up() {
 }
 
 down() {
-  for n in h1 h2 h3 r1; do ip netns del "$n" 2>/dev/null || true; done
+  for n in h1 h2 h3 h4 r1; do ip netns del "$n" 2>/dev/null || true; done
+  docker rm -f c1 >/dev/null 2>&1 || true
   ovs-vsctl --if-exists del-br "$BR"
   echo "Lab OVS supprimé."
 }
@@ -75,6 +77,22 @@ check() {
   echo "Score : $good/$total"
 }
 
+exam() {
+  local good=0 total=0
+  e() { total=$((total + 1)); if eval "$2" >/dev/null 2>&1; then good=$((good + 1)); echo "  ✔ $1"; else echo "  ✘ $1"; fi; }
+  e "Ex. 1 : h4 existe, port h4-p en tag=30"            "[[ \$(ovs-vsctl get port h4-p tag) == 30 ]]"
+  e "Ex. 1 : h4 = 172.16.30.11/24"                        "ip -n h4 addr show h4-eth0 | grep -q '172.16.30.11/24'"
+  e "Ex. 2 : trunk r1-p autorise 10,20,30"                "[[ \$(ovs-vsctl get port r1-p trunks | tr -d '[] ') == 10,20,30 ]]"
+  e "Ex. 2 : r1-eth0.30 = 172.16.30.254"                  "ip -n r1 addr show r1-eth0.30 | grep -q '172.16.30.254/24'"
+  e "Ex. 2 : h4 → h1 routé par r1"                        "ping_ok h4 172.16.10.11"
+  e "Ex. 3 : h3 ne joint plus h4 (flux OpenFlow drop)"     "! ping_ok h3 172.16.30.11"
+  e "Ex. 3 : h1 joint toujours h4"                        "ping_ok h1 172.16.30.11"
+  e "Ex. 4 : miroir m-exam vers mon0"                     "ovs-vsctl list mirror | grep -q 'name.*m-exam' && ovs-vsctl list-ports br-lab | grep -qx mon0"
+  e "Ex. 5 : conteneur c1 joignable depuis h2 (VLAN 10)"  "ping_ok h2 172.16.10.21"
+  e "C2 : h1, h2, h3 toujours corrects"                   "ping_ok h1 172.16.10.12 && ping_ok h1 172.16.20.11"
+  echo "Score examen : $good/$total"
+}
+
 # Pannes encodées pour ne pas les lire par hasard (reveal pour les voir)
 declare -A FAULT=(
   [T1]="b3ZzLXZzY3RsIHNldCBwb3J0IGgyLXAgdGFnPTIw"
@@ -87,6 +105,7 @@ case "${1:-}" in
   up) need_root; need_ovs; up ;;
   down) need_root; need_ovs; down ;;
   check) need_root; check ;;
+  exam) need_root; need_ovs; exam ;;
   break) need_root; need_ovs; f=${FAULT[${2:-}]:-}; [[ -n $f ]] || { echo "Ticket inconnu (T1 à T4)"; exit 1; }
          bash -c "$(base64 -d <<<"$f")"; echo "Panne ${2} injectée. Lis l'énoncé dans le README et dépanne !" ;;
   reveal) f=${FAULT[${2:-}]:-}; [[ -n $f ]] || { echo "Ticket inconnu (T1 à T4)"; exit 1; }; base64 -d <<<"$f"; echo ;;

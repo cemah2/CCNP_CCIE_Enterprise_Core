@@ -1,0 +1,209 @@
+# QCM — Chapitre 22 : Enterprise Network Architecture
+version: 1
+chapitre: 22
+domaine: 1
+questions:
+- id: C22Q01
+  question: "Quel est le rôle principal de chaque couche du modèle hiérarchique ?"
+  choix:
+  - "Accès : raccordement des terminaux (PoE, QoS, sécurité de port) ; distribution : agrégation, frontière L2/L3, politiques, résumé ; cœur : transport rapide et résilient, sans politique"
+  - "Accès : routage inter-VLAN ; distribution : terminaux ; cœur : NAT"
+  - Les trois couches font la même chose à des échelles différentes
+  - "Accès : Internet ; distribution : serveurs ; cœur : Wi-Fi"
+  reponses: [0]
+  explication: "Le cœur doit rester simple : pas d'ACL, pas de NAT, pas de politique complexe ; sa seule mission est de transporter vite et sans interruption."
+  livre: Hierarchical LAN Design Model, p. 624-629
+- id: C22Q02
+  question: "Quand choisit-on un design à deux niveaux (cœur replié) plutôt qu'à trois niveaux ?"
+  choix:
+  - Toujours, il est plus performant
+  - "Pour un site de taille modeste (un bâtiment, quelques switchs d'accès) : la distribution assure aussi le rôle de cœur ; le trois niveaux s'impose quand plusieurs blocs de distribution doivent être interconnectés"
+  - Uniquement en datacenter
+  - Quand il n'y a pas de FHRP
+  reponses: [1]
+  explication: "Le cœur dédié évite le maillage complet entre blocs de distribution (n×(n−1)/2 liens)."
+  livre: Two-Tier / Three-Tier Design, p. 632-634
+- id: C22Q03
+  question: "Dans un accès de couche 2 (STP), pourquoi faut-il aligner la racine STP d'un VLAN et le routeur HSRP actif de ce VLAN sur le même switch de distribution ?"
+  choix:
+  - Parce que HSRP l'exige
+  - Pour que le chemin L2 du poste vers sa passerelle soit direct ; sinon le trafic entre par la racine et ressort par l'actif via le lien inter-distribution, un saut et un lien de plus
+  - Pour réduire le nombre de VLAN
+  - Pour accélérer la convergence STP
+  reponses: [1]
+  explication: "Même logique pour le VLAN 20 sur l'autre distribution : partage de charge par VLAN (Lab 1.1, tickets T1/T2)."
+  livre: Layer 2 Access Layer (STP Based), p. 634-636
+- id: C22Q04
+  question: "Quel est le principal inconvénient d'un accès L2 avec des VLAN étendus sur plusieurs switchs d'accès ?"
+  choix:
+  - Les postes ne peuvent pas être dans le même VLAN
+  - "STP bloque un uplink sur deux par VLAN : la moitié de la capacité est inutilisée et la convergence dépend de STP ; les boucles L2 restent possibles"
+  - Il faut un FHRP par poste
+  - OSPF ne fonctionne pas
+  reponses: [1]
+  explication: "Avantage : la mobilité des hôtes dans le VLAN entre switchs d'accès. C'est ce que SD-Access retrouve sans STP grâce à l'overlay."
+  livre: Layer 2 Access Layer (STP Based), p. 634-636
+- id: C22Q05
+  question: "Quels avantages apporte l'accès routé (couche 3 jusqu'à l'accès) ? (Choisir deux réponses.)"
+  choix:
+  - Tous les uplinks sont actifs (ECMP) et la convergence est celle de l'IGP (avec BFD, sub-seconde)
+  - "Plus besoin de FHRP : la passerelle est la SVI du switch d'accès"
+  - Un VLAN peut s'étendre librement entre switchs d'accès
+  - Le switch d'accès n'a plus besoin de licence de routage
+  reponses: [0, 1]
+  explication: "L'inconvénient : un VLAN (et son sous-réseau) est confiné à un switch d'accès ; il faut des switchs d'accès capables de routage."
+  livre: Layer 3 Access Layer (Routed Access), p. 636-637
+- id: C22Q06
+  question: "Qu'est-ce que le « simplified campus design » ?"
+  choix:
+  - Un campus sans distribution
+  - "L'usage de switchs virtuels (StackWise, VSS, StackWise Virtual) : deux châssis forment un seul switch logique, les uplinks deviennent des EtherChannels multi-châssis, plus de STP bloquant ni de FHRP"
+  - Un campus entièrement sans fil
+  - Un seul VLAN pour tout le site
+  reponses: [1]
+  explication: "L'accès voit une seule distribution ; la redondance est portée par l'EtherChannel (MEC). Le plan de contrôle est unique."
+  livre: Simplified Campus Design, p. 637-640
+- id: C22Q07
+  question: "Quelle différence y a-t-il entre SSO et NSF ?"
+  choix:
+  - Aucune
+  - SSO synchronise l'état entre deux processeurs de routage pour un basculement sans perte de session ; NSF permet au plan de données de continuer à commuter pendant que le plan de contrôle redémarre ou bascule
+  - NSF concerne le Wi-Fi
+  - SSO ne fonctionne qu'avec BGP
+  reponses: [1]
+  explication: "SSO sans NSF : les routes seraient réapprises avec coupure. SSO + NSF + GR ou NSR : aucune interruption visible."
+  livre: SSO and NSF, p. 630-631
+- id: C22Q08
+  question: "Quelle différence y a-t-il entre Graceful Restart (GR) et Non-Stop Routing (NSR) ?"
+  choix:
+  - GR demande l'aide des voisins (helpers), qui conservent les routes pendant la période de grâce signalée ; NSR synchronise l'état du protocole en interne entre les deux RP, sans que les voisins s'en aperçoivent
+  - NSR nécessite des voisins compatibles, GR non
+  - GR est plus récent
+  - Les deux sont identiques
+  reponses: [0]
+  explication: "NSR coûte plus de ressources mais fonctionne avec n'importe quel voisin ; GR dépend du support du voisin (IETF ou Cisco)."
+  livre: SSO/NSF with GR / with NSR, p. 631
+- id: C22Q09
+  question: "Un routeur à un seul processeur (simplex) configure « nsf ietf » sous OSPF. Que peut-il faire ?"
+  choix:
+  - Redémarrer sans perte grâce au SSO
+  - Jouer le rôle de helper (assistant) pour un voisin qui redémarre gracieusement ; lui-même ne peut pas faire de SSO
+  - Rien, la commande est refusée
+  - Activer le NSR
+  reponses: [1]
+  explication: "« show redundancy » montre « Hardware Mode = Simplex ». Le helper garde les routes du voisin pendant la grace period (Lab 2.4)."
+  livre: SSO/NSF with GR, p. 631
+- id: C22Q10
+  question: "Quelles techniques réduisent le temps de détection d'une panne dans un design hautement disponible ? (Choisir deux réponses.)"
+  choix:
+  - BFD (détection en centaines de ms, indépendante du protocole de routage)
+  - Timers FHRP en millisecondes et suivi d'objets
+  - Augmenter le Dead timer OSPF
+  - Désactiver la préemption
+  reponses: [0, 1]
+  explication: "BFD (UDP 3784, 3 × 100 ms) notifie OSPF/EIGRP/BGP/HSRP ; le suivi d'objet fait réagir HSRP à une panne en amont."
+  livre: High Availability Network Design, p. 629-630
+- id: C22Q11
+  question: "Pourquoi résumer les préfixes d'un bloc de distribution vers le cœur ?"
+  choix:
+  - Pour chiffrer le trafic
+  - Pour réduire la taille des tables du cœur et confiner les changements de topologie (un lien d'accès qui bat ne déclenche pas de SPF dans tout le campus)
+  - Pour forcer le trafic par un seul ABR
+  - Pour activer le NSF
+  reponses: [1]
+  explication: "Le résumé doit être configuré sur chaque ABR du bloc, sinon les /24 de l'autre attirent le trafic (Lab 2.2)."
+  livre: Distribution Layer, p. 627-628
+- id: C22Q12
+  question: "Examinez l'extrait pris sur un switch d'accès. Quel design est-ce, et quel en est le coût ?"
+  extrait: |
+    Interface           Role Sts Cost      Prio.Nbr Type
+    Et0/0               Root FWD 2000000   128.1    P2p
+    Et0/1               Altn BLK 2000000   128.2    P2p
+  choix:
+  - "Accès routé : les deux uplinks sont actifs"
+  - "Accès L2 (STP) : un uplink est bloqué pour ce VLAN, la moitié de la capacité montante est inutilisée"
+  - "Campus simplifié : le port Altn est un membre d'EtherChannel"
+  - "Design fabric : Et0/1 est un lien d'overlay"
+  reponses: [1]
+  explication: "En accès routé on verrait deux routes ECMP dans « show ip route » ; en campus simplifié, un Port-channel vers un seul voisin logique."
+  livre: Layer 2 Access Layer (STP Based), p. 634-636
+- id: C22Q13
+  question: "Quel composant d'un design SD-Access remplace la combinaison STP + FHRP de l'accès traditionnel ?"
+  choix:
+  - Un underlay routé (IS-IS/OSPF) plus un overlay LISP/VXLAN avec passerelle anycast sur chaque nœud de bordure d'accès (edge)
+  - Un VLAN unique
+  - Le NAT
+  - Le VTP
+  reponses: [0]
+  explication: "La mobilité L2 est fournie par l'overlay sans boucle ; détails au chapitre 23."
+  livre: Software-Defined Access (SD-Access) Design, p. 640-641
+- id: C22Q14
+  question: "Dans un design à trois niveaux, pourquoi le cœur ne doit-il porter aucune politique (ACL, QoS complexe, NAT) ?"
+  choix:
+  - Parce que le matériel ne le permet pas
+  - "Pour maximiser la vitesse et la disponibilité : toute fonction ajoutée au cœur est un point de latence et de panne pour l'ensemble du campus ; les politiques appartiennent à la distribution et à l'accès"
+  - Parce que le cœur est en couche 2
+  - Pour économiser des licences
+  reponses: [1]
+  explication: "Principe « keep the core simple » : routage rapide, redondance, résumés reçus, c'est tout."
+  livre: Core Layer, p. 628-629
+- id: C22Q15
+  question: "Quel est l'intérêt d'un lien direct entre les deux switchs de distribution d'un bloc en accès L2 ?"
+  choix:
+  - Aucun, il crée une boucle
+  - "Il porte le trafic entre racine STP et HSRP actif quand ils sont désalignés, et surtout il évite une boucle de routage/isolation si un uplink d'accès tombe : sans lui, un hôte pourrait n'avoir qu'un chemin vers le standby"
+  - Il remplace les uplinks d'accès
+  - Il sert uniquement au trafic de gestion
+  reponses: [1]
+  explication: "En accès routé, le lien inter-distribution devient un lien routé de secours pour le trafic du bloc."
+  livre: Layer 2 Access Layer / Distribution Layer, p. 627-636
+- id: C22Q16
+  question: "Quelle affirmation sur BFD est exacte ?"
+  choix:
+  - BFD remplace OSPF
+  - BFD est un protocole léger de détection de voisin (UDP 3784, intervalles de l'ordre de 100 ms) auquel les protocoles de routage s'abonnent (« ip ospf bfd ») pour être prévenus en quelques centaines de ms
+  - BFD ne fonctionne que sur les liens série
+  - BFD nécessite un seul côté configuré
+  reponses: [1]
+  explication: "« bfd interval 100 min_rx 100 multiplier 3 » des deux côtés + abonnement du protocole. Le mode écho est utilisé par défaut sur IOS."
+  livre: High Availability Technologies, p. 630
+- id: C22Q17
+  question: "Dans un design en accès routé, où se trouve la frontière de diffusion (broadcast domain) d'un VLAN utilisateur ?"
+  choix:
+  - Sur le cœur
+  - "Sur le switch d'accès lui-même : le VLAN et son sous-réseau ne dépassent pas ce switch, la passerelle est sa SVI"
+  - Sur les deux switchs de distribution
+  - Nulle part, il n'y a plus de VLAN
+  reponses: [1]
+  explication: "Conséquence : un poste qui change de switch d'accès change de sous-réseau (sauf overlay SD-Access)."
+  livre: Layer 3 Access Layer (Routed Access), p. 636-637
+- id: C22Q18
+  question: "Quelles sont les technologies de « switch virtuel » citées pour le campus simplifié ?"
+  choix:
+  - VSS, StackWise, StackWise Virtual
+  - VTP, DTP, PAgP
+  - HSRP, VRRP, GLBP
+  - VXLAN, LISP, GRE
+  reponses: [0]
+  explication: "Deux châssis (VSS/StackWise Virtual) ou plusieurs switchs empilés (StackWise) apparaissent comme un seul équipement : un plan de contrôle, des MEC vers l'accès."
+  livre: Simplified Campus Design, p. 637-640
+- id: C22Q19
+  question: "Pourquoi un switch d'accès en design L2 ne devrait-il jamais devenir racine STP ?"
+  choix:
+  - Parce qu'il n'a pas assez de ports
+  - "Parce que l'arbre serait centré sur l'accès : les uplinks de distribution se bloqueraient à des endroits imprévisibles et le trafic inter-VLAN ferait des détours ; d'où Root Guard sur les ports de distribution"
+  - Parce que les switchs d'accès ne supportent pas STP
+  - Parce que cela désactive HSRP
+  reponses: [1]
+  explication: "Placement du root sur la distribution (priorités explicites) + Root Guard vers l'accès : les chapitres 3 et 22 se rejoignent."
+  livre: Layer 2 Access Layer (STP Based), p. 634-636
+- id: C22Q20
+  question: "Un ABR d'un bloc de distribution tombe. Grâce à quel mécanisme le cœur continue-t-il de joindre le bloc sans changement de ses routes résumées ?"
+  choix:
+  - Le NAT
+  - "Le second ABR annonce le même résumé : le cœur garde la route (ECMP → un seul chemin), seule la métrique ou le next-hop change ; les changements intra-bloc restent invisibles"
+  - STP reconverge
+  - Le résumé est stocké en mémoire flash
+  reponses: [1]
+  explication: "Résumé identique sur les deux ABR = redondance et stabilité : c'est l'objectif du Lab 2.2 et du défi D1."
+  livre: Distribution Layer / Layer 3 Access, p. 627-637

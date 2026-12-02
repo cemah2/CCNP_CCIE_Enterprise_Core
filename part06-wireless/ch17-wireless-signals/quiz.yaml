@@ -1,0 +1,205 @@
+# QCM — Chapitre 17 : Wireless Signals and Modulation
+version: 1
+chapitre: 17
+domaine: 1
+questions:
+- id: C17Q01
+  question: "Quelles bandes de fréquences le Wi-Fi utilise-t-il et combien de canaux non chevauchants compte la bande 2,4 GHz ?"
+  choix:
+  - 900 MHz et 2,4 GHz ; 11 canaux non chevauchants
+  - "2,4 GHz (canaux 1-13/14, espacés de 5 MHz, larges de 22 MHz : 3 non chevauchants, 1/6/11), 5 GHz (U-NII-1 à 4, canaux de 20 MHz non chevauchants) et 6 GHz (Wi-Fi 6E)"
+  - 5 GHz seulement
+  - 2,4 GHz avec 13 canaux non chevauchants
+  reponses: [1]
+  explication: "En 5 GHz les canaux de 20 MHz ne se chevauchent pas, et se regroupent en 40/80/160 MHz."
+  livre: Understanding Basic Wireless Theory / Frequency, p. 512-519
+- id: C17Q02
+  question: "Quelle relation lie fréquence et longueur d'onde ?"
+  choix:
+  - Elles sont proportionnelles
+  - "Inversement proportionnelles : λ = c / f ; 2,4 GHz ≈ 12,5 cm, 5 GHz ≈ 6 cm, d'où des antennes plus petites et une portée moindre à puissance égale en 5 GHz"
+  - Elles sont indépendantes
+  - λ = f × c
+  reponses: [1]
+  explication: "La perte en espace libre augmente avec la fréquence (FSPL)."
+  livre: Measuring Wavelength, p. 519-520
+- id: C17Q03
+  question: "Quelles sont les trois lois du dB à connaître ?"
+  choix:
+  - +1 dB = ×2 ; +5 dB = ×5 ; +20 dB = ×100
+  - 0 dB = puissances égales ; +3 dB = ×2 (−3 dB = ÷2) ; +10 dB = ×10 (−10 dB = ÷10)
+  - +3 dB = ×3 ; +10 dB = ×100
+  - +6 dB = ×10
+  reponses: [1]
+  explication: "On décompose tout gain en ×2 et ×10 : 5 mW → 200 mW = ×40 = ×10 ×2 ×2 = 10 + 3 + 3 = 16 dB."
+  livre: Understanding RF Power and dB / Important dB Laws, p. 520-524
+- id: C17Q04
+  question: "Que vaut 100 mW en dBm, et −3 dBm en mW ?"
+  choix:
+  - 100 dBm ; 0,3 mW
+  - 20 dBm (1 mW = 0 dBm, ×100 = +20 dB) ; 0,5 mW
+  - 10 dBm ; 0,5 mW
+  - 20 dBm ; 3 mW
+  reponses: [1]
+  explication: "dBm = dB par rapport à 1 mW. Repères : 1 mW = 0, 2 mW = 3, 10 mW = 10, 50 mW = 17, 100 mW = 20, 200 mW = 23 dBm."
+  livre: "Comparing Power Against a Reference: dBm, p. 524-525"
+- id: C17Q05
+  question: "Un émetteur de 20 dBm, un câble de 2 dB de perte et une antenne de 5 dBi : quelle est l'EIRP ?"
+  choix:
+  - 27 dBm
+  - 23 dBm (20 − 2 + 5)
+  - 13 dBm
+  - 17 dBm
+  reponses: [1]
+  explication: "EIRP = puissance émetteur − pertes câble + gain d'antenne, en dBm. Les régulateurs limitent l'EIRP, pas la puissance de l'émetteur seul."
+  livre: Measuring Power Changes Along the Signal Path, p. 525-527
+- id: C17Q06
+  question: "Que signifie dBi ?"
+  choix:
+  - Décibels par rapport à 1 mW
+  - "Gain d'une antenne par rapport à une antenne isotrope théorique (rayonnant également dans toutes les directions) : une antenne ne crée pas de puissance, elle la concentre"
+  - Décibels d'isolation
+  - Perte d'insertion
+  reponses: [1]
+  explication: "Plus le gain est élevé, plus le faisceau est étroit (parabole : 20-30 dBi, dipôle : 2 dBi)."
+  livre: Measuring Power Changes Along the Signal Path, p. 525-527
+- id: C17Q07
+  question: "Qu'est-ce que la perte en espace libre (FSPL) et comment varie-t-elle ?"
+  choix:
+  - Une perte due aux obstacles
+  - "L'atténuation naturelle d'une onde qui s'étale en sphère : elle croît de 6 dB à chaque doublement de distance et augmente avec la fréquence (≈ 6-7 dB de plus en 5 GHz qu'en 2,4 GHz à distance égale)"
+  - Une perte constante de 3 dB
+  - Elle diminue avec la fréquence
+  reponses: [1]
+  explication: "FSPL(dB) = 20 log10(d) + 20 log10(f) + 32,44 (d en km, f en MHz)."
+  livre: Free Space Path Loss, p. 527-529
+- id: C17Q08
+  question: "Que représentent le RSSI, le niveau de bruit et le SNR ?"
+  choix:
+  - Le RSSI est le débit ; le SNR la portée
+  - "RSSI = puissance reçue (dBm, ex. −54) ; bruit = niveau des signaux parasites (ex. −90 dBm) ; SNR = RSSI − bruit en dB (36 dB) : plus il est élevé, plus la modulation peut être complexe et le débit élevé"
+  - Le SNR s'exprime en dBm
+  - Le bruit est toujours −100 dBm
+  reponses: [1]
+  explication: "Un SNR de 25 dB ou plus est souhaitable pour les débits élevés ; la sensibilité du récepteur (ex. −82 dBm) est le RSSI minimal pour décoder."
+  livre: Understanding Power Levels at the Receiver, p. 529-531
+- id: C17Q09
+  question: "Deux mesures : (−54 dBm, bruit −90) et (−54 dBm, bruit −65). Laquelle offre le meilleur débit et pourquoi ?"
+  choix:
+  - La seconde, le bruit est plus fort donc le signal est plus clair
+  - "La première : SNR 36 dB contre 11 dB ; un même RSSI ne garantit rien si le plancher de bruit monte (interférences)"
+  - Les deux sont identiques puisque le RSSI est le même
+  - Aucune, −54 dBm est trop faible
+  reponses: [1]
+  explication: "C'est la raison des analyseurs de spectre et de la surveillance du bruit par l'AP (CleanAir)."
+  livre: Understanding Power Levels at the Receiver, p. 529-531
+- id: C17Q10
+  question: "Quelle différence y a-t-il entre DSSS et OFDM ?"
+  choix:
+  - DSSS est utilisé en 5 GHz
+  - DSSS (802.11b) étale le signal sur 22 MHz avec un code (Barker, CCK) ; OFDM (802.11a/g/n/ac/ax) découpe le canal en sous-porteuses orthogonales modulées en parallèle, bien plus efficace
+  - OFDM est plus ancien
+  - Aucune
+  reponses: [1]
+  explication: "802.11ax utilise OFDMA : les sous-porteuses sont réparties entre plusieurs clients (unités de ressources)."
+  livre: Carrying Data Over an RF Signal, p. 531-533
+- id: C17Q11
+  question: "Que permet une modulation plus complexe comme 256-QAM ou 1024-QAM ?"
+  choix:
+  - Une portée plus grande
+  - Plus de bits par symbole (8 et 10) donc un débit plus élevé, au prix d'un SNR nettement plus élevé requis ; l'AP et le client adaptent dynamiquement la modulation (MCS) au SNR
+  - Moins d'interférences
+  - Un canal plus large
+  reponses: [1]
+  explication: "QAM combine amplitude et phase ; BPSK/QPSK (1-2 bits) survivent à un SNR faible."
+  livre: Carrying Data Over an RF Signal, p. 531-533
+- id: C17Q12
+  question: "Associez correctement les amendements 802.11 et leurs caractéristiques."
+  choix:
+  - "802.11b : 2,4 GHz, 11 Mb/s, DSSS · 802.11a : 5 GHz, 54 Mb/s, OFDM · 802.11g : 2,4 GHz, 54 Mb/s · 802.11n (Wi-Fi 4) : 2,4 et 5 GHz, MIMO, 40 MHz, 600 Mb/s · 802.11ac (Wi-Fi 5) : 5 GHz, 80/160 MHz, MU-MIMO descendant, 6,9 Gb/s · 802.11ax (Wi-Fi 6/6E) : 2,4/5/6 GHz, OFDMA, 1024-QAM, MU-MIMO montant"
+  - "802.11a : 2,4 GHz ; 802.11b : 5 GHz"
+  - 802.11ac fonctionne en 2,4 GHz
+  - 802.11n n'a pas de MIMO
+  reponses: [0]
+  explication: "Un AP reste compatible avec les anciens clients de la même bande (au prix d'un débit global réduit)."
+  livre: Maintaining AP–Client Compatibility, p. 533-535
+- id: C17Q13
+  question: "Que signifie la notation 4×4:3 pour un AP ?"
+  choix:
+  - 4 antennes, 4 radios, 3 bandes
+  - 4 chaînes d'émission, 4 chaînes de réception, 3 flux spatiaux au maximum
+  - 4 clients, 3 canaux
+  - 4 dBi par antenne
+  reponses: [1]
+  explication: "Le nombre de flux utilisés est le minimum entre AP et client (un client 2×2:2 n'utilise que 2 flux)."
+  livre: Using Multiple Radios, p. 535-538
+- id: C17Q14
+  question: "Quelles techniques multi-antennes apportent quoi ? (Choisir trois réponses.)"
+  choix:
+  - "Multiplexage spatial : plusieurs flux de données simultanés sur le même canal, débit multiplié"
+  - "Beamforming (TxBF) : phases ajustées pour concentrer le signal vers le client"
+  - "MRC (Maximal Ratio Combining) : combinaison des copies reçues sur plusieurs antennes pour améliorer le SNR en réception"
+  - "Channel bonding : augmentation du nombre d'antennes"
+  reponses: [0, 1, 2]
+  explication: "Le channel bonding élargit le canal (40/80/160 MHz), c'est indépendant des antennes."
+  livre: Using Multiple Radios, p. 535-538
+- id: C17Q15
+  question: "Quelle différence y a-t-il entre MIMO mono-utilisateur et MU-MIMO ?"
+  choix:
+  - Aucune
+  - "SU-MIMO : plusieurs flux vers UN client à la fois ; MU-MIMO : l'AP sert plusieurs clients simultanément avec des flux distincts (descendant en 802.11ac Wave 2, montant aussi en 802.11ax)"
+  - MU-MIMO fonctionne uniquement en 2,4 GHz
+  - SU-MIMO est plus récent
+  reponses: [1]
+  explication: "OFDMA (802.11ax) répartit les sous-porteuses entre clients ; MU-MIMO répartit les flux spatiaux."
+  livre: Using Multiple Radios, p. 535-538
+- id: C17Q16
+  question: "Quels facteurs maximisent le débit entre un AP et un client ? (Choisir trois réponses.)"
+  choix:
+  - Un SNR élevé (proximité, peu d'interférences) permettant une modulation complexe
+  - Un canal large (40/80 MHz) et le plus grand nombre de flux spatiaux communs
+  - Un intervalle de garde court et l'agrégation de trames
+  - Un nombre maximal de clients sur le même canal
+  reponses: [0, 1, 2]
+  explication: "Le canal est partagé : chaque client supplémentaire divise le temps d'antenne. Les débits annoncés sont des maxima théoriques."
+  livre: Maximizing the AP–Client Throughput, p. 538-539
+- id: C17Q17
+  question: "Pourquoi n'utilise-t-on pas des canaux de 160 MHz partout dans un bâtiment dense ?"
+  choix:
+  - Parce que c'est interdit
+  - "Seulement deux canaux de 160 MHz tiennent en U-NII-1 à 3 : les AP voisins se gêneraient (interférence co-canal), et chaque client monopoliserait une large bande ; on préfère 20/40 MHz et plus d'AP"
+  - Parce que les clients ne les supportent pas
+  - Parce que la portée augmente trop
+  reponses: [1]
+  explication: "Le Wi-Fi 6E (6 GHz) apporte jusqu'à 7 canaux de 160 MHz supplémentaires, d'où son intérêt."
+  livre: Frequency, p. 512-519
+- id: C17Q18
+  question: "Que se passe-t-il lorsque deux signaux de même fréquence sont en phase ou en opposition de phase ?"
+  choix:
+  - Rien
+  - "En phase, ils s'additionnent (amplitude renforcée) ; en opposition (180°), ils s'annulent : c'est l'origine des trajets multiples destructifs, que MIMO exploite au contraire comme des chemins distincts"
+  - Ils changent de fréquence
+  - Ils se transforment en bruit
+  reponses: [1]
+  explication: "La phase est aussi ce que QPSK/QAM modulent pour porter des bits."
+  livre: Understanding Phase, p. 519-520
+- id: C17Q19
+  question: "Un AP émet 100 mW ; le client reçoit 0,000031623 mW. Quelle est la perte du trajet ?"
+  choix:
+  - 35 dB
+  - 65 dB (20 dBm − (−45 dBm))
+  - 100 dB
+  - 45 dB
+  reponses: [1]
+  explication: "0,000031623 mW = 10^(−4,5) mW = −45 dBm. On raisonne toujours en dBm pour additionner et soustraire."
+  livre: dBm / Signal Path, p. 524-527
+- id: C17Q20
+  question: "Quelle est la différence entre bande passante (largeur de canal) et débit ?"
+  choix:
+  - Aucune
+  - La largeur de canal (20/40/80/160 MHz) est une ressource spectrale ; le débit dépend en plus de la modulation (SNR), du nombre de flux, du nombre de clients et du temps d'antenne disponible
+  - Le débit est toujours égal à la largeur de canal
+  - La largeur de canal se mesure en Mb/s
+  reponses: [1]
+  explication: "Doubler la largeur double environ le débit maximal mais réduit le nombre de canaux disponibles pour les AP voisins."
+  livre: Maximizing the AP–Client Throughput, p. 538-539

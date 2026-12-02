@@ -1,0 +1,207 @@
+# QCM — Chapitre 9 : Advanced OSPF
+version: 1
+chapitre: 9
+domaine: 3
+questions:
+- id: C09Q01
+  question: "Quelle condition fait d'un routeur OSPF un ABR qui génère des LSA de type 3 ?"
+  choix:
+  - Avoir des interfaces dans au moins deux zones quelconques
+  - Avoir au moins une interface dans la zone 0 et une dans une autre zone
+  - Avoir plus de 50 routes
+  - Être le DR d'un segment
+  reponses: [1]
+  explication: "Deux zones non-backbone ne suffisent pas : sans interface en zone 0, le routeur ne se déclare pas ABR et ne relaie rien entre ses zones (Lab 1.2)."
+  livre: Areas, p. 204-207
+- id: C09Q02
+  question: "Un LSA de type 3 traverse-t-il un ABR sans modification ?"
+  choix:
+  - Oui, il est inondé tel quel dans toutes les zones
+  - Non, l'ABR le régénère en son nom pour chaque zone, en ajoutant son propre coût vers l'ABR d'origine
+  - Non, il est converti en LSA de type 1
+  - Oui, mais seulement vers la zone 0
+  reponses: [1]
+  explication: "Le champ Advertising Router du type 3 est toujours l'ABR de la zone où on le lit, et la métrique cumule le coût de l'ABR jusqu'à l'annonceur précédent."
+  livre: LSA Type 3, p. 213-217
+- id: C09Q03
+  question: "Un routeur uniquement en zone 0 reçoit pour le même préfixe un LSA de type 3 de métrique 21 via un ABR et un autre de métrique 101 via un second ABR. Que fait-il ?"
+  choix:
+  - Il installe les deux (ECMP)
+  - Il installe la route de métrique totale la plus faible (coût vers l'ABR + métrique du LSA)
+  - Il préfère l'ABR au RID le plus élevé
+  - Il attend un LSA de type 1
+  reponses: [1]
+  explication: "Entre routes inter-zones, la comparaison se fait sur la métrique totale. Entre intra et inter, l'intra gagne quelle que soit la métrique."
+  livre: Inter-Area Routes, p. 219-220
+- id: C09Q04
+  question: "R2 est membre des zones 0 et 1. Il connaît 172.17.10.0/24 par un LSA de type 1 (coût 101) et par un LSA de type 3 d'un autre ABR (coût total 21). Quelle route installe-t-il ?"
+  choix:
+  - L'inter-zone à 21, moins chère
+  - "L'intra-zone à 101 : le type de route prime sur la métrique"
+  - Les deux
+  - Aucune, conflit
+  reponses: [1]
+  explication: "Ordre de préférence OSPF : intra-zone (O), puis inter-zone (O IA), puis E1, puis E2. La métrique n'est comparée qu'entre routes du même type."
+  livre: Intra-Area Routes, p. 218-219
+- id: C09Q05
+  question: "Que contient le champ « Link State ID » d'un LSA de type 1 ? Et celui d'un type 2 ?"
+  choix:
+  - "Type 1 : RID de l'émetteur ; type 2 : adresse d'interface du DR sur le segment"
+  - "Type 1 : adresse de l'interface ; type 2 : RID du DR"
+  - "Type 1 : préfixe annoncé ; type 2 : masque"
+  - "Les deux : le RID de l'ABR"
+  reponses: [0]
+  explication: "Le type 2 est émis par le DR et liste les routeurs attachés au segment ; le type 3 porte le préfixe résumé dans son Link State ID."
+  livre: LSA Type 1 / Type 2, p. 210-213
+- id: C09Q06
+  question: "Pourquoi un LSA de type 2 existe-t-il sur un lien Ethernet qui ne relie que deux routeurs ?"
+  choix:
+  - Parce que tout lien génère un type 2
+  - "Parce que le type de réseau est broadcast : un DR est élu même pour deux routeurs ; en point-to-point il n'y aurait pas de type 2"
+  - Parce que l'ABR l'exige
+  - Parce que le lien est en zone 0
+  reponses: [1]
+  explication: "Passer un lien à deux routeurs en point-to-point supprime l'élection, le LSA de type 2 et l'attente Wait."
+  livre: LSA Type 2, p. 213
+- id: C09Q07
+  question: "Que se passe-t-il quand un routeur régénère son LSA de type 1 après la modification d'une interface ?"
+  choix:
+  - Le numéro de séquence augmente de 1 et l'âge repart à 0
+  - Le numéro de séquence repart à 0x80000001
+  - L'âge atteint 3600 et le LSA est supprimé
+  - Rien, seuls les LSA de type 3 ont une séquence
+  reponses: [0]
+  explication: "Les voisins remplacent l'ancien LSA par celui qui a la séquence la plus élevée. Un LSA retiré est inondé avec un âge de 3600 (MaxAge)."
+  livre: LSA Sequences / LSA Age and Flooding, p. 210
+- id: C09Q08
+  question: "Une zone 0 est coupée en deux morceaux reliés par la zone 2. Pourquoi un morceau ne voit-il pas les réseaux de l'autre ?"
+  choix:
+  - Les LSA de type 1 ne traversent pas les zones
+  - Un ABR n'accepte les LSA de type 3 appris de la zone 0 que s'ils arrivent par une interface de la zone 0 ; ceux reçus via une zone non-backbone sont ignorés pour le calcul
+  - La zone 2 filtre automatiquement
+  - Le second morceau n'a pas de DR
+  reponses: [1]
+  explication: "Règle anti-boucle des réseaux discontigus (Lab 2.3). La solution historique est un virtual link ; la bonne pratique est une zone 0 contiguë."
+  livre: Discontiguous Networks, p. 217-218
+- id: C09Q09
+  question: "Quelle commande résume les réseaux de la zone 1 vers les autres zones, et où faut-il la taper ?"
+  choix:
+  - summary-address 172.17.0.0 255.255.0.0, sur tous les routeurs de la zone 1
+  - area 1 range 172.17.0.0 255.255.0.0, sur chaque ABR de la zone 1
+  - area 0 range 172.17.0.0 255.255.0.0, sur le routeur qui possède les réseaux
+  - ip summary-address ospf 1 172.17.0.0/16 sur l'interface
+  reponses: [1]
+  explication: "Le résumé inter-zones se configure sur les ABR, en désignant la zone d'origine des réseaux. summary-address sert aux routes externes (ASBR)."
+  livre: Configuration of Inter-Area Summarization, p. 223-224
+- id: C09Q10
+  question: "Le résumé 172.17.0.0/16 est configuré sur un seul des deux ABR de la zone 1. Que voit un routeur de la zone 0 ?"
+  choix:
+  - Uniquement le /16
+  - "Le /16 de l'ABR configuré ET les /24 de l'autre ABR : le résumé n'apporte rien tant que tous les ABR ne le font pas"
+  - Rien, OSPF refuse les résumés incohérents
+  - Les /24 uniquement, le /16 étant ignoré
+  reponses: [1]
+  explication: "Les /24 plus spécifiques attirent le trafic vers l'ABR non configuré. Les deux ABR doivent avoir le même « area range » (Lab 2.4)."
+  livre: Inter-Area Summarization, p. 222-224
+- id: C09Q11
+  question: "Quelle route un ABR installe-t-il localement quand il annonce un résumé, et pourquoi ?"
+  choix:
+  - Une route vers Null0 (AD 110) pour éviter les boucles sur les destinations du résumé sans route plus spécifique
+  - Une route connectée vers la loopback
+  - Une route statique AD 1
+  - Aucune route
+  reponses: [0]
+  explication: "Comme pour EIGRP (AD 5) ou une statique Null0, c'est la route de rejet. Pour OSPF elle porte l'AD 110."
+  livre: Inter-Area Summarization, p. 222-224
+- id: C09Q12
+  question: "Quelle est la métrique par défaut d'un résumé inter-zones OSPF ?"
+  choix:
+  - La somme des métriques des composants
+  - La plus petite métrique parmi les composants ; elle peut changer quand ce composant disparaît, d'où l'option « cost »
+  - Toujours 1
+  - La plus grande métrique parmi les composants
+  reponses: [1]
+  explication: "Fixer « area N range … cost X » stabilise la métrique annoncée (défi D4)."
+  livre: Summarization Metrics, p. 222-223
+- id: C09Q13
+  question: "Comment empêcher un préfixe d'une zone de sortir vers les autres zones tout en le gardant routable dans sa zone ?"
+  choix:
+  - passive-interface sur l'interface du préfixe
+  - area N range <préfixe> <masque> not-advertise sur le ou les ABR
+  - distribute-list in sur tous les routeurs
+  - Supprimer le préfixe du processus OSPF
+  reponses: [1]
+  explication: "Le LSA de type 3 correspondant n'est pas généré. La route reste intra-zone pour la zone d'origine (Lab 2.5)."
+  livre: Filtering with Summarization, p. 225
+- id: C09Q14
+  question: "Quelle différence y a-t-il entre « area 2 filter-list prefix X in » et « area 0 filter-list prefix X out » sur un ABR ?"
+  choix:
+  - Aucune
+  - La première filtre les LSA de type 3 qui entrent dans la zone 2 (quelle que soit leur origine) ; la seconde filtre ceux qui sortent de la zone 0 vers toutes les autres zones de cet ABR
+  - La première agit sur les LSA de type 1, la seconde sur les type 3
+  - La seconde ne fonctionne que sur un ASBR
+  reponses: [1]
+  explication: "Avec une seule zone non-backbone, le résultat est identique ; avec plusieurs, « area 0 … out » les affecte toutes."
+  livre: Area Filtering, p. 225-227
+- id: C09Q15
+  question: "Une prefix-list « deny 172.17.0.0/16 » sans « le 32 » est utilisée en filter-list. Que se passe-t-il pour 172.17.10.0/24 ?"
+  choix:
+  - Il est filtré car contenu dans le /16
+  - "Il n'est pas filtré : sans « le » ou « ge », la prefix-list ne correspond qu'au préfixe exact /16"
+  - La prefix-list est refusée à la saisie
+  - Il est filtré uniquement s'il est résumé
+  reponses: [1]
+  explication: "Une prefix-list compare la longueur exacte sauf indication contraire. « deny 172.17.0.0/16 le 32 » couvre le /16 et tous ses sous-réseaux."
+  livre: Area Filtering, p. 225-227
+- id: C09Q16
+  question: "Examinez l'extrait pris sur R6 (zone 2) ; R5 est son ABR et le lien R6-R5 coûte 10. Quelle métrique R5 annonçait-il dans son LSA de type 3 pour 172.17.0.0/16 ?"
+  extrait: |
+    O IA     172.17.0.0/16 [110/41] via 10.5.6.5, 00:20:01, Ethernet0/0
+  choix:
+  - 41
+  - 31
+  - 11
+  - 10
+  reponses: [1]
+  explication: "R6 ajoute le coût de son interface de sortie (10) à la métrique du LSA (31). R5 lui-même avait calculé 31 = 10 + 10 + 11."
+  livre: LSA Type 3 / Inter-Area Routes, p. 213-220
+- id: C09Q17
+  question: "Quelles informations suffisent à reconstruire la topologie complète d'une zone ?"
+  choix:
+  - Les LSA de type 3 de la zone
+  - Les LSA de type 1 et 2 de la zone
+  - La table de routage de l'ABR
+  - Les LSA de type 5
+  reponses: [1]
+  explication: "Les type 1 décrivent les routeurs et leurs liens, les type 2 les segments multi-accès. C'est l'entrée de l'algorithme SPF ; les type 3 ne donnent que des préfixes « plats »."
+  livre: Link-State Advertisements, p. 209-213
+- id: C09Q18
+  question: "Quelle commande affiche les LSA de type 3 d'un préfixe donné, dans chaque zone où le routeur est présent ?"
+  choix:
+  - show ip ospf database router <préfixe>
+  - show ip ospf database summary <préfixe>
+  - show ip ospf database network <préfixe>
+  - show ip route <préfixe>
+  reponses: [1]
+  explication: "Sur un ABR, on voit le LSA reçu (zone 0, annonceur = ABR amont) et le LSA régénéré (zone fille, annonceur = lui-même), avec leurs métriques respectives."
+  livre: LSA Type 3, p. 213-217
+- id: C09Q19
+  question: "Qu'affiche un routeur situé dans une zone non-backbone pour les réseaux d'une autre zone non-backbone ?"
+  choix:
+  - Des routes O (intra-zone)
+  - Des routes O IA, apprises par les LSA de type 3 que son ABR régénère à partir de ceux reçus en zone 0
+  - Des routes O E2
+  - "Aucune route : les zones non-backbone ne communiquent pas"
+  reponses: [1]
+  explication: "Tout trafic inter-zones transite par la zone 0 ; le routeur ne connaît que des préfixes et son ABR, pas la topologie distante."
+  livre: OSPF Route Types, p. 207-209
+- id: C09Q20
+  question: "L'Area ID peut s'écrire 1 ou 0.0.0.1. Deux routeurs configurés l'un avec « area 1 », l'autre avec « area 0.0.0.1 », forment-ils une adjacence ?"
+  choix:
+  - Non, les formats doivent être identiques
+  - "Oui : c'est le même identifiant de 32 bits, affiché selon le format saisi"
+  - Oui, mais seulement en zone 0
+  - Non, 0.0.0.1 désigne la zone 16777216
+  reponses: [1]
+  explication: "L'Area ID est un entier 32 bits ; la notation pointée est une convention d'affichage (Lab 1.3)."
+  livre: Area ID, p. 207

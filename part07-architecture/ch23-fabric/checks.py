@@ -40,8 +40,30 @@ def l2_border_vn(ctx):
            "service ipv4 / encapsulation vxlan sur EDGE1, EDGE2 et BORDER1 — si l'image la refuse, ce test reste en échec")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : nouveau host pool CORP, VN GUEST vers l'extérieur sans fuite."""
+    ctx.ping("PC2", "172.16.12.254")
+    site = ctx.run("CP1", "show lisp site")
+    ctx.ok(registered(site, 4099, "172.16.12.0/24"), "Ex. 4 : 172.16.12.0/24 enregistré dans l'instance 4099 par EDGE1",
+           "database-mapping 172.16.12.0/24 locator-set RLOC sous instance-id 4099 d'EDGE1")
+    ctx.ok(ctx.ping("PC2", "172.16.12.254"), "Ex. 4/7 : PC2 → passerelle du nouveau pool à travers la fabric")
+    ctx.ok("172.16.12.0/24" in ctx.run("EDGE2", "show lisp instance-id 4099 ipv4 map-cache"), "Ex. 4 : EDGE2 a résolu 172.16.12.0/24 → RLOC d'EDGE1")
+    b = ctx.run("BORDER1", "show lisp instance-id 4100 ipv4")
+    ctx.ok("vrf GUEST" in b and re.search(r"Proxy-ETR Router \(PETR\):\s+enabled", b), "Ex. 5 : BORDER1 PxTR pour l'instance 4100 (VRF GUEST)")
+    e2 = ctx.run("EDGE2", "show lisp instance-id 4100 ipv4")
+    ctx.ok(re.search(r"Proxy-ETR Router \(PETR\):\s+enabled RLOCs: 10\.255\.255\.13", e2), "Ex. 5 : EDGE2 utilise le PETR 10.255.255.13 pour GUEST", "use-petr 10.255.255.13 sous instance-id 4100 / service ipv4")
+    ctx.ok(ctx.ping("PC3", "198.51.100.1"), "Ex. 5/7 : PC3 (GUEST) → extérieur via le border")
+    ctx.ok(not ctx.ping("PC3", "172.16.10.11", repeat=3, min_rate=1), "Ex. 5/7 : PC3 (GUEST) ne joint toujours pas PC1 (CORP)")
+    for r in ("EDGE1", "EDGE2", "BORDER1"):
+        run = ctx.run(r, "show running-config | include ^ip route vrf|access-list")
+        ctx.ok(not re.search(r"ip route vrf \S+ 172\.16|access-list", run), f"C1 : {r} sans fuite statique inter-VRF ni ACL")
+    ctx.ok("lisp" not in ctx.run("INT1", "show running-config | include router lisp"), "C3 : INT1 reste un nœud intermédiaire (pas de LISP)")
+    ctx.ok(ctx.ping("PC1", "172.16.11.11") and ctx.ping("PC1", "198.51.100.1"), "Régression : CORP intra-fabric et vers l'extérieur fonctionnent")
+
+
 CHECKS = [
     (1, "Underlay IS-IS", l1_underlay),
     (1, "Overlay LISP du VN CORP", l1_overlay_corp),
     (2, "Border, VN GUEST, segmentation et VXLAN", l2_border_vn),
+    (4, "Lab chronométré : nouveau pool, GUEST vers l'extérieur", l4_exam),
 ]

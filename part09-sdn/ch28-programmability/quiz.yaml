@@ -1,0 +1,219 @@
+# QCM — Chapitre 28 : Foundational Network Programmability Concepts
+version: 1
+chapitre: 28
+domaine: 6
+questions:
+- id: C28Q01
+  question: "Quelle différence y a-t-il entre une API nord (northbound) et une API sud (southbound) d'un contrôleur SDN ?"
+  choix:
+  - Le nord parle aux équipements, le sud aux applications
+  - Le nord expose le contrôleur aux applications et aux scripts (REST, intent) ; le sud relie le contrôleur aux équipements (NETCONF, RESTCONF, SSH, SNMP, OpenFlow)
+  - Le nord est toujours en XML
+  - Il n'y a pas de différence
+  reponses: [1]
+  explication: "Exemple : l'API intent de Catalyst Center au nord ; NETCONF/YANG vers les commutateurs au sud."
+  livre: Northbound API / Southbound API, p. 855-856
+- id: C28Q02
+  question: "Quels principes caractérisent une API REST ? (Choisir trois réponses.)"
+  choix:
+  - Architecture client-serveur et interface uniforme (URI = ressource, verbes HTTP)
+  - "Sans état : chaque requête contient tout ce qu'il faut (jeton, authentification)"
+  - Réponses pouvant être mises en cache ; système en couches
+  - Connexion persistante obligatoire et données en XML uniquement
+  reponses: [0, 1, 2]
+  explication: "REST est un style d'architecture, pas un protocole : la plupart des API REST utilisent HTTP(S) et JSON, mais XML est possible."
+  livre: Representational State Transfer (REST) APIs, p. 856-857
+- id: C28Q03
+  question: "Quel verbe HTTP correspond à quelle opération CRUD ?"
+  choix:
+  - POST = Create, GET = Read, PUT/PATCH = Update, DELETE = Delete
+  - GET = Create, POST = Read
+  - PUT = Read, GET = Update
+  - DELETE = Update
+  reponses: [0]
+  explication: "PUT remplace la ressource entière (idempotent) ; PATCH la modifie partiellement ; POST crée un enfant et n'est pas idempotent."
+  livre: REST APIs, p. 856-857
+- id: C28Q04
+  question: "Un appel RESTCONF renvoie HTTP 401. Que signifie ce code et quelle différence avec 403 ?"
+  choix:
+  - 401 = ressource introuvable ; 403 = serveur en panne
+  - 401 = non authentifié (identifiants absents ou faux) ; 403 = authentifié mais non autorisé (par exemple un compte sans privilege 15)
+  - 401 = succès sans contenu
+  - 401 = conflit
+  reponses: [1]
+  explication: "Famille des codes : 2xx succès, 3xx redirection, 4xx erreur client, 5xx erreur serveur."
+  livre: REST APIs / HTTP status codes, p. 857
+- id: C28Q05
+  question: "Que signifient les codes 200, 201 et 204 ?"
+  choix:
+  - 200 = OK avec corps ; 201 = ressource créée ; 204 = succès sans corps de réponse
+  - 200 = créé ; 201 = OK ; 204 = erreur
+  - Tous signifient « OK »
+  - 204 = non autorisé
+  reponses: [0]
+  explication: "Lab 1.3 : PUT de création → 201, PATCH → 204, GET → 200."
+  livre: REST APIs, p. 857
+- id: C28Q06
+  question: "À quoi servent les en-têtes Content-Type et Accept dans une requête REST ?"
+  choix:
+  - À l'authentification
+  - Content-Type décrit le format du corps envoyé ; Accept indique le format souhaité pour la réponse (par exemple application/yang-data+json pour RESTCONF)
+  - À choisir le verbe
+  - À chiffrer la requête
+  reponses: [1]
+  explication: "Oublier Content-Type sur un PUT RESTCONF donne 415 Unsupported Media Type."
+  livre: Introduction to Postman, p. 857-860
+- id: C28Q07
+  question: "Examinez l'extrait. Quel est ce format et que représente-t-il ?"
+  extrait: |
+    {
+      "ietf-interfaces:interface": {
+        "name": "Loopback100",
+        "enabled": true,
+        "ietf-ip:ipv4": {"address": [{"ip": "10.100.100.1", "netmask": "255.255.255.255"}]}
+      }
+    }
+  choix:
+  - XML décrivant une route
+  - "JSON : un objet (accolades) avec des paires clé-valeur, un booléen et une liste (crochets) ; la clé est préfixée du module YANG"
+  - YAML
+  - Un script Python
+  reponses: [1]
+  explication: "En XML, la même donnée utiliserait des balises et un attribut xmlns pour le module."
+  livre: Data Formats (XML and JSON), p. 860-862
+- id: C28Q08
+  question: "Quelles différences y a-t-il entre JSON et XML ? (Choisir deux réponses.)"
+  choix:
+  - JSON est plus compact et lisible ; XML utilise des balises et des espaces de noms
+  - JSON distingue nativement nombres, booléens, listes et objets ; en XML tout est texte structuré par balises
+  - XML ne peut pas représenter des listes
+  - JSON exige un schéma
+  reponses: [0, 1]
+  explication: "RESTCONF accepte les deux ; NETCONF est XML uniquement."
+  livre: Data Formats, p. 860-862
+- id: C28Q09
+  question: "Qu'est-ce que YANG ?"
+  choix:
+  - Un format de données comme JSON
+  - Un langage de modélisation de données (RFC 7950) qui décrit la structure, les types et les contraintes de la configuration et de l'état ; les données elles-mêmes voyagent en XML ou JSON via NETCONF/RESTCONF
+  - Un protocole de transport
+  - Un langage de script
+  reponses: [1]
+  explication: "Modèles standards (IETF ietf-interfaces, OpenConfig) et natifs (Cisco-IOS-XE-native)."
+  livre: YANG Data Models, p. 870-872
+- id: C28Q10
+  question: "Quelle différence y a-t-il entre un modèle YANG natif et un modèle ouvert (IETF, OpenConfig) ?"
+  choix:
+  - Le natif est plus lent
+  - Le natif (Cisco-IOS-XE-native) couvre toutes les fonctions d'une plateforme mais lui est propre ; l'ouvert est portable entre constructeurs mais ne couvre que le commun
+  - L'ouvert ne fonctionne qu'avec RESTCONF
+  - Aucune
+  reponses: [1]
+  explication: "Lab 1.3 : la même Loopback vue par ietf-interfaces et par le modèle natif."
+  livre: YANG Data Models, p. 870-872
+- id: C28Q11
+  question: "Quelles caractéristiques décrivent NETCONF ? (Choisir trois réponses.)"
+  choix:
+  - Transport SSH sur TCP 830, messages XML encadrés par RPC
+  - Opérations get, get-config, edit-config, copy-config, delete-config, lock, unlock, commit, close-session
+  - Datastores running, startup, candidate (si supporté) et échange de capacités par un message hello
+  - Transport HTTPS et données JSON
+  reponses: [0, 1, 2]
+  explication: "RESTCONF (RFC 8040) est l'interface HTTPS/REST des mêmes modèles YANG, en JSON ou XML, sans datastore candidate."
+  livre: NETCONF, p. 872-876
+- id: C28Q12
+  question: "Quelle différence y a-t-il entre get et get-config en NETCONF ?"
+  choix:
+  - Aucune
+  - get-config renvoie la configuration d'un datastore ; get renvoie la configuration ET les données d'état (compteurs, voisins OSPF…)
+  - get écrit la configuration
+  - get-config renvoie les capacités
+  reponses: [1]
+  explication: "Lab 2.1 : le voisin OSPF n'apparaît qu'avec get (modèle Cisco-IOS-XE-ospf-oper)."
+  livre: NETCONF, p. 872-876
+- id: C28Q13
+  question: "Quelle est la forme générale d'une URI RESTCONF sur IOS XE ?"
+  choix:
+  - https://hôte/api/v1/…
+  - https://hôte/restconf/data/<module>:<nœud>/<nœud>=<clé>, par exemple /restconf/data/ietf-interfaces:interfaces/interface=Loopback100
+  - ssh://hôte:830/…
+  - https://hôte/yang/…
+  reponses: [1]
+  explication: "/restconf/data pour les données, /restconf/operations pour les RPC ; /.well-known/host-meta donne la racine."
+  livre: RESTCONF, p. 876-877
+- id: C28Q14
+  question: "Quelles commandes activent NETCONF et RESTCONF sur IOS XE ? (Choisir deux réponses.)"
+  choix:
+  - netconf-yang
+  - restconf, avec ip http secure-server et un compte de privilège 15 (aaa authorization exec local)
+  - snmp-server community
+  - ip ssh version 2 seulement
+  reponses: [0, 1]
+  explication: "Les processus (confd, nginx, dmiauthd…) mettent une à deux minutes à démarrer : show platform software yang-management process."
+  livre: NETCONF / RESTCONF, p. 872-877
+- id: C28Q15
+  question: "Comment un script s'authentifie-t-il auprès de l'API de Catalyst Center ?"
+  choix:
+  - Avec un cookie de session
+  - POST /dna/system/api/v1/auth/token en authentification Basic, qui renvoie un jeton ; les appels suivants portent l'en-tête X-Auth-Token
+  - Avec SNMPv3
+  - Avec une clé SSH
+  reponses: [1]
+  explication: "Les API intent (/dna/intent/api/v1/network-device, …) sont documentées sur DevNet et dans la plateforme (Developer Toolkit)."
+  livre: Cisco DNA Center APIs, p. 862-867
+- id: C28Q16
+  question: "Quelles étapes authentifient un script auprès de SD-WAN Manager (vManage) ?"
+  choix:
+  - Un jeton Basic unique
+  - POST /j_security_check (formulaire) qui renvoie un cookie JSESSIONID, puis GET /dataservice/client/token pour un jeton XSRF utilisé dans les requêtes de modification
+  - SSH sur 830
+  - Une clé API dans l'URL
+  reponses: [1]
+  explication: "Les données sont ensuite sous /dataservice/… (device, device/monitor, template…)."
+  livre: Cisco vManage APIs, p. 867-870
+- id: C28Q17
+  question: "Examinez l'extrait Python. Que fait-il ?"
+  extrait: |
+    import requests
+    r = requests.get(url, auth=("api", "NetCorpApi1"), headers={"Accept": "application/yang-data+json"}, verify=False)
+    print(r.status_code)
+    for itf in r.json()["ietf-interfaces:interfaces"]["interface"]:
+        print(itf["name"], itf.get("description", ""))
+  choix:
+  - Il configure une interface
+  - Il envoie un GET RESTCONF authentifié, affiche le code HTTP, convertit le JSON en dictionnaire et boucle sur la liste des interfaces pour afficher nom et description
+  - Il ouvre une session NETCONF
+  - Il supprime les interfaces
+  reponses: [1]
+  explication: "Éléments de base du livre : import, variables, fonctions, dictionnaires/listes, boucle for, méthode .get() avec valeur par défaut."
+  livre: Basic Python Components and Scripts, p. 882-890
+- id: C28Q18
+  question: "Que signifie « verify=False » dans une requête requests en Python ?"
+  choix:
+  - Désactiver l'authentification
+  - "Ne pas vérifier le certificat TLS du serveur (certificat auto-signé du lab) : acceptable en lab, à proscrire en production"
+  - Ignorer les erreurs HTTP
+  - Désactiver JSON
+  reponses: [1]
+  explication: "Alternative : verify='/chemin/ca.pem' pour faire confiance à l'autorité interne."
+  livre: Basic Python Components and Scripts, p. 882-890
+- id: C28Q19
+  question: "Qu'offrent Cisco DevNet et GitHub au programmeur réseau ? (Choisir deux réponses.)"
+  choix:
+  - "DevNet : documentation d'API, Learning Labs, sandboxes gratuits, exemples de code"
+  - "GitHub : hébergement de dépôts Git, partage et versionnage de code et de modèles YANG (YangModels/yang, CiscoDevNet)"
+  - Un remplacement de la CLI
+  - Une licence IOS
+  reponses: [0, 1]
+  explication: "Commandes Git de base : clone, branch/checkout, add, commit, push, pull."
+  livre: Cisco DevNet / GitHub, p. 877-882
+- id: C28Q20
+  question: "Quels mécanismes sécurisent les API d'un équipement ou d'un contrôleur ? (Choisir trois réponses.)"
+  choix:
+  - "TLS (HTTPS) pour RESTCONF et SSH pour NETCONF : identifiants et données chiffrés"
+  - Authentification (Basic, jeton, OAuth) et autorisation par rôle (privilege 15, RBAC)
+  - Limitation de débit, journalisation des appels, restriction des sources (ACL)
+  - Transmettre le mot de passe dans l'URL pour simplifier
+  reponses: [0, 1, 2]
+  explication: "W1 : en HTTPS, Wireshark ne voit ni l'URI ni les identifiants, seulement la poignée de main TLS."
+  livre: Sécuriser les API (v1.2) / REST APIs, p. 856-860

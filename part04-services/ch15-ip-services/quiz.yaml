@@ -1,0 +1,209 @@
+# QCM — Chapitre 15 : IP Services
+version: 1
+chapitre: 15
+domaine: 3
+questions:
+- id: C15Q01
+  question: "Que représente la strate (stratum) NTP ?"
+  choix:
+  - La précision de l'horloge en millisecondes
+  - "La distance en sauts NTP depuis une horloge de référence : 1 = directement raccordée à une source de temps, 16 = non synchronisé"
+  - Le nombre de clients
+  - La version du protocole
+  reponses: [1]
+  explication: "Un client prend la strate de son serveur + 1. « ntp master 1 » déclare une horloge locale de strate 1 (à réserver aux labs ou aux secours)."
+  livre: Network Time Protocol, p. 420-421
+- id: C15Q02
+  question: "Dans « show ntp associations », que signifient « * » et « reach 377 » ?"
+  choix:
+  - « * » = serveur préféré configuré ; 377 = 377 ms de délai
+  - « * » = source actuellement retenue pour la synchronisation ; 377 (octal) = les 8 derniers échanges ont réussi
+  - « * » = serveur injoignable ; 377 = strate
+  - « * » = pair ; 377 = version
+  reponses: [1]
+  explication: "« ~ » = configuré, « + » = candidat, « x » = falseticker. reach qui décroît = pertes récentes (clé, ACL, routage)."
+  livre: NTP Configuration, p. 421-424
+- id: C15Q03
+  question: "Quelle différence y a-t-il entre « ntp server » et « ntp peer » ?"
+  choix:
+  - Aucune
+  - Avec server, seul le client ajuste son horloge sur le serveur ; avec peer, les deux routeurs peuvent se synchroniser l'un sur l'autre (mode symétrique)
+  - peer est réservé à IPv6
+  - server exige une authentification
+  reponses: [1]
+  explication: "Les pairs servent de secours mutuel entre serveurs de même niveau ; un client reste client."
+  livre: NTP Peers, p. 424-425
+- id: C15Q04
+  question: "Un routeur a deux serveurs NTP : l'un en strate 1, l'autre en strate 2 marqué « prefer ». Lequel est retenu, toutes choses égales par ailleurs ?"
+  choix:
+  - Le serveur de strate 1, toujours
+  - Le serveur marqué prefer, si sa qualité est acceptable ; prefer l'emporte sur la strate pour départager des candidats valides
+  - Celui qui a répondu en premier
+  - Les deux, en moyenne
+  reponses: [1]
+  explication: "Sans prefer, la strate la plus basse (puis délai/dispersion) l'emporte (Lab 1.2)."
+  livre: Stratum Preference, p. 424
+- id: C15Q05
+  question: "Quelles commandes sont nécessaires pour qu'un client NTP n'accepte que des réponses signées ? (Choisir trois réponses.)"
+  choix:
+  - ntp authentication-key <n> md5 <clé>
+  - ntp trusted-key <n>
+  - ntp authenticate
+  - ntp access-group serve-only <acl>
+  reponses: [0, 1, 2]
+  explication: "Plus « ntp server <adresse> key <n> » sur le client. L'access-group est un contrôle d'accès, pas une authentification (Lab 1.6)."
+  livre: NTP Configuration, p. 421-424
+- id: C15Q06
+  question: "Quelle est la principale différence entre NTP et PTP ?"
+  choix:
+  - PTP utilise TCP
+  - PTP (IEEE 1588) vise la précision sub-microseconde grâce à l'horodatage matériel et à une hiérarchie grandmaster / boundary / transparent clocks ; NTP vise la milliseconde
+  - NTP est plus précis
+  - PTP n'a pas de hiérarchie
+  reponses: [1]
+  explication: "PTP est utilisé pour les applications industrielles, financières ou audio/vidéo ; les commandes « ptp clock … » définissent le rôle (ordinary, boundary, transparent)."
+  livre: Precision Time Protocol, p. 425-429
+- id: C15Q07
+  question: "Dans PTP, quel rôle joue une « boundary clock » ?"
+  choix:
+  - Elle est la source de temps de référence du domaine
+  - Elle se synchronise sur le grandmaster en amont et sert de maître aux horloges en aval, segmentant le domaine
+  - Elle corrige le temps de résidence sans se synchroniser
+  - Elle est un simple client final
+  reponses: [1]
+  explication: "La transparent clock, elle, ne fait que compenser son propre délai de traversée ; l'ordinary clock est un esclave (ou le grandmaster)."
+  livre: Precision Time Protocol, p. 425-429
+- id: C15Q08
+  question: "Quels sont les protocoles FHRP et leurs principales caractéristiques ?"
+  choix:
+  - HSRP (Cisco, actif/standby, pas de préemption par défaut), VRRP (standard, maître/backup, préemption par défaut), GLBP (Cisco, plusieurs transmetteurs actifs)
+  - HSRP (standard), VRRP (Cisco), GLBP (standard)
+  - Tous trois répartissent la charge entre routeurs
+  - HSRP et VRRP sont identiques
+  reponses: [0]
+  explication: "Les deux premiers ont un seul routeur qui transmet par groupe ; GLBP distribue plusieurs MAC virtuelles (AVG/AVF)."
+  livre: First-Hop Redundancy Protocol, p. 429-446
+- id: C15Q09
+  question: "Quelle MAC virtuelle HSRP correspond au groupe 10 en version 1 et en version 2 ?"
+  choix:
+  - 0000.0c07.ac0a et 0000.0c9f.f00a
+  - 0000.5e00.010a et 0000.5e00.020a
+  - 0007.b400.0a01 et 0007.b400.0a02
+  - 0000.0c07.ac10 et 0000.0c9f.f010
+  reponses: [0]
+  explication: "v1 : 0000.0C07.ACxx (groupe 0-255) ; v2 : 0000.0C9F.Fxxx (groupe 0-4095). 10 décimal = 0A hexa. VRRP : 0000.5E00.01xx ; GLBP : 0007.B400.xxyy."
+  livre: Hot Standby Router Protocol, p. 432-438
+- id: C15Q10
+  question: "Un routeur HSRP actif avec la priorité 110 suit son uplink avec « decrement 5 ». L'uplink tombe ; le standby a la priorité 100 et preempt. Que se passe-t-il ?"
+  choix:
+  - Le standby devient actif immédiatement
+  - "Rien : 110 − 5 = 105 reste supérieur à 100 ; le trafic est envoyé à un routeur sans uplink"
+  - Le routeur actif passe en état Init
+  - HSRP est désactivé
+  reponses: [1]
+  explication: "Le décrément doit faire passer la priorité SOUS celle du standby (decrement 20 → 90 < 100). Et le standby doit avoir preempt."
+  livre: Object Tracking / HSRP, p. 430-438
+- id: C15Q11
+  question: "Pourquoi la préemption est-elle nécessaire sur le routeur HSRP principal ?"
+  choix:
+  - Pour qu'il devienne actif au démarrage même si un autre routeur l'est déjà, et pour reprendre la main après une panne ; sans preempt, HSRP n'est pas préemptif
+  - Pour accélérer les hellos
+  - Pour partager la charge
+  - Elle est activée par défaut en HSRP
+  reponses: [0]
+  explication: "VRRP préempte par défaut ; HSRP non. On ajoute souvent « preempt delay minimum » pour laisser l'IGP converger avant de reprendre le rôle."
+  livre: Hot Standby Router Protocol, p. 432-438
+- id: C15Q12
+  question: "Quelles sont les adresses et protocoles de transport de HSRPv2 et de VRRP ?"
+  choix:
+  - "HSRPv2 : 224.0.0.102 UDP 1985 ; VRRP : 224.0.0.18 protocole IP 112"
+  - "HSRPv2 : 224.0.0.2 UDP 1985 ; VRRP : 224.0.0.102 UDP 3222"
+  - "Les deux : 224.0.0.18 TCP 112"
+  - "HSRPv2 : 224.0.0.18 ; VRRP : 224.0.0.2"
+  reponses: [0]
+  explication: "HSRPv1 utilise 224.0.0.2 ; GLBP 224.0.0.102 UDP 3222. VRRP n'est pas sur UDP."
+  livre: HSRP / VRRP, p. 432-441
+- id: C15Q13
+  question: "Qu'apporte VRRPv3 par rapport à VRRPv2 ?"
+  choix:
+  - La préemption
+  - Le support d'IPv6 (address-family), des timers en centisecondes et une configuration par famille d'adresses (« fhrp version vrrp v3 »)
+  - L'authentification MD5
+  - Le partage de charge
+  reponses: [1]
+  explication: "VRRPv3 n'a plus d'authentification intégrée (retirée du standard). La syntaxe IOS change : « vrrp 20 address-family ipv4 »."
+  livre: VRRPv3 Configuration, p. 440-441
+- id: C15Q14
+  question: "Dans GLBP, quelle est la différence entre l'AVG et un AVF ?"
+  choix:
+  - L'AVG répond aux requêtes ARP pour l'IP virtuelle en distribuant les MAC virtuelles des AVF ; chaque AVF transmet le trafic reçu sur sa MAC virtuelle
+  - L'AVG transmet tout le trafic, l'AVF est en attente
+  - L'AVF répond aux ARP
+  - Ce sont deux noms du même rôle
+  reponses: [0]
+  explication: "Jusqu'à 4 AVF par groupe ; répartition round-robin, weighted ou host-dependent. Un seul AVG (élu par priorité)."
+  livre: Gateway Load Balancing Protocol, p. 441-446
+- id: C15Q15
+  question: "Examinez l'extrait. Que désigne la colonne « Inside global » pour la seconde ligne ?"
+  extrait: |
+    Pro Inside global      Inside local       Outside local      Outside global
+    --- 203.0.113.80       172.16.10.11       ---                ---
+    icmp 203.0.113.1:3     172.16.20.11:3     198.51.100.1:3     198.51.100.1:3
+  choix:
+  - L'adresse privée de PC2
+  - L'adresse publique (celle de l'interface outside) sous laquelle 172.16.20.11 est vu d'Internet, avec l'identifiant 3 pour distinguer le flux (PAT)
+  - L'adresse du serveur distant
+  - Une adresse de la DMZ
+  reponses: [1]
+  explication: "Inside local = adresse réelle interne ; inside global = sa traduction publique ; outside local/global = le distant vu de l'intérieur/réel (identiques sans NAT outside)."
+  livre: NAT Topology, p. 447-449
+- id: C15Q16
+  question: "Quelles conditions faut-il pour qu'une traduction NAT dynamique soit créée ? (Choisir trois réponses.)"
+  choix:
+  - Le paquet entre par une interface « ip nat inside » et sort par une « ip nat outside »
+  - La source correspond à l'ACL de la règle « ip nat inside source list »
+  - Une adresse (ou un port) est disponible dans le pool ou sur l'interface overload
+  - Le paquet est en TCP
+  reponses: [0, 1, 2]
+  explication: "Oublier « ip nat inside » sur une interface ou une ligne d'ACL = aucune traduction, sans message d'erreur (ticket T4)."
+  livre: Pooled NAT / PAT, p. 455-461
+- id: C15Q17
+  question: "Un pool NAT de deux adresses sert trois hôtes internes simultanément. Que se passe-t-il pour le troisième ?"
+  choix:
+  - Il partage une adresse avec un port
+  - Sa traduction échoue (pas d'adresse libre) jusqu'à expiration d'une entrée ou « clear ip nat translation » ; d'où l'intérêt de l'overload (PAT)
+  - Il utilise l'adresse de l'interface
+  - Le routeur crée une adresse supplémentaire
+  reponses: [1]
+  explication: "« debug ip nat » montre « translation failed ». Le délai d'expiration dynamique par défaut est 24 h (« ip nat translation timeout »)."
+  livre: Pooled NAT, p. 455-458
+- id: C15Q18
+  question: "Comment un routeur PAT distingue-t-il les flux de plusieurs hôtes qui partagent une seule adresse publique ?"
+  choix:
+  - Par l'adresse MAC source
+  - Par le port source TCP/UDP (ou l'identifiant ICMP), réécrit si nécessaire pour rester unique
+  - Par le TTL
+  - Par le VLAN
+  reponses: [1]
+  explication: "D'où le nom « Port Address Translation ». Les traductions apparaissent avec « :port » (entrées « extended »)."
+  livre: Port Address Translation, p. 458-461
+- id: C15Q19
+  question: "À quoi sert « ip nat outside source static 198.51.100.1 172.16.99.1 add-route » ?"
+  choix:
+  - À publier un serveur interne
+  - À présenter un hôte externe (198.51.100.1) sous une adresse interne (172.16.99.1) ; add-route installe la route hôte nécessaire vers l'interface outside
+  - À créer un pool
+  - À traduire les ports
+  reponses: [1]
+  explication: "Cas d'usage : chevauchement d'adresses (fusion), masquage d'un partenaire. Les colonnes outside local/global diffèrent alors."
+  livre: Outside Static NAT, p. 452-455
+- id: C15Q20
+  question: "Pourquoi un NAT statique « inside » fonctionne-t-il pour une adresse publique qui n'est configurée sur aucune interface du routeur ?"
+  choix:
+  - Parce que le routeur répond en proxy ARP pour cette adresse sur l'interface outside (ou que le FAI route le préfixe entier vers lui) et que la traduction s'applique avant le routage dans le sens retour
+  - Parce que NAT crée automatiquement une adresse secondaire
+  - Ce n'est pas possible
+  - Parce que l'adresse est dans le pool
+  reponses: [0]
+  explication: "Le FAI route 203.0.113.0/24 vers R3 ; R3 traduit 203.0.113.80 → 172.16.10.11 à l'arrivée sur l'interface outside (Lab 2.3)."
+  livre: Inside Static NAT, p. 449-452

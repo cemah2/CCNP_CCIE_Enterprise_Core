@@ -47,8 +47,31 @@ def l2_mab(ctx):
            "Windows : service « Configuration automatique de réseau câblé » démarré, PEAP-MSCHAPv2, utilisatrice alice")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : VLAN critique, port multi-domain, journalisation."""
+    run = ctx.run("SW1", "show running-config | include radius-server dead|radius-server deadtime")
+    ctx.ok(re.search(r"dead-criteria time 10 tries 3", run), "Ex. 4 : dead-criteria 10 s × 3")
+    ctx.ok(re.search(r"deadtime 5", run), "Ex. 4 : deadtime 5 min")
+    for port in ("1/0/1", "1/0/6"):
+        i = ctx.run("SW1", f"show running-config interface GigabitEthernet{port}")
+        ctx.ok("server dead action authorize vlan 10" in i and "server alive action reinitialize" in i, f"Ex. 4 : Gi{port} VLAN critique 10 + reinitialize")
+    i6 = ctx.run("SW1", "show running-config interface GigabitEthernet1/0/6")
+    ctx.ok("host-mode multi-domain" in i6 and "voice vlan 20" in i6, "Ex. 5 : Gi1/0/6 multi-domain, VLAN voix 20")
+    ctx.ok("order dot1x mab" in i6 and "mab" in i6 and "port-control auto" in i6 and "pae authenticator" in i6, "Ex. 5 : 802.1X puis MAB, port fermé par défaut")
+    ctx.ok("timer reauthenticate server" in i6 and "authentication periodic" in i6, "Ex. 5 : réauthentification périodique par le serveur")
+    ctx.ok("no-response action authorize vlan 40" in i6, "Ex. 5 : sans réponse → VLAN 40")
+    ctx.ok("authentication open" not in i6, "C3 : pas de mode ouvert sur Gi1/0/6")
+    for port in ("1/0/1", "1/0/2", "1/0/3", "1/0/4"):
+        s = session(ctx, port)
+        ctx.ok(s and s[3].startswith("Auth"), f"Ex. 7 : Gi{port} toujours autorisé")
+    ctx.ok(re.search(r"State: current UP", ctx.run("SW1", "show aaa servers")), "Ex. 7 : ISE UP")
+    lg = ctx.run("SW1", "show logging | include DOT1X-5|MAB-5")
+    ctx.ok(bool(lg.strip()), "Ex. 6 : succès/échecs 802.1X/MAB présents dans le journal", "logging buffered informational ; shut/no shut d'un port pour générer un événement")
+
+
 CHECKS = [
     (1, "RADIUS entre SW1 et ISE", l1_radius),
     (1, "802.1X du poste PC1", l1_dot1x),
     (2, "MAB, VLAN dynamiques et poste Windows", l2_mab),
+    (4, "Lab chronométré : résilience et port multi-domain", l4_exam),
 ]

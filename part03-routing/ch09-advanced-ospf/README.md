@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 9 « Advanced OSPF » (p. 202-229) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.2.b « Configure and verify simple OSPFv2/v3 environments, including **multiple normal areas, summarization, filtering** … » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 6 routeurs IOL ≈ 3 Go de RAM |
 | ✅ **Prérequis** | Chapitre 8 |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -253,11 +253,14 @@ Validation : `python3 scripts/lab.py check part03-routing/ch09-advanced-ospf --l
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R4 e0/2 (vers R5) | LSU de R5 contenant des LSA de type 3 : *Link State ID*, *Advertising Router*, masque, métrique |
-| W2 | R1 e0/1 puis R4 e0/2, pendant `shutdown` de R1 Lo2 | zone 1 : nouveau LSA de type 1 de R1 (séquence +1) ; zone 0 : LSA de type 3 retiré (âge 3600) — sauf si le résumé est actif |
-| W3 | R2 e0/1 (lien R2-R3) | LSA de type 2 créé par le DR du lien, liste des routeurs attachés |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R4 e0/2 (vers R5) | `ospf.msg.lsupdate == 1 && ospf.lsa == 3` (ou `ospf.lsa.id`) | `clear ip ospf process` sur R5 | LSU de R5 contenant des LSA de type 3 : *Link State ID* (préfixe), *Advertising Router* (R5), masque, métrique. Compare avec `show ip ospf database summary` |
+| W2 | R1 e0/1 puis R4 e0/2, pendant `shutdown` de R1 Lo2 | `ospf.lsa == 1` sur R1 e0/1 ; `ospf.lsa == 3 && ospf.lsa.age == 3600` sur R4 e0/2 | — | zone 1 : nouveau LSA de type 1 de R1 (séquence +1, un lien de moins) ; zone 0 : LSA de type 3 de 172.17.20.0 retiré (**âge 3600 = MaxAge**) — sauf si le résumé est actif : alors rien ne bouge en zone 0, c'est tout l'intérêt |
+| W3 | R2 e0/1 (lien R2-R3) | `ospf.lsa == 2` | `clear ip ospf process` sur R3 | LSA de type 2 créé par le DR du lien (Link State ID = adresse du DR), liste des *Attached Router* |
+| W4 | R5 e0/1 (vers R6) après le Lab 2.6 | `ospf.lsa == 3` | `clear ip ospf process` sur R5 | Dans les LSU vers la zone 2 : plus aucun LSA 172.17.x ; la filter-list agit à la **génération** des type 3, pas sur la RIB de R6 |
+
+> **Procédure.** Un `clear ip ospf process` force la ré-inondation complète : lance la capture avant. Les champs de LSA se lisent dans *LS Update Packet → LSA-type N*. Ajoute la colonne `ospf.lsa.seqnum` pour suivre les régénérations (W2).
 
 ## 9. Exercices papier
 
@@ -321,6 +324,8 @@ python3 scripts/lab.py check part03-routing/ch09-advanced-ospf
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 9` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Qu'est-ce qu'un ABR, selon Cisco (RFC 3509) ?
 2. Quels LSA restent dans leur zone ? Lequel la traverse ?
 3. À quoi servent le numéro de séquence et l'âge d'un LSA ?
@@ -360,3 +365,68 @@ python3 scripts/lab.py check part03-routing/ch09-advanced-ospf
 
 - Les zones stub et NSSA, les LSA de types 4, 5 et 7 et les liens virtuels ne sont pas traités par le livre : ce workbook ne les couvre pas non plus.
 - ➡️ [Chapitre 10 — OSPFv3](../ch10-ospfv3/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. « Multiple normal areas, summarization, filtering » : les trois mots de l'item 3.2.b. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch09-advanced-ospf initial` (adressage seul).
+
+**Contexte.** NetCorp déploie OSPF multi-zones : zone 1 = agence 1, zone 2 = agence 2, zone 0 = siège/datacenter. Les tables du cœur doivent rester petites et stables, et l'agence 1 ne doit pas connaître le LAN serveurs.
+
+**Exigences**
+
+1. Zones conformes au tableau de la section 3 (RID 10.255.255.n, Lo0 dans la zone du routeur, en zone 0 pour les ABR). Activation **par interface**. LAN (Lo1-4 de R1, Lo1 de R4, Lo1/2/99 de R6) annoncés avec leur **/24** et sans Hello.
+2. Le cœur (zone 0) ne doit voir l'agence 1 que sous la forme **172.17.0.0/16**, avec une métrique **fixe de 50** quel que soit l'état des LAN de R1.
+3. Le cœur doit voir les LAN DATA et VOICE de l'agence 2 sous le **plus petit préfixe** qui les couvre tous deux, et **ne doit pas** voir le LAN de gestion 172.18.99.0/24.
+4. L'agence 1 (R1) ne doit **pas** apprendre 172.16.30.0/24 (serveurs), mais doit apprendre tout le reste. Le cœur et l'agence 2 continuent de le voir.
+5. **Prédiction écrite** : métrique de 172.17.0.0/16 dans la table de R6.
+6. Tests : R6 Lo1 → R1 Lo1 réussit ; R1 Lo1 → 172.16.30.1 **échoue** ; R6 → 172.16.30.1 réussit.
+
+**Contraintes**
+
+- C1 : aucune instruction `network`.
+- C2 : résumé et filtrage **uniquement** sur les ABR ; aucune ACL, aucune distribute-list.
+- C3 : la solution de l'exigence 4 doit rester valable si l'on ajoutait un troisième ABR à la zone 1 (pense « où le filtre est-il défini ? »).
+
+**Grille (10 points)** : zones, RID, passives, /24 (2) · résumé /16 à coût fixe sur les deux ABR (2) · résumé agence 2 juste et 99 masqué (2) · filtre agence 1 sur les deux ABR (2) · prédiction (1) · tests (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch09-advanced-ospf --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! Exemple R2 (ABR 0/1) ; R3 identique avec ses interfaces
+router ospf 1
+ router-id 10.255.255.2
+ passive-interface default
+ no passive-interface Ethernet0/0          ! vers R1
+ no passive-interface Ethernet0/1          ! vers R3
+ no passive-interface Ethernet0/2          ! vers R4
+ area 1 range 172.17.0.0 255.255.0.0 cost 50
+ area 1 filter-list prefix PL-NO-SERVERS in
+ip prefix-list PL-NO-SERVERS seq 5 deny 172.16.30.0/24
+ip prefix-list PL-NO-SERVERS seq 10 permit 0.0.0.0/0 le 32
+interface Loopback0
+ ip ospf 1 area 0
+interface Ethernet0/0
+ ip ospf 1 area 1
+interface Ethernet0/1
+ ip ospf 1 area 0
+interface Ethernet0/2
+ ip ospf 1 area 0
+! R1 : tout en zone 1, Lo1-4 en ip ospf network point-to-point (passives)
+! R5 (ABR 0/2)
+router ospf 1
+ area 2 range 172.18.0.0 255.255.224.0        ! /19 : 172.18.0.0 - 172.18.31.255 couvre .10 et .20, pas .99
+ area 2 range 172.18.99.0 255.255.255.0 not-advertise
+```
+
+- **Exigence 3** : 172.18.10.0/24 et 172.18.20.0/24 → bits communs jusqu'au /19 (10 = 0000**1**010, 20 = 000**1**0100 : le 4e bit diffère → 3 bits communs dans le 3e octet → /19). Le /16 est accepté par la grille seulement s'il est accompagné du `not-advertise` sur .99 ; le /19 ne l'exige pas mais l'énoncé demande explicitement que .99 ne sorte pas : avec le /19, .99 n'est couvert par aucun range et sortirait **tel quel** → le `not-advertise` reste nécessaire.
+- **Exigence 4 / C3** : `area 1 filter-list prefix … in` sur **chaque** ABR de la zone 1 (R2 et R3). Un filtre sur un seul ABR laisse passer le LSA de l'autre. `area 0 … out` sur les ABR marcherait aussi ici mais filtrerait vers toute future zone 3 de ces ABR : la version `area 1 … in` est la réponse attendue.
+- **Prédiction** : R2/R3 injectent 172.17.0.0/16 à 50 en zone 0. R5 : 10 (→R4) + 10 (R4→R2 ou R3) + 50 = 70 pour la zone 2. R6 : 10 + 70 = **80**.
+- **Test 2** : R1 n'a pas de route vers 172.16.30.0/24 (ni de route par défaut) → `ping` échoue avec `.....` ; R4 lui, peut joindre R1 (le filtre ne concerne que la zone 1 en entrée). Asymétrie volontaire : c'est ce qu'un filtre de LSA produit.
+</details>

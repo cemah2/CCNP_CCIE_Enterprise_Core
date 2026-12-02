@@ -1,0 +1,212 @@
+# QCM — Chapitre 8 : OSPF
+version: 1
+chapitre: 8
+domaine: 3
+questions:
+- id: C08Q01
+  question: "Quels paramètres doivent correspondre dans les Hello pour que deux routeurs OSPF deviennent voisins ? (Choisir trois réponses.)"
+  choix:
+  - Les temporisateurs Hello et Dead
+  - L'identifiant de zone
+  - Le masque de sous-réseau (sur un réseau broadcast)
+  - Le router-id
+  - La bande passante de référence
+  reponses: [0, 1, 2]
+  explication: "Hello/Dead, zone, masque (sauf point-to-point), plus authentification, flags de type de zone et RID UNIQUES (pas identiques). La référence de bande passante n'est pas vérifiée (elle doit être cohérente pour les coûts, pas pour l'adjacence)."
+  livre: Requirements for Neighbor Adjacency, p. 181
+- id: C08Q02
+  question: "Dans quel ordre IOS choisit-il le router-id OSPF ?"
+  choix:
+  - Plus haute adresse d'interface active, puis plus haute loopback, puis router-id configuré
+  - router-id configuré, puis plus haute adresse de loopback active, puis plus haute adresse d'interface active
+  - Plus basse loopback, puis plus basse interface
+  - Toujours l'adresse de l'interface où OSPF a été activé en premier
+  reponses: [1]
+  explication: "Le RID est choisi au démarrage du processus ; un changement n'est pris en compte qu'après « clear ip ospf process »."
+  livre: Router ID, p. 175, 180
+- id: C08Q03
+  question: "Deux routeurs DROTHER sur un même segment restent en état 2WAY. Que faut-il en conclure ?"
+  choix:
+  - L'adjacence a échoué à cause d'une MTU différente
+  - "C'est normal : les DROTHER ne forment une adjacence complète qu'avec le DR et le BDR"
+  - Le Dead timer va expirer
+  - Les priorités sont mal réglées
+  reponses: [1]
+  explication: "L'état 2WAY entre DROTHER est l'état stable attendu. Il réduit le nombre d'adjacences et l'inondation sur le segment."
+  livre: Neighbors / DR and BDR, p. 175-178
+- id: C08Q04
+  question: "Quels sont les états d'un voisin OSPF, dans l'ordre ?"
+  choix:
+  - Down, Init, 2-Way, ExStart, Exchange, Loading, Full
+  - Down, Attempt, Exchange, Loading, Full
+  - Init, ExStart, 2-Way, Loading, Full
+  - Idle, Connect, Active, OpenSent, Established
+  reponses: [0]
+  explication: "Attempt n'existe qu'en NBMA. La dernière proposition est la machine à états BGP."
+  livre: Neighbors, p. 175-176
+- id: C08Q05
+  question: "Une adjacence reste bloquée en EXSTART/EXCHANGE alors que les deux routeurs se pinguent. Quelle est la cause la plus probable ?"
+  choix:
+  - Hello/Dead différents
+  - MTU différentes entre les deux interfaces
+  - Zones différentes
+  - Priorité 0 des deux côtés
+  reponses: [1]
+  explication: "La MTU est vérifiée lors de l'échange des DBD. Des timers ou zones différents empêcheraient d'atteindre 2WAY (messages ERRRCV)."
+  livre: Requirements for Neighbor Adjacency, p. 181
+- id: C08Q06
+  question: "Comment se déroule l'élection du DR sur un segment broadcast ?"
+  choix:
+  - Priorité la plus haute puis RID le plus haut, avec préemption dès qu'un meilleur routeur apparaît
+  - "Priorité la plus haute (0 = inéligible) puis RID le plus haut, sans préemption : un DR élu le reste jusqu'à sa panne ou un clear"
+  - RID le plus bas
+  - Adresse IP la plus haute sur le segment
+  reponses: [1]
+  explication: "L'absence de préemption explique qu'un routeur mieux prioritaire ajouté plus tard ne devienne pas DR. En cas de panne du DR, le BDR devient DR et un nouveau BDR est élu."
+  livre: Designated Router Elections, p. 190-192
+- id: C08Q07
+  question: "Quel est l'effet de « passive-interface » sur une interface OSPF ?"
+  choix:
+  - Le réseau de l'interface n'est plus annoncé
+  - L'interface n'envoie ni ne traite de Hello (aucune adjacence), mais son réseau reste annoncé
+  - L'interface est retirée du processus OSPF
+  - L'interface devient DR
+  reponses: [1]
+  explication: "Idéal pour les interfaces LAN : pas de risque d'adjacence non désirée, le préfixe est toujours dans la LSDB."
+  livre: Passive Interfaces, p. 181
+- id: C08Q08
+  question: "Quelle différence y a-t-il entre « default-information originate » avec et sans « always » ?"
+  choix:
+  - « always » annonce la route par défaut en tant que route interne
+  - Sans « always », la route par défaut n'est annoncée que si le routeur en possède une dans sa RIB ; avec « always », elle l'est inconditionnellement
+  - « always » augmente la métrique
+  - Aucune différence sur un ASBR
+  reponses: [1]
+  explication: "« always » risque un trou noir si le routeur perd sa propre route par défaut (ticket T4, défi D3)."
+  livre: Default Route Advertisement, p. 187-188
+- id: C08Q09
+  question: "Avec la bande passante de référence par défaut, quel est le coût d'une interface 1 Gb/s et quel problème cela pose-t-il ?"
+  choix:
+  - 10 ; aucun problème
+  - 1 ; OSPF ne distingue plus 100 Mb/s, 1 Gb/s et 10 Gb/s (tous à 1)
+  - 100 ; les liens lents sont préférés
+  - 1000 ; dépassement du champ métrique
+  reponses: [1]
+  explication: "Référence 100 Mb/s : coût = 100 / BP_Mb. Tout ce qui dépasse 100 Mb/s vaut 1. D'où « auto-cost reference-bandwidth », à régler à l'identique sur tous les routeurs."
+  livre: Link Costs, p. 189
+- id: C08Q10
+  question: "Un administrateur règle « auto-cost reference-bandwidth 10000 » sur un seul routeur. Conséquence ?"
+  choix:
+  - Les adjacences tombent
+  - "Les coûts de ce routeur sont 100 fois plus grands que ceux des autres : des chemins sous-optimaux et incohérents peuvent apparaître"
+  - Aucune, la valeur est propagée aux voisins
+  - Le routeur devient DR
+  reponses: [1]
+  explication: "La référence n'est pas négociée ; IOS affiche d'ailleurs un avertissement demandant de l'appliquer partout."
+  livre: Link Costs, p. 189
+- id: C08Q11
+  question: "Quels sont les temporisateurs Hello/Dead par défaut sur un réseau de type broadcast et point-to-point ?"
+  choix:
+  - 10 s / 40 s pour les deux
+  - 30 s / 120 s pour les deux
+  - 10 s / 40 s en broadcast, 30 s / 120 s en point-to-point
+  - 5 s / 15 s
+  reponses: [0]
+  explication: "Les types NBMA et point-to-multipoint utilisent 30/120. Modifier le Hello ajuste automatiquement le Dead à 4 × Hello."
+  livre: Hello Timer / Dead Interval Timer, p. 190
+- id: C08Q12
+  question: "Quelle affirmation sur le type de réseau point-to-point est exacte ?"
+  choix:
+  - Il élit un DR et un BDR
+  - Il n'élit pas de DR, n'accepte qu'un voisin par interface et ne vérifie pas le masque dans le Hello
+  - Il utilise des Hello en unicast
+  - Il n'est disponible que sur les interfaces série
+  reponses: [1]
+  explication: "Sur un lien Ethernet à deux routeurs, « ip ospf network point-to-point » accélère l'adjacence (pas d'attente Wait) et supprime le LSA de type 2."
+  livre: Point-to-Point Networks, p. 195-196
+- id: C08Q13
+  question: "Une loopback 172.16.10.1/24 est annoncée par OSPF en /32. Pourquoi, et comment obtenir le /24 ?"
+  choix:
+  - Erreur de masque ; refaire l'adresse
+  - Le type de réseau loopback annonce toujours un /32 ; « ip ospf network point-to-point » sur la loopback annonce le masque configuré
+  - Les loopbacks ne peuvent pas être annoncées
+  - Il faut une instruction network en /24
+  reponses: [1]
+  explication: "C'est le comportement standard des loopbacks (type LOOP) ; le type point-to-point est la solution de labo classique."
+  livre: Loopback Networks, p. 196-197
+- id: C08Q14
+  question: "Une interface est couverte par « network 10.0.0.0 0.255.255.255 area 0 » et porte aussi « ip ospf 1 area 1 ». Dans quelle zone est-elle ?"
+  choix:
+  - "Zone 0 : l'instruction network est prioritaire"
+  - "Zone 1 : la configuration par interface l'emporte"
+  - "Les deux : elle est multi-zone"
+  - "Aucune : conflit, OSPF est désactivé sur l'interface"
+  reponses: [1]
+  explication: "La commande d'interface est plus spécifique et prend le dessus (défi D4)."
+  livre: Interface-Specific Configuration, p. 180
+- id: C08Q15
+  question: "Examinez l'extrait. Que signifie la ligne de R4 ?"
+  extrait: |
+    R3# show ip ospf neighbor
+    Neighbor ID     Pri   State           Dead Time   Address         Interface
+    10.255.255.1    100   FULL/DR         00:00:33    10.100.0.1      Ethernet0/0
+    10.255.255.2     50   FULL/BDR        00:00:35    10.100.0.2      Ethernet0/0
+    10.255.255.4      0   2WAY/DROTHER    00:00:38    10.100.0.4      Ethernet0/0
+  choix:
+  - R4 est en panne d'adjacence avec R3
+  - "R3 et R4 sont tous deux DROTHER (R4 a la priorité 0, R3 n'est ni DR ni BDR) : 2WAY est l'état normal entre eux"
+  - R4 a une MTU différente
+  - R4 n'a pas encore reçu de Hello de R3
+  reponses: [1]
+  explication: "La colonne État/rôle décrit le voisin. Deux DROTHER n'échangent pas de LSDB directement."
+  livre: Neighbors / DR and BDR, p. 175-178
+- id: C08Q16
+  question: "Quelles adresses multicast OSPF utilise-t-il et pour quoi ?"
+  choix:
+  - 224.0.0.5 pour tous les routeurs OSPF, 224.0.0.6 pour le DR et le BDR
+  - 224.0.0.6 pour tous les routeurs, 224.0.0.5 pour le DR
+  - 224.0.0.9 et 224.0.0.10
+  - 239.0.0.5 et 239.0.0.6
+  reponses: [0]
+  explication: "Un DROTHER envoie ses LSU au DR/BDR sur 224.0.0.6 ; le DR les relaie à tous sur 224.0.0.5 (Wireshark W3)."
+  livre: Inter-Router Communication, p. 174
+- id: C08Q17
+  question: "Quels sont les cinq types de paquets OSPF ?"
+  choix:
+  - Hello, Update, Query, Reply, Ack
+  - Hello, DBD, LSR, LSU, LSAck
+  - Open, Update, Keepalive, Notification, Route-refresh
+  - Hello, LSA, LSP, PSNP, CSNP
+  reponses: [1]
+  explication: "La première liste est EIGRP, la troisième BGP, la quatrième IS-IS."
+  livre: OSPF Fundamentals, p. 172-175
+- id: C08Q18
+  question: "Quelle commande affiche, pour chaque interface OSPF, la zone, le coût, l'état (DR/BDR/DROTH/P2P) et le nombre de voisins FULL ?"
+  choix:
+  - show ip ospf neighbor
+  - show ip ospf interface brief
+  - show ip protocols
+  - show ip route ospf
+  reponses: [1]
+  explication: "C'est la vue de synthèse ; « show ip ospf interface <X> » donne le détail (DR/BDR, timers, type de réseau, voisins adjacents)."
+  livre: Confirmation of Interfaces, p. 184-185
+- id: C08Q19
+  question: "Une route apparaît comme « O*E2 0.0.0.0/0 [110/1] ». Que signifie E2 ?"
+  choix:
+  - "Route externe de type 2 : la métrique annoncée (1) reste fixe quel que soit le coût interne pour atteindre l'ASBR"
+  - "Route externe de type 2 : la métrique cumule le coût interne"
+  - Route inter-zone
+  - Route d'une seconde instance OSPF
+  reponses: [0]
+  explication: "E1 ajouterait le coût interne. Par défaut, « default-information originate » produit une E2 de métrique 1."
+  livre: Default Route Advertisement, p. 187-188
+- id: C08Q20
+  question: "Que se passe-t-il immédiatement après avoir configuré « ip ospf priority 100 » sur un routeur dont le segment a déjà un DR ?"
+  choix:
+  - Il devient DR immédiatement
+  - "Rien : l'élection n'est pas préemptive ; il faut une panne du DR ou « clear ip ospf process »"
+  - Il devient BDR
+  - Le DR actuel passe DROTHER
+  reponses: [1]
+  explication: "Le placement du DR se prépare avant la mise en service ou s'impose par un clear (avec interruption)."
+  livre: DR and BDR Placement, p. 192-194

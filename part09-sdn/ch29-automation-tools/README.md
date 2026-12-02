@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 29 « Introduction to Automation Tools » (p. 892-925) |
 | 🎯 **Blueprint ENCOR v1.2** | 6.6 « Construct an EEM applet to automate configuration, troubleshooting, or data collection » · 6.7 « Compare agent vs. agentless orchestration tools, such as Chef, Puppet, Ansible, and SaltStack » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 4 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 4 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 3 IOL ≈ 2 Go · **toolbox** (Ansible, TFTP, syslog) reliée par Cloud1 |
 | ✅ **Prérequis** | Chapitres 24 (syslog), 26 (SSH), 28 (YAML, Python) · [00-setup/03](../../00-setup/03-toolbox-ubuntu.md) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py) · [`ansible/`](ansible/)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py) · [`ansible/`](ansible/)
 
 ---
 
@@ -209,11 +209,15 @@ Toute la configuration attendue des routeurs est dans [`lab/solutions/`](lab/sol
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | lien R1 e0/0 – Cloud1, pendant `write memory` | transfert TFTP (UDP 69 puis ports dynamiques) de la sauvegarde EEM |
-| W2 | même lien, filtre `syslog` | messages « EEM … » envoyés par R1 (si `logging host` est configuré) |
-| W3 | lien R1 – R2, pendant `ansible-playbook 02_show.yml` | une session SSH par hôte, ouverte par la toolbox ; aucun agent ni port spécial |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | lien R1 e0/0 – Cloud1 | `tftp` | `write memory` sur R1 | *Write Request* `R1-backup.cfg` (octet) vers UDP 69, puis blocs *Data* de 512 octets et *ACK* sur un port dynamique côté serveur : la sauvegarde EEM, **en clair** (comparer avec SCP) |
+| W2 | même lien | `syslog && syslog.msg contains "EEM"` | `shutdown` de Loopback1 | UDP 514, facilité local7, sévérité *notice* (5) : le message de l'action `syslog priority notifications` ; vérifie la correspondance `priority warnings` = 4 pour OSPF-WATCH |
+| W3 | lien R1 – R2 | `ssh` ; *Statistiques → Conversations → TCP* | `ansible-playbook 02_show.yml` | **une** conversation SSH par hôte depuis 192.168.250.10 (pas d'agent, pas de port exotique) ; `-f 5` (forks) = jusqu'à 5 en parallèle |
+| W4 | lien R1 – R2 | `tcp.port == 22 && tcp.flags.syn == 1` | `03_baseline.yml` lancé deux fois | la connexion est réutilisée tant que la tâche dure (`persistent_connect_timeout`), puis fermée : au second passage, autant de SYN, mais aucune commande de configuration envoyée (idempotence vue de l'extérieur : seulement des `show`) |
+| W5 | lien R1 e0/0 – Cloud1 | `ntp` | après `03_baseline.yml` | requêtes NTP client (mode 3) de R1, R2, R3 vers la toolbox : la preuve que la configuration poussée est active |
+
+> **Procédure.** Pour W2, active `logging host 192.168.250.10` sur R1 (le playbook 03 le fait) et `logging trap notifications` au minimum, sinon les messages de priorité 5 ne sortent pas. Pour voir les commandes envoyées par Ansible sans déchiffrer SSH : `ansible-playbook 03_baseline.yml -vvv` (côté station).
 
 ## 9. Exercices papier
 
@@ -280,6 +284,8 @@ python3 scripts/lab.py check part09-sdn/ch29-automation-tools
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 29` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les trois éléments d'une applet EEM ?
 2. Détecteurs d'événements que tu connais ?
 3. Comment déboguer une applet ?
@@ -318,3 +324,114 @@ python3 scripts/lab.py check part09-sdn/ch29-automation-tools
 
 - ⬅️ [Chapitre 28 — Foundational Network Programmability Concepts](../ch28-programmability/README.md)
 - ➡️ [Chapitre 30 — Lab d'intégration et examens blancs](../../part10-final/ch30-integration/README.md) · [Chapitre 31 — Module Δ v1.2](../../part10-final/ch31-delta-v12/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Items 6.3 (EEM applet : interpréter et écrire) et 6.4 (outils d'automatisation : Ansible). État de départ : `lab/initial-configs/` + les labs 1.x déjà faits sur R1 (`lab.py push … solutions` si besoin). Vérification : `check --level 4`.
+
+**Contexte.** NetCorp veut un garde-fou sur ses routeurs (impossible de désactiver OSPF par erreur, bascule d'un préfixe de secours quand la toolbox est injoignable) et une application uniforme par Ansible.
+
+**Exigences**
+
+1. Sur R1, applet `NO-OSPF-SHUT` : si quelqu'un tape `no router ospf 1`, la commande est **bloquée**, un syslog `critical` est émis et l'administrateur voit le message `Commande interdite par la politique NetCorp` dans sa session. Un `router ospf 1` normal n'est pas affecté.
+2. Sur R1, suivi `track 10` (IP SLA ICMP vers 192.168.250.10 toutes les 5 s) et applet `TOOLBOX-DOWN` déclenchée quand le suivi passe **down** : elle ajoute la route `ip route 192.0.2.0 255.255.255.0 Null0 name SECOURS` et écrit un syslog ; applet `TOOLBOX-UP` qui la retire quand le suivi remonte.
+3. Applet `UPTIME-REPORT` (`event none`) qui affiche en une ligne le nom du routeur, l'heure (`$_event_pub_time`) et la première ligne de `show version | include uptime`.
+4. Playbook `ansible/06_eem.yml` qui déploie `NO-OSPF-SHUT` sur R1, R2, R3 (avec `parents:`), puis vérifie avec `ios_command` + `assert` que l'applet est enregistrée ; relancé, il doit donner `changed=0`.
+5. Playbook `ansible/07_audit.yml` qui collecte `show ip ospf neighbor` sur les trois routeurs et **échoue** (`failed_when`) si un routeur a moins de 1 voisin FULL ; il écrit le résultat dans `audit/<hôte>.txt`.
+6. **Prédictions écrites** : (a) ce qui se passe si l'applet 1 est écrite avec `sync no` ; (b) pourquoi l'action `cli command "enable"` est nécessaire alors que le compte EEM est privilégié ; (c) ce qu'affichera le PLAY RECAP de `06_eem.yml` au second passage et pourquoi.
+
+**Contraintes**
+
+- C1 : les playbooks utilisent l'inventaire et les `group_vars` existants (pas de mot de passe en clair).
+- C2 : aucune applet ne contient de `reload` ni de `write memory`.
+- C3 : les applets des labs (LOOP1, BACKUP-CONFIG, OSPF-WATCH, PING-TOOLBOX) restent enregistrées.
+
+**Grille (10 points)** : garde-fou CLI (2) · suivi + bascule (2) · applet manuelle (1) · 06_eem idempotent (2) · 07_audit avec failed_when (2) · prédictions (1).
+
+```bash
+python3 scripts/lab.py check part09-sdn/ch29-automation-tools --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1 — 1. garde-fou
+event manager applet NO-OSPF-SHUT
+ event cli pattern "^no router ospf 1$" sync yes
+ action 1.0 syslog priority critical msg "EEM : tentative de suppression d'OSPF 1 par $_cli_username"
+ action 2.0 puts "Commande interdite par la politique NetCorp"
+ action 3.0 set _exit_status "0"
+! 2. suivi et bascule
+ip sla 10
+ icmp-echo 192.168.250.10 source-interface Ethernet0/0
+ frequency 5
+ip sla schedule 10 life forever start-time now
+track 10 ip sla 10 reachability
+event manager applet TOOLBOX-DOWN
+ event track 10 state down
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "ip route 192.0.2.0 255.255.255.0 Null0 name SECOURS"
+ action 4.0 cli command "end"
+ action 5.0 syslog priority warnings msg "EEM : toolbox injoignable, route de secours installee"
+event manager applet TOOLBOX-UP
+ event track 10 state up
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "no ip route 192.0.2.0 255.255.255.0 Null0 name SECOURS"
+ action 4.0 cli command "end"
+ action 5.0 syslog priority notifications msg "EEM : toolbox de retour, route de secours retiree"
+! 3. rapport
+event manager applet UPTIME-REPORT
+ event none
+ action 1.0 cli command "enable"
+ action 2.0 cli command "show version | include uptime"
+ action 3.0 puts "$_info_routername | $_event_pub_time | $_cli_result"
+```
+
+```yaml
+# ansible/06_eem.yml
+- name: Deployer le garde-fou EEM
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Applet NO-OSPF-SHUT
+      cisco.ios.ios_config:
+        parents: event manager applet NO-OSPF-SHUT
+        lines:
+          - event cli pattern "^no router ospf 1$" sync yes
+          - action 1.0 syslog priority critical msg "EEM : tentative de suppression d'OSPF 1 par $_cli_username"
+          - action 2.0 puts "Commande interdite par la politique NetCorp"
+          - action 3.0 set _exit_status "0"
+        save_when: modified
+    - name: Verifier l'enregistrement
+      cisco.ios.ios_command:
+        commands: show event manager policy registered | include NO-OSPF-SHUT
+      register: pol
+    - ansible.builtin.assert:
+        that: "'NO-OSPF-SHUT' in pol.stdout[0]"
+        fail_msg: "applet absente sur {{ inventory_hostname }}"
+```
+
+```yaml
+# ansible/07_audit.yml
+- name: Audit OSPF
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - cisco.ios.ios_command:
+        commands: show ip ospf neighbor
+      register: nbr
+      failed_when: nbr.stdout[0] | regex_findall('FULL') | length < 1
+    - ansible.builtin.copy:
+        content: "{{ nbr.stdout[0] }}"
+        dest: "audit/{{ inventory_hostname }}.txt"
+      delegate_to: localhost
+```
+
+- **6a** : avec `sync no`, l'applet s'exécute **en parallèle** et la commande n'est pas bloquée : OSPF serait supprimé (sauf `sync no skip yes`, qui saute la commande mais sans pouvoir décider dynamiquement).
+- **6b** : la session CLI virtuelle de l'applet s'ouvre en mode utilisateur quel que soit le compte : sans `enable`, `configure terminal` échoue (`%HA_EM-3-FMPD_ERROR`). Alternative : `event manager session cli username <compte>` + `aaa authorization` adaptés.
+- **6c** : `ok=3 changed=0` : `ios_config` compare les lignes **sous le parent** et ne renvoie rien ; `ios_command` et `assert` ne changent jamais d'état (`ok`).
+- **Pièges** : le motif `event cli` est une regex sur la ligne complète (sans `^…$`, `no router ospf 10` serait aussi bloqué) ; `_exit_status 0` = **ne pas** exécuter la commande interceptée ; un `track` sans `ip sla schedule` reste down pour toujours ; `ios_config` avec `parents` n'est idempotent que si les lignes sont écrites exactement comme IOS les réécrit (guillemets compris).
+</details>

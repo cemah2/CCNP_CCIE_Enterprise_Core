@@ -63,6 +63,17 @@ python3 scripts/topo.py part01-forwarding/ch01-packet-forwarding/lab/topology.ya
 python3 scripts/topo.py --all
 ```
 
+### `scripts/quiz.py` — QCM par chapitre et examens blancs
+
+```bash
+python3 scripts/quiz.py --chapitre 8              # révision : corrigé après chaque question, référence au livre
+python3 scripts/quiz.py --partie 3 --n 40 --examen   # chronométré, corrigé à la fin, par partie
+python3 scripts/quiz.py --examen --n 100 --minutes 120   # examen blanc complet, toutes banques (chapitres + ch. 30)
+python3 scripts/quiz.py --liste                   # inventaire des banques
+```
+
+Chaque chapitre apporte `quiz.yaml` (20 questions originales, format ENCOR : énoncé, extrait de sortie éventuel, choix, explication, page du livre). Les résultats alimentent `progress.json`, comme les `check`.
+
 ### `scripts/lab.py` — EVE-NG en ligne de commande
 
 ```bash
@@ -77,6 +88,9 @@ python3 scripts/lab.py push   part01-forwarding/ch01-packet-forwarding solutions
 python3 scripts/lab.py check  part01-forwarding/ch01-packet-forwarding --level 1
 python3 scripts/lab.py break  part01-forwarding/ch01-packet-forwarding T3
 python3 scripts/lab.py run    part01-forwarding/ch01-packet-forwarding SW1 "show spanning-tree"
+python3 scripts/lab.py check  part01-forwarding/ch01-packet-forwarding --level 4   # le lab chronométré (§14) seul
+python3 scripts/lab.py ticket part01-forwarding/ch01-packet-forwarding T3 --resolu --note "show interfaces trunk"
+python3 scripts/lab.py progress                                     # tableau de bord : checks, QCM, tickets
 ```
 
 | Sous-commande | Effet |

@@ -53,9 +53,43 @@ def l2_zbfw(ctx):
     ctx.ok(ctx.ping("R5", "10.4.5.4"), "OUTSIDE → self : R5 peut pinguer R4")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : accès d'administration conforme sur R1."""
+    run = ctx.run("R1", "show running-config")
+    ctx.ok(re.search(r"^enable secret 9 ", run, re.M), "Ex. 1 : enable secret scrypt")
+    ctx.ok(re.search(r"^username admin privilege 15 secret 9", run, re.M) and re.search(r"^username noc privilege 5 secret 9", run, re.M), "Ex. 1 : admin (15) et noc (5) en scrypt")
+    ctx.ok("security passwords min-length 10" in run, "Ex. 1 : longueur minimale 10")
+    ctx.ok("privilege exec level 5 show running-config" in run and "privilege interface level 5 shutdown" in run, "Ex. 1 : délégations du niveau 5")
+    ctx.ok(not re.search(r"(password|secret|key) [07] \S", run), "Ex. 1 : aucun mot de passe de type 0 ou 7", "service password-encryption + secrets scrypt")
+    ctx.ok(re.search(r"SSH Enabled - version 2\.0", ctx.run("R1", "show ip ssh")), "Ex. 2 : SSH v2")
+    vty = ctx.run("R1", "show running-config | section line vty 0 4")
+    ctx.ok(all(k in vty for k in ("access-class VTY-MGMT in", "transport input ssh", "exec-timeout 10 0", "absolute-timeout 60")), "Ex. 2 : vty 0-4 (ACL, SSH, 10 min, 60 min)")
+    ctx.ok("transport input none" in ctx.run("R1", "show running-config | section line vty 5 15"), "Ex. 2 : vty 5-15 fermées")
+    ctx.ok("banner login" in run, "Ex. 2 : bannière de connexion")
+    ctx.ok(re.search(r"deny\s+any log", ctx.run("R1", "show ip access-lists VTY-MGMT")), "Ex. 2 : refus journalisé dans VTY-MGMT")
+    aaa = ctx.run("R1", "show running-config | include ^aaa")
+    ctx.ok("aaa authentication login VTY group ISE-TACACS local" in aaa and "aaa authorization exec VTY group ISE-TACACS local" in aaa, "Ex. 3 : listes VTY TACACS+ puis local")
+    ctx.ok("aaa accounting commands 15 VTY start-stop group ISE-TACACS" in aaa, "Ex. 3 : comptabilité des commandes 15")
+    ctx.ok("aaa authentication login CONSOLE none" in aaa and "login authentication CONSOLE" in ctx.run("R1", "show running-config | section line con 0"), "Ex. 3 : console sans authentification (lab)")
+    ctx.ok(not re.search(r"^aaa \w+ \w+ default", aaa, re.M), "C2 : aucune liste default")
+    ctx.ok("172.16.30.10" in ctx.run("R1", "show tacacs"), "Ex. 3 : serveur TACACS+ déclaré")
+    cp = ctx.run("R1", "show policy-map control-plane")
+    ctx.ok("Service-policy input" in cp and re.search(r"cir 8000", cp) and re.search(r"cir 64000", cp) and re.search(r"cir 16000", cp), "Ex. 4 : CoPP appliquée (8 k / 64 k / 16 k)")
+    ctx.ok("priority" not in cp.lower(), "C3 : pas de priority dans CoPP")
+    ctx.ok(re.search(r"permit ospf", ctx.run("R1", "show ip access-lists")) , "Ex. 4 : OSPF identifié dans une classe dédiée (non limitée)")
+    ctx.ok(len(re.findall(r"FULL", ctx.run("R1", "show ip ospf neighbor"))) >= 1, "Ex. 4 : OSPF toujours FULL")
+    ctx.ok("If more than 3 login failures occur in 60 seconds" in ctx.run("R1", "show login"), "Ex. 5 : login block-for")
+    ip = ctx.run("R1", "show ip interface Ethernet0/1")
+    ctx.ok("Proxy ARP is disabled" in ip and "ICMP redirects are never sent" in ip, "Ex. 5 : e0/1 sans proxy ARP ni redirects")
+    ctx.ok("Ethernet0/1" not in ctx.run("R1", "show cdp interface | include Ethernet0/1"), "Ex. 5 : CDP désactivé sur e0/1")
+    ctx.ok("no ip http server" in run and "no ip http secure-server" in run, "Ex. 5 : HTTP/HTTPS désactivés")
+    ctx.ok("service tcp-keepalives-in" in run and "service tcp-keepalives-out" in run, "Ex. 5 : keepalives TCP")
+
+
 CHECKS = [
     (1, "ACL de ports et de VLAN", l1_acl),
     (1, "Mots de passe, privilèges, SSH et vty", l1_lines),
     (2, "AAA, CoPP et durcissement", l2_aaa_copp),
     (2, "Pare-feu par zones", l2_zbfw),
+    (4, "Lab chronométré : accès d'administration conforme", l4_exam),
 ]

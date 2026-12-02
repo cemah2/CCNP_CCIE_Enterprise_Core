@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 6 « IP Routing Essentials » (p. 124-153) |
 | 🎯 **Blueprint ENCOR v1.2** | 2.2 « Data path virtualization : **VRF** » · 3.2.d « Configure and verify **policy-based routing** » · bases de tout le domaine 3.2 |
 | 🏷️ **Tags** | 🎯 VRF, PBR · 📘 types de protocoles, AD, statiques (fondamentaux indispensables) |
-| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 5 nœuds IOL ≈ 4 Go de RAM |
 | ✅ **Prérequis** | Chapitre 1 (RIB, FIB, CEF, ARP) |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé-routage-statique) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé-routage-statique) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -318,12 +318,16 @@ Validation : `python3 scripts/lab.py check part03-routing/ch06-routing-essential
 
 ## 8. Wireshark
 
-| # | Où capturer | Action | Ce qu'il faut trouver |
-|---|---|---|---|
-| W1 | R1 e0/0 | Lab 1.4 | ARP request de R1 « who-has 198.51.100.1 » et réponse de **R2** avec sa propre MAC (proxy ARP) |
-| W2 | R2 e0/3 (vers R3) | Lab 2.3 | Seuls les paquets de source 172.16.20.0/24 y passent |
-| W3 | R2 e1/0 | Lab 1.6 avant le Null0 | Le même paquet vers 172.16.99.99 passe et repasse, avec un TTL qui baisse de 2 à chaque tour |
-| W4 | R2 e0/0 | Lab 2.2 | Les Hello OSPF vers 224.0.0.5 (protocole IP 89), en avant-première du chapitre 8 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R1 e0/0 | `arp.dst.proto_ipv4 == 198.51.100.1` | Lab 1.4 | ARP request de R1 « who-has 198.51.100.1 » et réponse de **R2** avec sa propre MAC (proxy ARP). Après `no ip proxy-arp` sur R2 : la requête reste sans réponse |
+| W2 | R2 e0/3 (vers R3) | `ip.src == 172.16.20.0/24` puis `ip.src == 172.16.10.0/24` | Lab 2.3 | Seuls les paquets de source 172.16.20.0/24 y passent (PBR) ; le second filtre ne doit rien montrer |
+| W3 | R2 e1/0 | `ip.dst == 172.16.99.99` + colonne `ip.ttl` | Lab 1.6 avant le Null0 | Le même paquet vers 172.16.99.99 passe et repasse, avec un TTL qui baisse de 2 à chaque tour (R2 puis R4). Après le Null0 : un seul passage, puis `icmp.type == 3` (unreachable) de R2 vers R5 |
+| W4 | R2 e0/0 | `ospf` | Lab 2.2 | Les Hello OSPF vers 224.0.0.5 (protocole IP 89), en avant-première du chapitre 8 |
+| W5 | R1 e0/2 (VRF MGMT) | `icmp` | `ping vrf MGMT 10.255.255.2 source lo99` | Des paquets 10.255.255.1 → 10.255.255.2 identiques à ceux que l'on verrait sur e0/0 pour les Lo0 globales : sur le fil, **rien** ne distingue une VRF (VRF-lite n'étiquette pas) |
+| W6 | R1 e0/0 | `icmpv6.type == 135 \|\| icmpv6.type == 136` | ping IPv6 après `clear ipv6 neighbors` | Neighbor Solicitation vers l'adresse multicast sollicitée `ff02::1:ffxx:xxxx` et Neighbor Advertisement : l'équivalent d'ARP, pour résoudre le next-hop link-local FE80::2 |
+
+> **Procédure.** Pour W3, capture **avant** de lancer le traceroute et limite à `ip.dst == 172.16.99.99` : la boucle génère beaucoup de paquets. Pour W2, deux captures (une par source) ou la colonne `ip.src` triée.
 
 ## 9. Exercices papier
 
@@ -384,6 +388,8 @@ python3 scripts/lab.py check part03-routing/ch06-routing-essentials
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 6` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Quels sont les trois critères de sélection, dans l'ordre ?
 2. Quelle AD a une statique vers une interface ? vers un next-hop ?
 3. Pourquoi une statique récursive ne peut-elle pas résoudre son next-hop par la route par défaut ?
@@ -421,3 +427,71 @@ python3 scripts/lab.py check part03-routing/ch06-routing-essentials
 
 - Le partage de charge **inégal** n'existe qu'avec EIGRP (`variance`) : c'est au chapitre 7.
 - ➡️ [Chapitre 7 — EIGRP](../ch07-eigrp/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. Deux items du blueprint sont « configure and verify » : PBR (3.2.d) et VRF (2.2). Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch06-routing-essentials solutions` (OSPF, PBR voix, VRF MGMT en place).
+
+**Contexte.** NetCorp ajoute une règle de routage par politique et un second réseau virtuel. Rien de ce qui fonctionne aujourd'hui ne doit changer : la voix continue de passer par R3, les données suivent la RIB.
+
+**Exigences**
+
+1. Sur R2 : le trafic du LAN DATA (172.16.10.0/24) **à destination de 203.0.113.0/24 uniquement** doit passer par R3 (10.2.3.3). Le trafic DATA vers toute autre destination suit la RIB. La politique voix existante reste en place et doit continuer de fonctionner.
+2. Sur R2 : les paquets **émis par R2 lui-même** depuis sa Loopback0 vers 198.51.100.0/24 doivent passer par R3. Le trafic de R2 vers toute autre destination n'est pas concerné.
+3. VRF **GUEST** sur R2 et R4 : sous-interfaces 802.1Q (VLAN 40) sur le lien R2 e1/0 ↔ R4 e0/0, adressées 192.168.24.2/24 et 192.168.24.4/24 ; loopbacks Lo40 192.168.40.2/32 (R2) et 192.168.40.4/32 (R4) dans la VRF ; routes statiques dans la VRF pour que `ping vrf GUEST 192.168.40.4 source Lo40` réussisse depuis R2. La table globale ne doit contenir **aucun** préfixe 192.168.x.
+4. Vérifications à produire (notées dans ton carnet) : un `traceroute` prouvant l'exigence 1, un prouvant qu'une autre destination DATA suit la RIB, `show ip policy`, `show ip route vrf GUEST`.
+
+**Contraintes**
+
+- C1 : une seule route-map appliquée sur R2 e0/0 (IOS n'en accepte qu'une par interface) : étends l'existante.
+- C2 : aucune route statique dans la table globale, aucune modification d'OSPF.
+- C3 : les sous-interfaces doivent être créées **dans la VRF avant** d'être adressées.
+
+**Grille (10 points)** : exigence 1 sans casser la voix (3) · exigence 2 (2) · VRF GUEST isolée et fonctionnelle (3) · vérifications présentées (1) · aucune régression (`check --level 2` toujours vert) (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch06-routing-essentials --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R2 — exigence 1 : une nouvelle séquence dans la route-map existante
+ip access-list extended ACL-DATA-TO-113
+ permit ip 172.16.10.0 0.0.0.255 203.0.113.0 0.0.0.255
+route-map PBR-VOICE permit 20
+ match ip address ACL-DATA-TO-113
+ set ip next-hop 10.2.3.3
+! (la séquence 10 — voix — reste ; pas de séquence « deny » finale nécessaire : ce qui ne correspond pas suit la RIB)
+
+! R2 — exigence 2 : trafic local
+ip access-list extended ACL-LOCAL-R3
+ permit ip host 10.255.255.2 198.51.100.0 0.0.0.255
+route-map PBR-LOCAL permit 10
+ match ip address ACL-LOCAL-R3
+ set ip next-hop 10.2.3.3
+ip local policy route-map PBR-LOCAL
+
+! R2 — exigence 3
+vrf definition GUEST
+ address-family ipv4
+ exit-address-family
+interface Ethernet1/0.40
+ encapsulation dot1Q 40
+ vrf forwarding GUEST
+ ip address 192.168.24.2 255.255.255.0
+interface Loopback40
+ vrf forwarding GUEST
+ ip address 192.168.40.2 255.255.255.255
+ip route vrf GUEST 192.168.40.4 255.255.255.255 192.168.24.4
+! R4 : symétrique (Ethernet0/0.40, Lo40 192.168.40.4, ip route vrf GUEST 192.168.40.2/32 → 192.168.24.2)
+```
+
+- **Exigence 1** : le piège est la nouvelle ACL ; `permit ip 172.16.10.0 0.0.0.255 any` enverrait **tout** DATA vers R3 et le `check` le détecte (DATA → 198.51.100.1 doit passer par R4). Tester : `traceroute 203.0.113.1 source lo1` (R3 au saut 2) et `traceroute 198.51.100.1 source lo1` (R4 au saut 2) depuis R1.
+- **Exigence 2** : `ping 198.51.100.1 source lo0` depuis R2 passe par R3 (`debug ip policy` le montre : « policy match », « policy routed »), `ping 203.0.113.1 source lo0` suit la RIB. `show ip policy` affiche une ligne `local` en plus de `Ethernet0/0`.
+- **Exigence 3** : la sous-interface 802.1Q sur un routeur, c'est le chapitre 1 ; l'interface physique e1/0 reste dans la table globale avec son adresse 10.2.4.2 — une seule interface physique, deux tables de routage. `show ip route` (global) ne doit montrer aucun 192.168.x : si c'est le cas, une interface a été adressée **avant** `vrf forwarding` (C3).
+- Régression : après les ajouts, `check --level 2` doit rester entièrement vert ; c'est la définition de « sans casser ce qui marche ».
+</details>

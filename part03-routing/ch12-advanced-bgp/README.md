@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 12 « Advanced BGP » (p. 288-332) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.2.c « Configure and verify eBGP between directly connected neighbors (**best path selection algorithm** and neighbor relationships) » · 3.2.d (policy-based routing, déjà vu au ch. 6) |
 | 🏷️ **Tags** | 🎯 sélection du meilleur chemin, filtrage · 📘 communautés, AIGP |
-| ⏱️ **Durée** | Lecture ≈ 4 h · Labs ≈ 7 h |
+| ⏱️ **Durée** | Lecture ≈ 4 h · Labs ≈ 7 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 5 routeurs IOL ≈ 2,5 Go de RAM |
 | ✅ **Prérequis** | Chapitre 11 |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -43,7 +43,7 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 | BGP Communities · Well-Known · Enabling · Matching · Setting | 313-318 | Lab 2.2, 2.5 · Ex. E6 · Ticket T5 |
 | Routing Path Selection Using Longest Match | 319-320 | Lab 1.3, 2.4 · Défi D4 |
 | BGP Best Path Overview · Weight · Local Preference | 320-323 | Lab 2.1, 2.3 · Ticket T1 |
-| Locally Originated · AIGP · Shortest AS Path · Origin · MED | 323-327 | Lab 2.4 · Défi D2 · Ex. E5 |
+| Locally Originated · AIGP · Shortest AS Path · Origin · MED | 323-327 | Lab 2.4 · **Lab 2.7** (origine, MED, `always-compare-med`) · Défi D2 · Ex. E5 |
 | eBGP over iBGP · Lowest IGP Metric · Oldest eBGP · Router ID · Cluster List · Neighbor Address | 327-329 | Lab 2.6 · Ex. E5 |
 
 ## 3. La topologie
@@ -237,6 +237,31 @@ Pour chacun des cas suivants, **prédis** le gagnant et l'étape décisive, puis
 | R2 | 192.0.2.0/24 |
 | R1 | 172.16.0.0/16 |
 
+### Lab 2.7 — Origine et MED : les étapes 5 et 6 en action (📖 Origin Type, Multi-Exit Discriminator)
+
+> Expérience à **défaire** à la fin : la solution du chapitre garde le prepend du Lab 2.4.
+
+**A. L'origine.** Retire temporairement le `set as-path prepend` de `ISP2-OUT` (R2) et rafraîchis. R5 reçoit maintenant 172.16.0.0/16 par deux chemins de **même longueur** (64501 65001 et 64502 65001).
+1. `show bgp ipv4 unicast 172.16.0.0/16 best-path-reason` sur R5 : quelle étape départage ? (Elle ne devrait pas être l'origine : les deux sont `i`.)
+2. Sur R2, dans `ISP2-OUT` séquence 10 : `set origin incomplete`. Rafraîchis (`clear bgp ipv4 unicast 10.2.4.4 soft out`). Sur R5, la raison devient-elle *Origin* ? Dans quel ordre les origines sont-elles préférées ?
+3. Retire `set origin incomplete`.
+
+**B. La MED, entre deux FAI différents.** Sur R1 (`ISP1-OUT`, toutes séquences) : `set metric 10` ; sur R2 (`ISP2-OUT`) : `set metric 500`. Rafraîchis les deux.
+1. Sur R5 : `show bgp ipv4 unicast 172.16.0.0/16` — les deux MED sont visibles (colonne *Metric*). Le meilleur chemin a-t-il changé ? Pourquoi la MED n'est-elle **pas** comparée ici ?
+2. Sur R5 (📘 hors livre, mais c'est la commande que l'on te demandera de reconnaître) : `bgp always-compare-med` sous `router bgp 64503`, puis `clear bgp ipv4 unicast * soft in`. Et maintenant ? `best-path-reason` doit indiquer *MED*.
+3. ❓ Que ferait `bgp bestpath med missing-as-worst` si R1 n'envoyait **pas** de MED ? Et `bgp deterministic-med` ?
+4. **Retour arrière** : retire `bgp always-compare-med` de R5, les `set metric`, et remets le prepend sur R2.
+
+<details>
+<summary>✅ Réponses</summary>
+
+- **A1** : à longueur d'AS_PATH égale, origines égales, MED non comparables (AS voisins différents), les deux chemins sont eBGP, métriques IGP vers le next-hop égales : c'est l'**ancienneté** (*oldest path*) puis, si l'on force un `clear`, le **router-id** le plus bas (R3 = 10.255.255.3 < R4 = 10.255.255.4) qui tranche. `best-path-reason` affiche *Router ID* ou *Oldest path* selon l'historique.
+- **A2** : oui : IGP (`i`) < EGP (`e`) < incomplete (`?`). Le chemin par le FAI 1 (origine `i`) gagne à l'étape « Origin », avant toute considération de MED ou d'ancienneté.
+- **B1** : non. Par défaut la MED n'est comparée qu'entre chemins reçus du **même AS voisin** (étape 6 : « from the same neighboring AS »). Ici 64501 ≠ 64502.
+- **B2** : avec `bgp always-compare-med`, R5 compare 10 et 500 quel que soit l'AS : le FAI 1 (MED 10) gagne, raison *MED*.
+- **B3** : par défaut une MED absente vaut **0** (la meilleure) ; `missing-as-worst` la traite comme la pire (infinie). `deterministic-med` groupe d'abord les chemins par AS voisin pour comparer les MED de façon stable, indépendamment de l'ordre d'arrivée.
+</details>
+
 Validation : `python3 scripts/lab.py check part03-routing/ch12-advanced-bgp --level 2`
 
 ## 7. Niveau 3 — défis
@@ -260,11 +285,15 @@ Validation : `python3 scripts/lab.py check part03-routing/ch12-advanced-bgp --le
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R1 e0/1 pendant `clear bgp ipv4 unicast 10.1.3.3 soft out` | UPDATE pour 172.16.30.0/24 avec l'attribut COMMUNITIES = NO_EXPORT (0xFFFFFF01) |
-| W2 | R2 e0/1 | UPDATE vers le FAI 2 : AS_PATH 65001 65001 65001 |
-| W3 | R1 e0/1 pendant `clear bgp ipv4 unicast 10.1.3.3 soft in` | message ROUTE-REFRESH (type 5) envoyé par R1, puis UPDATE du FAI 1 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R1 e0/1 | `bgp.update.path_attribute.community_as == 65535` (ou `bgp.community_as`) | `clear bgp ipv4 unicast 10.1.3.3 soft out` | UPDATE pour 172.16.30.0/24 avec l'attribut COMMUNITIES = NO_EXPORT (0xFFFFFF01) ; sans `send-community`, l'attribut est absent |
+| W2 | R2 e0/1 | `bgp.type == 2 && bgp.update.path_attribute.as_path` | `clear bgp ipv4 unicast 10.2.4.4 soft out` | UPDATE vers le FAI 2 : AS_PATH **65001 65001 65001** (segment AS_SEQUENCE de longueur 3) |
+| W3 | R1 e0/1 | `bgp.type == 5` puis `bgp.type == 2` | `clear bgp ipv4 unicast 10.1.3.3 soft in` | message ROUTE-REFRESH (type 5, AFI 1 / SAFI 1) envoyé par R1, puis les UPDATE du FAI 1 qui rejouent toute sa table ; aucun FIN TCP (contrairement au hard reset) |
+| W4 | R1 e0/1 | `bgp.type == 2` ; déplier *Path attributes → COMMUNITIES* | `clear bgp ipv4 unicast 10.1.3.3 soft in` | Les communautés 64501:100 / 64501:300 posées par le FAI 1 (valeurs 32 bits : AS × 65536 + n) |
+| W5 | R1 e0/1 pendant le Lab 2.7 B | `bgp.update.path_attribute.multi_exit_disc` | `clear … soft out` | L'attribut MULTI_EXIT_DISC = 10 dans les annonces de R1 vers le FAI 1 ; il ne franchira pas l'AS 64501 (non transitif) |
+
+> **Procédure.** Les changements de politique ne génèrent du trafic qu'au rafraîchissement : lance la capture, puis le `clear … soft`. Pour comparer hard et soft reset (Lab 1.5), filtre `tcp.flags.fin == 1 || bgp.type == 3`.
 
 ## 9. Exercices papier
 
@@ -331,6 +360,8 @@ python3 scripts/lab.py check part03-routing/ch12-advanced-bgp
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 12` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Quel scénario de multihoming résiste à la panne d'un routeur de bordure ?
 2. Pourquoi une entreprise ne doit-elle pas être un AS de transit, et comment l'éviter ?
 3. Comment une ACL étendue sélectionne-t-elle un préfixe BGP ?
@@ -374,3 +405,61 @@ python3 scripts/lab.py check part03-routing/ch12-advanced-bgp
 
 - Le chapitre 13 clôt la partie routage avec le multicast.
 - ➡️ [Chapitre 13 — Multicast](../ch13-multicast/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. L'item 3.2.c demande de **décrire** la sélection du meilleur chemin ; à l'examen, cela prend la forme d'une politique à modifier et d'une sortie à interpréter. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch12-advanced-bgp solutions` puis `clear bgp ipv4 unicast * soft` sur R1 et R2 (politique du chapitre : FAI 1 principal).
+
+**Contexte.** Le contrat du FAI 1 est renégocié : pendant la période de transition, le **FAI 2 devient principal** pour le trafic sortant **et** entrant. Les réseaux propres au FAI 1 restent joints en direct, le LAN SERVERS reste connu du FAI 1 seul, et NetCorp ne doit toujours pas être transit.
+
+**Exigences**
+
+1. Sortant : toute destination Internet sort par le FAI 2 (R2). Les réseaux **propres** au FAI 1 (communauté 64501:100) continuent de sortir par R1.
+2. Entrant : depuis Internet (R5), 172.16.0.0/16 **et** 172.16.10.0/24 doivent arriver par le FAI 2. Pour cela, le LAN DATA est désormais annoncé **aux deux** FAI, et l'allongement d'AS_PATH change de côté (3 occurrences de 65001 au total).
+3. Le LAN VOICE (172.16.20.0/24) n'est annoncé qu'au FAI 2, le LAN SERVERS qu'au FAI 1 avec NO_EXPORT : inchangé.
+4. Aucune route d'un FAI ne doit être ré-annoncée à l'autre : inchangé, à **vérifier** après tes modifications.
+5. **Prédiction écrite** avant vérification : pour 198.51.100.0/24 sur R1, le chemin gagnant et l'étape décisive (`best-path-reason`) ; idem pour 172.16.0.0/16 sur R5.
+6. Aucun hard reset : uniquement `clear … soft in|out`.
+
+**Contraintes**
+
+- C1 : ne pas supprimer les route-maps existantes ; les modifier (séquences, clauses).
+- C2 : pas de weight.
+- C3 : la local preference des routes 64501:100 reste 300.
+
+**Grille (10 points)** : sortie par FAI 2 avec exception 64501:100 (3) · entrée par FAI 2 pour /16 et DATA /24 (3) · VOICE/SERVERS/no-transit intacts (2) · prédiction (1) · soft reset seulement (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch12-advanced-bgp --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1 — sortant : le « reste du monde » reçu du FAI 1 n'est plus préféré
+route-map ISP1-IN permit 30
+ set local-preference 100            ! au lieu de 200 (la séquence 10, 64501:100 → 300, reste)
+! R2 — sortant : le FAI 2 devient préféré
+route-map ISP2-IN permit 10
+ set local-preference 200
+router bgp 65001
+ address-family ipv4
+  neighbor 10.2.4.4 route-map ISP2-IN in
+! R2 — entrant : plus de prepend vers le FAI 2 ; annoncer aussi DATA
+ip prefix-list PL-NETCORP-ISP2 seq 15 permit 172.16.10.0/24
+route-map ISP2-OUT permit 10
+ no set as-path prepend 65001 65001
+! R1 — entrant : prepend vers le FAI 1 ; (DATA déjà annoncé au FAI 1)
+route-map ISP1-OUT permit 20
+ set as-path prepend 65001 65001
+! puis : clear bgp ipv4 unicast * soft (R1 et R2)
+```
+
+- **Exigence 1** : la séquence 20 de `ISP1-IN` (routes d'origine FAI 2 vues par le FAI 1 → LP 50) reste utile. Après modification : 198.51.100.0/24 sur R1 → `*>i` via 10.1.2.2 avec `localpref 200`, raison **Local Pref** ; 192.0.2.0/24 sur R1 → direct, `localpref 300`.
+- **Exigence 2** : R5 voit 172.16.0.0/16 par `64502 65001` (2 AS) et `64501 65001 65001 65001` (4 AS) → raison **AS Path**, best via 10.4.5.4. Pour 172.16.10.0/24, désormais reçu des deux FAI, même raisonnement. Le prepend sur la séquence 20 de `ISP1-OUT` ne touche pas la séquence 10 (SERVERS, NO_EXPORT : il ne sort pas du FAI 1 de toute façon).
+- **Exigence 4** : `show bgp ipv4 unicast neighbors 10.1.3.1 routes` sur R3 et `… 10.2.4.2 routes` sur R4 : aucun préfixe de l'autre FAI. La filter-list `^$` n'a pas bougé, mais une prefix-list ou route-map de sortie mal écrite aurait pu laisser passer un `permit` trop large : vérifier, pas supposer.
+- **Piège** : oublier d'ajouter 172.16.10.0/24 à `PL-NETCORP-ISP2` (la route-map `ISP2-OUT` filtre sur cette prefix-list) ; ou retirer le prepend de R2 sans le mettre sur R1 (R5 départagerait alors par RID/ancienneté : résultat non maîtrisé).
+</details>

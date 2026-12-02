@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 1 « Packet Forwarding » (p. 2-34) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.1.a (trunks 802.1Q, en dépannage). Le reste du chapitre (CAM, ARP, CEF, TCAM, SDM) est un prérequis de tout le blueprint |
 | 🏷️ **Tags** | 🎯 trunks · 📘 forwarding architectures, SDM |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 4 h (niveau 1 : 1 h 30, niveau 2 : 1 h 30, niveau 3 et tickets : 1 h) |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 4 h (niveau 1 : 1 h 30, niveau 2 : 1 h 30, niveau 3 et tickets : 1 h) · Lab examen : 25 min |
 | 🖥️ **Ressources EVE-NG** | 8 nœuds IOL ≈ 5 Go de RAM, 1 à 2 vCPU |
 | ✅ **Prérequis** | Niveau CCNA : modèle OSI, adressage IPv4/IPv6, rôle d'un switch et d'un routeur |
 
@@ -26,8 +26,9 @@
 11. [Validation automatique](#11-validation-automatique)
 12. [Auto-évaluation](#12-auto-évaluation)
 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+14. [⏱️ Lab chronométré — format examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) (Anki) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) (Anki) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties de référence annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -442,12 +443,15 @@ Validation : `python3 scripts/lab.py check part01-forwarding/ch01-packet-forward
 
 > EVE-NG Pro : clic droit sur le nœud → **Capture** → choisis l'interface (Wireshark intégré en HTML5 ou client local).
 
-| # | Où capturer | Action | Ce qu'il faut trouver |
-|---|---|---|---|
-| W1 | SW1 e0/0 (trunk) | ping PC1 → PC2 | **Le même paquet passe deux fois** sur le trunk : tag 10 à l'aller vers la SVI, puis tag 20 vers PC2. Les MAC et le TTL changent entre les deux passages (routage « en épingle à cheveux ») |
-| W2 | SW2 e1/0 (vers R1) | ping PC4 → PC1 | Trames étiquetées 30 et 100. Champs TPID `0x8100`, PCP, DEI, VID. Quelles trames passent **sans** étiquette (VLAN natif) ? |
-| W3 | SW2 e0/3 (PC3) | `clear arp-cache` sur PC1 + ping PC1 → 172.16.10.254 | La requête ARP en broadcast arrive chez PC3 (même VLAN), mais pas la réponse (unicast) |
-| W4 | SW1 e0/0 **et** SW1 e0/1 | ping PC1 → 203.0.113.1 | Compare MAC, tag et TTL entre les deux captures pour vérifier ton tableau du Lab 2.5 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW1 e0/0 (trunk) | `icmp && vlan` puis `vlan.id == 10` / `vlan.id == 20` | ping PC1 → PC2 | **Le même paquet passe deux fois** sur le trunk : tag 10 à l'aller vers la SVI, puis tag 20 vers PC2. Les MAC et le TTL changent entre les deux passages (routage « en épingle à cheveux ») |
+| W2 | SW2 e1/0 (vers R1) | `vlan.id == 30 \|\| vlan.id == 100` puis `!vlan` | ping PC4 → PC1 | Trames étiquetées 30 et 100. Champs TPID `0x8100`, PCP, DEI, VID. Quelles trames passent **sans** étiquette (VLAN natif) ? (`!vlan` : CDP, et le VLAN 999 s'il avait des hôtes) |
+| W3 | SW2 e0/3 (PC3) | `arp` puis `arp.opcode == 1` | `clear arp-cache` sur PC1 + ping PC1 → 172.16.10.254 | La requête ARP en broadcast (`ff:ff:ff:ff:ff:ff`) arrive chez PC3 (même VLAN), mais pas la réponse (unicast, opcode 2) |
+| W4 | SW1 e0/0 **et** SW1 e0/1 | `ip.addr == 203.0.113.1` ; colonne `ip.ttl` à ajouter | ping PC1 → 203.0.113.1 | Compare MAC, tag et TTL entre les deux captures pour vérifier ton tableau du Lab 2.5 : TTL 255 → 254 entre e0/0 et e0/1, MAC source = SW1 après routage |
+| W5 | SW2 e0/0 | `cdp` | attendre 60 s | Dans le TLV *Native VLAN*, la valeur annoncée par chaque côté : c'est ce qui déclenche `%CDP-4-NATIVE_VLAN_MISMATCH` (ticket T2) |
+
+> **Procédure de capture.** EVE-NG Pro : clic droit sur le nœud → *Capture* → interface. Les étiquettes 802.1Q sont visibles parce que la capture est prise **sur le lien**, pas sur l'hôte. Pour garder une trace : *Fichier → Enregistrer sous* `ch01-W1.pcapng` (les `.pcap*` sont ignorés par Git). Ajoute les colonnes `vlan.id` et `ip.ttl` : clic droit sur le champ → *Appliquer comme colonne*.
 
 ## 9. Exercices papier
 
@@ -514,7 +518,7 @@ Le script se connecte aux consoles, exécute les commandes `show` et les pings, 
 
 ## 12. Auto-évaluation
 
-Réponds sans regarder, puis déplie la correction.
+Réponds sans regarder, puis déplie la correction. Enchaîne avec le **QCM format examen** : `python3 scripts/quiz.py --chapitre 1` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
 
 1. Pourquoi un switch apprend-il à partir de la MAC **source** et non de la destination ?
 2. Une SVI est `up/down`. Cite deux causes possibles.
@@ -556,3 +560,65 @@ Réponds sans regarder, puis déplie la correction.
 - **Bonus cat9kv** (⚠️ ≈ 18 Go de RAM : à faire seul sur le serveur) : remplace SW1 par un `cat9kv`. Explore `show sdm prefer`, `show platform hardware fed switch active fwd-asic resource tcam utilization` et `show platform software fed switch active ip route`. Tu verras la **vraie** programmation matérielle de CEF.
 - 📚 Le livre renvoie à *Inside Cisco IOS Software Architecture* et *Cisco Express Forwarding* (Cisco Press) pour approfondir.
 - ➡️ **Chapitre suivant** : [Chapitre 2 — Spanning Tree Protocol](../../part02-layer2/ch02-stp/README.md). Les trunks de ce chapitre transportent le BPDU que tu vas maintenant étudier.
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Les items de lab de l'ENCOR v1.2 arrivent **en début d'examen**. Énoncé fermé, exigences numérotées, pas d'indice. Chronomètre : **25 minutes**. Ne lis le corrigé qu'après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part01-forwarding/ch01-packet-forwarding solutions` (tout fonctionne).
+
+**Contexte.** NetCorp ouvre un espace invités au siège. Le VLAN **40 GUEST** (172.16.40.0/24, 2001:db8:16:40::/64) doit être routé par **SW1**. Le poste **PC3** devient un poste invité. Le serveur PC4 et la téléphonie ne doivent subir **aucune** coupure.
+
+**Exigences**
+
+1. Créer le VLAN 40 nommé `GUEST` sur SW1 et SW2.
+2. Placer PC3 (SW2 e0/3) en accès dans le VLAN 40, et lui donner l'adresse 172.16.40.13/24, passerelle 172.16.40.254 (PC3 est un IOL : `ip address` + `ip default-gateway`).
+3. Passerelle du VLAN 40 sur SW1 : 172.16.40.254/24 et 2001:db8:16:40::254/64, avec annonce SLAAC pour PC3.
+4. Le VLAN 40 doit traverser le trunk SW1 ↔ SW2 mais **ne doit pas** être autorisé sur le trunk SW2 ↔ R1.
+5. PC3 doit joindre 203.0.113.1 et 2001:db8:ffff::2.
+6. PC3 ne doit **pas** pouvoir joindre PC1 ni PC2 (indice : ce n'est pas une ACL, c'est une route — pense à où le trafic invité doit sortir, puis lis la contrainte C3).
+
+**Contraintes**
+
+- C1 : interdiction d'utiliser `switchport trunk allowed vlan all` ou de retaper la liste complète sans `add`.
+- C2 : aucune commande sur R1 ni sur R2.
+- C3 : l'exigence 6 est **volontairement impossible** sans ACL (hors programme de ce chapitre) : documente pourquoi en une phrase au lieu de la réaliser. Savoir dire « cette exigence dépasse l'item » fait partie de l'examen.
+
+**Grille de notation (10 points)** : VLAN 40 sur les deux switchs (1) · PC3 en accès 40 avec IP et passerelle (2) · SVI 40 IPv4/IPv6 up/up (2) · `add 40` sur le bon trunk seulement (2) · pings IPv4 et IPv6 réussis (2) · exigence 6 correctement analysée (1).
+
+```bash
+python3 scripts/lab.py check part01-forwarding/ch01-packet-forwarding --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! SW1 et SW2
+vlan 40
+ name GUEST
+! SW2
+interface Ethernet0/3
+ switchport access vlan 40
+interface Ethernet0/0
+ switchport trunk allowed vlan add 40
+! SW1
+interface Ethernet0/0
+ switchport trunk allowed vlan add 40
+interface Vlan40
+ ip address 172.16.40.254 255.255.255.0
+ ipv6 address 2001:DB8:16:40::254/64
+ no shutdown
+! PC3
+interface Ethernet0/0
+ ip address 172.16.40.13 255.255.255.0
+no ip default-gateway
+ip default-gateway 172.16.40.254
+```
+
+- Exigence 4 : rien à faire sur SW2 e1/0 (le VLAN 40 n'y est pas autorisé, et C2 interdit R1). Vérifie avec `show interfaces trunk` : 40 présent sur Et0/0, absent sur Et1/0.
+- Exigence 5 : la route par défaut de SW1 vers R2 suffit ; R2 connaît déjà 172.16.0.0/16 vers SW1 (fourni). En IPv6, PC3 obtient 2001:db8:16:40::/64 par SLAAC dès que la SVI est up et `ipv6 unicast-routing` actif (déjà le cas).
+- Exigence 6 : les VLAN 10, 20 et 40 sont tous **directement connectés** à SW1, qui route entre eux sans condition. Seule une ACL (chapitre 26) ou une VRF (chapitre 6) isolerait les invités. Réponse attendue : « impossible par le routage seul, nécessite une ACL sur Vlan40 ».
+- Pièges chronophages : oublier `no shutdown` sur la SVI (IOL la crée `shutdown` si le VLAN n'existe pas encore), taper `allowed vlan 40` sans `add` (coupe PC1, PC2 et le transit : la grille retire les 2 points de la SVI **et** des pings), changer PC3 avant de créer le VLAN 40 (perte de l'accès console ? non, mais perte de temps à chercher pourquoi le ping échoue).
+</details>
+

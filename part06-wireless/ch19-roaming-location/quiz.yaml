@@ -1,0 +1,210 @@
+# QCM — Chapitre 19 : Understanding Wireless Roaming and Location Services
+version: 1
+chapitre: 19
+domaine: 1
+questions:
+- id: C19Q01
+  question: "Qu'est-ce que le roaming et qui en prend la décision ?"
+  choix:
+  - Le WLC décide de déplacer le client
+  - Le passage d'un client d'un AP à un autre du même ESS (même SSID) ; c'est le client qui décide, selon ses propres seuils (RSSI, erreurs, débit), de se réassocier à un meilleur AP
+  - L'AP force le client à changer
+  - Le serveur RADIUS décide
+  reponses: [1]
+  explication: "L'infrastructure peut aider (802.11k listes de voisins, 802.11v BSS transition) mais ne force pas, sauf dissociation."
+  livre: Roaming Overview, p. 596-598
+- id: C19Q02
+  question: "Comment se passe un roaming entre deux AP autonomes ?"
+  choix:
+  - Par un tunnel CAPWAP
+  - Le client se réassocie au nouvel AP ; les deux AP doivent partager le même VLAN pour que le client garde son adresse ; aucun contrôleur ne coordonne, la table MAC des commutateurs se met à jour
+  - Le serveur DHCP coordonne
+  - Impossible sans WLC
+  reponses: [1]
+  explication: "D'où la difficulté de passer à l'échelle sans WLC : chaque AP doit avoir tous les VLAN."
+  livre: Roaming Between Autonomous APs, p. 596-598
+- id: C19Q03
+  question: "Qu'est-ce qu'un roaming intracontrôleur ?"
+  choix:
+  - Entre deux WLC
+  - "Entre deux AP du même WLC : le WLC met simplement à jour l'AP associé dans sa base de clients ; le client garde son adresse IP, très rapide (≈ 10 ms)"
+  - Entre deux SSID
+  - Entre deux bâtiments distants
+  reponses: [1]
+  explication: "Avec 802.1X, le cache de clés (CCKM, PMKID, 802.11r) évite de rejouer l'authentification complète."
+  livre: Intracontroller Roaming, p. 598-600
+- id: C19Q04
+  question: "Quelle différence y a-t-il entre roaming intercontrôleur de couche 2 et de couche 3 ?"
+  choix:
+  - Aucune
+  - "Couche 2 : les deux WLC mappent le WLAN au même VLAN/sous-réseau, la base de clients est transférée, le client garde son IP sans tunnel ; couche 3 : sous-réseaux différents, le client garde son IP grâce à un tunnel entre le WLC d'ancrage (anchor, d'origine) et le WLC étranger (foreign)"
+  - Couche 3 change l'adresse du client
+  - Couche 2 utilise toujours un tunnel
+  reponses: [1]
+  explication: "Le trafic du client en couche 3 fait l'aller-retour via l'ancre (trafic asymétrique possible). Il faut un groupe de mobilité commun."
+  livre: Intercontroller Roaming (Layer 2 / Layer 3), p. 600-605
+- id: C19Q05
+  question: "Qu'est-ce qu'un groupe de mobilité et que faut-il pour que deux WLC y échangent des clients ?"
+  choix:
+  - Un VLAN partagé
+  - Un ensemble de WLC (jusqu'à 24) qui partagent le même nom de groupe, ont déclaré mutuellement adresse de management + MAC + nom de groupe, avec la même virtual IP, et échangent des messages de mobilité (UDP 16666) et un tunnel de données (EoIP ou CAPWAP)
+  - Deux WLC de la même version seulement
+  - Un serveur RADIUS commun
+  reponses: [1]
+  explication: "Lab 1.1 : config mobility group member add <MAC> <IP> <groupe> des deux côtés ; show mobility summary doit afficher Up."
+  livre: Mobility Groups, p. 603-605
+- id: C19Q06
+  question: "Quelle différence y a-t-il entre un groupe de mobilité et un domaine de mobilité ?"
+  choix:
+  - Aucune
+  - "Le domaine (liste de mobilité) peut contenir jusqu'à 72 WLC de plusieurs groupes : le roaming reste possible entre groupes, mais le roaming rapide (cache de clés, CCKM/802.11r) et certaines fonctions ne marchent qu'au sein d'un même groupe"
+  - Le domaine est plus petit que le groupe
+  - Le domaine n'autorise aucun roaming
+  reponses: [1]
+  explication: "Concevoir les groupes selon les zones de roaming réelles (un bâtiment, un campus)."
+  livre: Mobility Groups, p. 603-605
+- id: C19Q07
+  question: "Que testent mping et eping entre deux WLC ?"
+  choix:
+  - Le ping ICMP classique
+  - "mping : le chemin de contrôle de la mobilité (UDP 16666) ; eping : le chemin de données (tunnel EoIP, protocole IP 97). Un mping OK et un eping KO = un pare-feu bloque le protocole 97 ou le tunnel de données"
+  - La disponibilité du RADIUS
+  - Le roaming des clients
+  reponses: [1]
+  explication: "Lab 1.2. Avec la mobilité « nouvelle » (CAPWAP), le data path est UDP 16667."
+  livre: Mobility Groups / Troubleshooting, p. 603-605
+- id: C19Q08
+  question: "Qu'est-ce qu'une ancre de mobilité statique (static anchor, auto-anchor) et à quoi sert-elle ?"
+  choix:
+  - Un AP fixe
+  - "Un WLC désigné comme point de sortie obligatoire pour un WLAN (souvent les invités) : les WLC étrangers tunnellent tout le trafic de ce WLAN vers l'ancre, située en DMZ, quelle que soit l'origine du client"
+  - Un WLC de secours
+  - Une interface dynamique
+  reponses: [1]
+  explication: "Lab 2.1 : WLC2 ancre NETCORP-GUEST ; le WLAN doit être identique (sécurité comprise) sur l'ancre et les étrangers."
+  livre: Layer 3 Roaming / Guest Anchor, p. 601-605
+- id: C19Q09
+  question: "Examinez l'extrait. Que signifie-t-il ?"
+  extrait: |
+    (WLC1) >show mobility anchor
+    Mobility Anchor Export List
+     WLAN ID     IP Address            Status
+     3           172.16.99.22          UP
+  choix:
+  - WLC1 est l'ancre du WLAN 3
+  - Pour le WLAN 3, WLC1 envoie tous les clients vers l'ancre 172.16.99.22 (WLC2) et le tunnel de contrôle/données est opérationnel
+  - Le WLAN 3 est désactivé
+  - 172.16.99.22 est un AP
+  reponses: [1]
+  explication: "Sur WLC2, la même commande montre 172.16.99.22 (lui-même) : l'ancre s'ancre sur elle-même."
+  livre: Guest Anchor, p. 601-605
+- id: C19Q10
+  question: "Pourquoi un roaming avec 802.1X est-il lent sans mécanisme de cache, et quelles solutions existent ? (Choisir trois réponses.)"
+  choix:
+  - "Chaque réassociation rejoue l'échange EAP complet avec le RADIUS (centaines de ms) : coupures voix"
+  - "CCKM (Cisco) et le cache PMKID/SKC : réutilisation de la clé maîtresse sur les AP du même WLC"
+  - "802.11r (Fast Transition) : la clé est dérivée à l'avance pour les AP voisins, roaming en quelques dizaines de ms, over-the-air ou over-the-DS"
+  - Désactiver le chiffrement
+  reponses: [0, 1, 2]
+  explication: "Lab 2.2 : config wlan security ft enable + akm ft 802.1x. Certains vieux clients ne supportent pas FT : d'où le mode « adaptive » ou un SSID dédié."
+  livre: Roaming Between Centralized Controllers, p. 598-603
+- id: C19Q11
+  question: "Qu'apportent 802.11k et 802.11v au roaming ?"
+  choix:
+  - Du chiffrement
+  - "802.11k : l'AP fournit au client une liste de voisins (canaux, AP) pour éviter un scan complet ; 802.11v : BSS Transition Management, l'AP suggère au client un meilleur AP (et gère l'économie d'énergie)"
+  - Un tunnel entre WLC
+  - Le choix du VLAN
+  reponses: [1]
+  explication: "Avec 802.11r, ce trio forme le « fast secure roaming » des déploiements voix."
+  livre: Roaming Overview, p. 596-603
+- id: C19Q12
+  question: "Comment un WLC détermine-t-il la position d'un client ?"
+  choix:
+  - Par GPS
+  - "Les AP mesurent le RSSI des trames du client ; le WLC (ou Catalyst Center/DNA Spaces/CMX) applique un modèle de propagation : avec un AP, une distance (cercle) ; avec trois ou plus, trilatération (intersection), affinée par empreintes RF (fingerprinting) et la carte des murs"
+  - Par l'adresse IP
+  - Par l'option DHCP 82
+  reponses: [1]
+  explication: "Précision typique 5-7 m avec des AP bien placés en périmètre et au centre de la zone."
+  livre: Location Services, p. 605-612
+- id: C19Q13
+  question: "Qu'est-ce que l'angle d'arrivée (AoA) et que change-t-il pour la localisation ?"
+  choix:
+  - Un type d'antenne
+  - "L'AP (ou un module Hyperlocation avec réseau d'antennes) mesure la direction d'où vient le signal : combiné au RSSI, la précision passe à 1-3 m"
+  - Une méthode fondée sur le délai de propagation uniquement
+  - L'angle des murs
+  reponses: [1]
+  explication: "Le temps de vol (FTM, 802.11mc) est l'autre méthode précise, côté client."
+  livre: Location Services, p. 605-612
+- id: C19Q14
+  question: "Quels éléments améliorent la précision de la localisation Wi-Fi ? (Choisir trois réponses.)"
+  choix:
+  - Des AP en périmètre et à l'intérieur de la zone (pas en ligne), espacés de 15-20 m
+  - Une carte à l'échelle avec les murs et matériaux, et un étalonnage (fingerprinting)
+  - Des AP en mode moniteur ou des radios dédiées au scan pour entendre les clients sur tous les canaux
+  - Un seul AP puissant au centre
+  reponses: [0, 1, 2]
+  explication: "Les clients n'émettent pas souvent (probe requests) : la localisation est plus rapide pour les clients associés et actifs."
+  livre: Location Services, p. 605-612
+- id: C19Q15
+  question: "Quelle différence y a-t-il entre localiser un client associé et une « sonde » (probing client) ou un appareil malveillant (rogue) ?"
+  choix:
+  - Aucune
+  - "Un client associé envoie régulièrement des trames à un AP et répond aux sollicitations : localisation fiable ; un client non associé n'émet que des probe requests sporadiques, et les rogues sont détectés hors canal : positions moins précises et plus lentes"
+  - Les rogues sont plus faciles à localiser
+  - Seuls les clients associés sont localisables
+  reponses: [1]
+  explication: "La localisation des rogues sert à aller les débrancher physiquement."
+  livre: Location Services, p. 605-612
+- id: C19Q16
+  question: "Un client se déplace de WLC1 vers WLC2 ; les deux WLC mappent le WLAN sur le VLAN 50. Que se passe-t-il ?"
+  choix:
+  - Roaming de couche 3 avec tunnel
+  - "Roaming intercontrôleur de couche 2 : WLC1 transfère l'entrée du client à WLC2, qui devient son WLC ; le client conserve son adresse 172.16.50.x sans tunnel"
+  - Le client doit se réauthentifier et obtenir une nouvelle adresse
+  - Le roaming est impossible entre WLC
+  reponses: [1]
+  explication: "Le même VLAN doit être présent sur les deux WLC et joignable par le même sous-réseau."
+  livre: Layer 2 Roaming, p. 600-601
+- id: C19Q17
+  question: "Même scénario, mais WLC2 mappe le WLAN sur le VLAN 60 (autre sous-réseau). Que se passe-t-il par défaut ?"
+  choix:
+  - Le client change d'adresse
+  - "Roaming de couche 3 : WLC1 reste l'ancre (point of presence du client), WLC2 devient étranger (point of attachment) et tunnelle le trafic du client vers WLC1 ; le client garde son adresse du VLAN 50"
+  - Le client est déconnecté
+  - WLC2 refuse l'association
+  reponses: [1]
+  explication: "Sur les WLC récents, on peut choisir d'autoriser le roaming L3 symétrique ou de forcer un rafraîchissement DHCP."
+  livre: Layer 3 Roaming, p. 601-603
+- id: C19Q18
+  question: "Que faut-il pour que l'ancre invités fonctionne ? (Choisir trois réponses.)"
+  choix:
+  - L'ancre et les WLC étrangers dans la même liste de mobilité, chemins mping/eping ouverts (pare-feu de la DMZ)
+  - Le WLAN invité configuré à l'identique (SSID, sécurité) sur l'ancre et les étrangers ; l'interface du WLAN ne compte que sur l'ancre
+  - "Sur l'ancre : le WLAN ancré sur l'ancre elle-même ; sur les étrangers : ancré sur l'adresse de l'ancre"
+  - Le même VLAN invité sur tous les WLC
+  reponses: [0, 1, 2]
+  explication: "Le VLAN invité n'existe que sur l'ancre (en DMZ) : c'est tout l'intérêt."
+  livre: Guest Anchor, p. 601-605
+- id: C19Q19
+  question: "Quelle information sur le roaming d'un client donne « show client detail <mac> » ?"
+  choix:
+  - Seulement l'adresse IP
+  - L'AP et le WLC courants, le rôle de mobilité (Local, Anchor, Foreign, Export Anchor/Foreign), l'état de mobilité, le nombre de roamings et le dernier, les RSSI/SNR, la méthode de clé (PMK cache, FT)
+  - La position GPS
+  - Le mot de passe
+  reponses: [1]
+  explication: "« Mobility Role: Export Foreign » sur WLC1 et « Export Anchor » sur WLC2 pour un invité ancré."
+  livre: Roaming / Troubleshooting, p. 598-605
+- id: C19Q20
+  question: "Pour la voix sur Wi-Fi, quel objectif de temps de roaming vise-t-on et quelles conditions de conception l'aident ?"
+  choix:
+  - Moins de 5 s
+  - "Moins de 50-150 ms : recouvrement des cellules de 15-20 % à −67 dBm, 802.11r/k/v, même VLAN entre AP voisins (roaming L2), WLC du même groupe de mobilité"
+  - Aucune contrainte
+  - Un seul AP par étage
+  reponses: [1]
+  explication: "Une coupure > 150 ms s'entend ; les cellules trop grandes retardent la décision du client (sticky client)."
+  livre: Roaming Overview, p. 596-603

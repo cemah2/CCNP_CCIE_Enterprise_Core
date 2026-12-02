@@ -1,0 +1,213 @@
+# QCM — Chapitre 20 : Authenticating Wireless Clients
+version: 1
+chapitre: 20
+domaine: 5
+questions:
+- id: C20Q01
+  question: "Qu'est-ce que l'authentification ouverte (Open Authentication) ?"
+  choix:
+  - Une authentification par mot de passe
+  - "Aucune vérification : tout client peut s'associer ; utilisée pour les réseaux publics, souvent complétée par un portail web (WebAuth) ou, en Wi-Fi 6, par OWE (Enhanced Open) qui chiffre sans mot de passe"
+  - Une authentification par certificat
+  - Une authentification par MAC
+  reponses: [1]
+  explication: "Lab 1.1 : le WLAN 3 NETCORP-GUEST est ouvert avant la WebAuth."
+  livre: Open Authentication, p. 616-618
+- id: C20Q02
+  question: "Quelle différence y a-t-il entre WPA, WPA2 et WPA3 ?"
+  choix:
+  - Aucune, ce sont des noms commerciaux
+  - "WPA : TKIP (transition, 2003) ; WPA2 : AES-CCMP obligatoire (802.11i) ; WPA3 : SAE à la place de la PSK (résiste au dictionnaire hors ligne, forward secrecy), PMF obligatoire, GCMP-256/Suite-B en Enterprise 192 bits"
+  - WPA3 utilise TKIP
+  - WPA2 n'utilise pas AES
+  reponses: [1]
+  explication: "Chaque version existe en Personal (PSK/SAE) et Enterprise (802.1X)."
+  livre: WPA, WPA2, and WPA3, p. 618-620
+- id: C20Q03
+  question: "Que signifient « Personal » et « Enterprise » dans WPA2/WPA3 ?"
+  choix:
+  - Personal pour les particuliers, Enterprise pour les entreprises, techniquement identiques
+  - "Personal : clé pré-partagée (PSK) ou SAE commune à tous ; Enterprise : 802.1X/EAP avec identité par utilisateur vérifiée par un serveur RADIUS, clés individuelles"
+  - Enterprise n'utilise pas de chiffrement
+  - Personal nécessite un serveur RADIUS
+  reponses: [1]
+  explication: "Lab 2.1 : WLAN 2 en WPA2-PSK ; Lab 1.4 : WLAN 1 en WPA2-Enterprise avec ISE."
+  livre: WPA Personal / Enterprise, p. 618-620
+- id: C20Q04
+  question: "Pourquoi WPA3-Personal (SAE) est-il plus sûr que WPA2-PSK ?"
+  choix:
+  - Parce que la clé est plus longue
+  - "SAE (Dragonfly) est un échange authentifié par mot de passe : la capture du 4-way handshake ne permet plus d'attaque par dictionnaire hors ligne, chaque session a une clé unique (forward secrecy) et PMF protège les trames de gestion"
+  - Parce qu'il utilise TKIP
+  - Parce qu'il n'y a pas de mot de passe
+  reponses: [1]
+  explication: "Transition mode : WPA2 et WPA3 sur le même SSID pour les anciens clients."
+  livre: WPA3, p. 618-620
+- id: C20Q05
+  question: "Quels rôles 802.1X définit-il ?"
+  choix:
+  - Client, AP, WLC
+  - "Supplicant (le client), authenticator (l'AP/WLC, qui relaie sans comprendre EAP) et authentication server (RADIUS : ISE) ; EAP voyage en EAPoL côté air et dans RADIUS côté filaire"
+  - Serveur, routeur, commutateur
+  - Utilisateur, mot de passe, certificat
+  reponses: [1]
+  explication: "Même modèle que le 802.1X filaire du chapitre 25 : le WLC est l'authenticator."
+  livre: Authenticating with EAP / 802.1X, p. 620-624
+- id: C20Q06
+  question: "Associez les méthodes EAP."
+  choix:
+  - "LEAP : Cisco, mot de passe, obsolète (vulnérable) · EAP-FAST : tunnel par PAC (credential protégé), Cisco · PEAP : tunnel TLS avec certificat serveur seulement, puis MSCHAPv2/GTC à l'intérieur · EAP-TLS : certificats des deux côtés (client et serveur), le plus sûr, PKI requise"
+  - EAP-TLS n'utilise pas de certificat client
+  - PEAP exige un certificat client
+  - LEAP est le plus sûr
+  reponses: [0]
+  explication: "Questions classiques : « méthode la plus sûre » = EAP-TLS ; « certificat serveur seulement » = PEAP ; « PAC » = EAP-FAST."
+  livre: EAP Methods (LEAP, EAP-FAST, PEAP, EAP-TLS), p. 621-624
+- id: C20Q07
+  question: "Quelle méthode EAP utilise un Protected Access Credential (PAC) ?"
+  choix:
+  - PEAP
+  - EAP-FAST
+  - EAP-TLS
+  - LEAP
+  reponses: [1]
+  explication: "Le PAC peut être provisionné automatiquement (phase 0), puis sert à monter le tunnel (phase 1) et authentifier (phase 2)."
+  livre: EAP-FAST, p. 622
+- id: C20Q08
+  question: "Dans PEAP, qui présente un certificat ?"
+  choix:
+  - Le client seulement
+  - "Le serveur d'authentification seulement : le tunnel TLS protège ensuite l'authentification interne (MSCHAPv2 ou GTC) de l'utilisateur ; le client doit faire confiance au certificat serveur, sinon vulnérabilité au faux AP"
+  - Les deux
+  - Personne
+  reponses: [1]
+  explication: "« Valider le certificat serveur » est la case que les supplicants doivent cocher."
+  livre: PEAP, p. 622-623
+- id: C20Q09
+  question: "Quelles sont les étapes de connexion d'un client WPA2-Enterprise ? (Choisir trois réponses.)"
+  choix:
+  - Probe/beacon, authentification ouverte 802.11, association
+  - Échange EAP via le WLC jusqu'au RADIUS (Access-Request/Challenge/Accept), qui renvoie la PMK au WLC
+  - 4-way handshake (PTK dérivée de la PMK), puis DHCP et trafic chiffré
+  - Envoi du mot de passe en clair au serveur DHCP
+  reponses: [0, 1, 2]
+  explication: "show client detail affiche « Policy Manager State: RUN » à la fin ; « 8021X_REQD » signale un blocage dans l'EAP."
+  livre: Authenticating with EAP, p. 620-624
+- id: C20Q10
+  question: "Qu'est-ce que WebAuth et quels sont ses deux modes ?"
+  choix:
+  - Une authentification par certificat web
+  - "Un portail captif : le client s'associe (souvent en ouvert), reçoit une IP, et sa première requête HTTP est redirigée vers une page (virtual IP du WLC) ; Local Web Authentication (LWA : page et comptes sur le WLC ou RADIUS) ou Central Web Authentication (CWA : page et politique sur ISE, via MAB + redirection)"
+  - Un mode de chiffrement
+  - Une méthode EAP
+  reponses: [1]
+  explication: "Lab 2.2 : LWA avec compte invité local sur l'ancre. La WebAuth est une sécurité de couche 3 : elle se combine à une couche 2 ouverte ou PSK."
+  livre: WebAuth, p. 624-628
+- id: C20Q11
+  question: "Pourquoi la virtual IP du WLC (ex. 192.0.2.1) intervient-elle dans la WebAuth ?"
+  choix:
+  - C'est la passerelle des invités
+  - "Le WLC intercepte la requête HTTP du client et le redirige vers https://<virtual IP>/login.html : le portail est servi par le WLC sur cette adresse non routée ; un certificat correspondant évite l'avertissement du navigateur"
+  - Elle sert au DHCP uniquement
+  - Elle n'a aucun rôle
+  reponses: [1]
+  explication: "Si le DNS du client ne répond pas, la redirection n'a pas lieu (ticket classique)."
+  livre: WebAuth, p. 624-628
+- id: C20Q12
+  question: "Où définit-on un compte invité local et avec quelle durée de vie ?"
+  choix:
+  - Sur le serveur DHCP
+  - Sur le WLC (netuser, ou via le compte lobby ambassador en GUI), rattaché à un WLAN, avec une durée de vie (lifetime en secondes) ; sur l'ancre si le WLAN est ancré
+  - Sur l'AP
+  - Dans le navigateur du client
+  reponses: [1]
+  explication: "Lab 2.2 : config netuser add guest1 … wlan 3 userType guest lifetime 86400 sur WLC2."
+  livre: WebAuth, p. 624-628
+- id: C20Q13
+  question: "Que vérifie « test aaa radius username alice password … wlan-id 1 » sur un WLC ?"
+  choix:
+  - Le mot de passe Wi-Fi
+  - "L'échange RADIUS complet (PAP) entre le WLC et le serveur pour ce WLAN : secret partagé, joignabilité, existence de l'utilisateur ; test aaa show radius affiche Access-Accept/Reject et les attributs renvoyés"
+  - L'association d'un client
+  - Le certificat du serveur
+  reponses: [1]
+  explication: "Un « No response » = secret faux ou WLC non déclaré comme NAD dans ISE (UDP 1812 silencieux)."
+  livre: Configuring EAP-Based Authentication, p. 628-633
+- id: C20Q14
+  question: "Quelles commandes configurent un WLAN AireOS en WPA2-Enterprise avec un serveur RADIUS ? (Choisir trois réponses.)"
+  choix:
+  - config radius auth add 1 172.16.30.10 1812 ascii <secret>
+  - config wlan radius_server auth add 1 1 (et acct), WLAN désactivé pendant la modification
+  - config wlan security wpa akm 802.1x enable 1 (par défaut sur un WLAN WPA2)
+  - config wlan security web-auth enable 1
+  reponses: [0, 1, 2]
+  explication: "Le WLC doit aussi être déclaré comme Network Device dans ISE avec le même secret."
+  livre: Configuring EAP-Based Authentication with External RADIUS Servers, p. 628-633
+- id: C20Q15
+  question: "Quelle différence y a-t-il entre authentification par serveur RADIUS externe et base EAP locale (Local EAP) ?"
+  choix:
+  - Aucune
+  - "Local EAP : le WLC fait lui-même serveur d'authentification (LEAP, EAP-FAST, PEAP, EAP-TLS) avec une base d'utilisateurs locale ou LDAP, pour les petits sites ou en secours si le RADIUS est injoignable"
+  - Local EAP est plus sûr
+  - Local EAP ne supporte que PEAP
+  reponses: [1]
+  explication: "Les certificats du WLC servent alors de certificat serveur PEAP."
+  livre: Configuring EAP-Based Authentication with Local EAP, p. 633-636
+- id: C20Q16
+  question: "Un client voit le SSID WPA2-Enterprise, saisit un bon mot de passe, mais reste en « authentification » puis échoue ; ISE ne montre rien dans les Live Logs. Cause la plus probable ?"
+  choix:
+  - Le client est trop loin
+  - "Les requêtes RADIUS n'arrivent pas ou sont rejetées silencieusement : WLC non déclaré comme NAD (adresse/secret), filtrage UDP 1812, ou mauvais serveur rattaché au WLAN ; vérifier show radius summary, test aaa radius et les compteurs"
+  - Le mot de passe PSK est faux
+  - Le portail WebAuth n'est pas configuré
+  reponses: [1]
+  explication: "Si ISE journalise un rejet, le problème est côté identité/politique ; s'il ne voit rien, côté réseau/NAD."
+  livre: Troubleshooting EAP, p. 628-633
+- id: C20Q17
+  question: "Qu'est-ce que PMF (802.11w) et pourquoi WPA3 l'impose-t-il ?"
+  choix:
+  - Un mode de chiffrement des données
+  - "La protection des trames de gestion (deauth/disassoc) : empêche les attaques de déconnexion forcée et de faux AP ; WPA3 le rend obligatoire, WPA2 l'offre en option"
+  - Une méthode EAP
+  - Un protocole de roaming
+  reponses: [1]
+  explication: "Certains vieux clients ne supportent pas PMF : mode « optional » en transition."
+  livre: WPA3, p. 618-620
+- id: C20Q18
+  question: "Quelle différence y a-t-il entre LWA et CWA ?"
+  choix:
+  - Aucune
+  - "LWA : portail et logique sur le WLC (comptes locaux ou RADIUS) ; CWA : le WLC fait MAB vers ISE, qui renvoie une URL de redirection et une ACL, héberge le portail (invités, BYOD, parrainage) et applique ensuite une CoA pour ouvrir l'accès"
+  - CWA n'utilise pas ISE
+  - LWA nécessite 802.1X
+  reponses: [1]
+  explication: "CWA centralise la gestion des invités et permet des flux de parrainage et d'auto-enregistrement."
+  livre: WebAuth, p. 624-628
+- id: C20Q19
+  question: "Examinez l'extrait. Quelle sécurité ce WLAN applique-t-il ?"
+  extrait: |
+    Wi-Fi Protected Access (WPA/WPA2)............. Enabled
+       WPA2 (RSN IE)............................... Enabled
+          AES Cipher Suite......................... Enabled
+       Auth Key Management
+          802.1x................................... Disabled
+          PSK...................................... Enabled
+    Web Based Authentication...................... Disabled
+  choix:
+  - WPA2-Enterprise
+  - "WPA2-Personal : AES-CCMP avec clé pré-partagée, sans RADIUS ni portail (le WLAN 2 NETCORP-DEVICES du Lab 2.1)"
+  - Ouvert avec WebAuth
+  - WPA3-SAE
+  reponses: [1]
+  explication: "PSK pour les objets (imprimantes, capteurs) qui ne savent pas faire 802.1X ; à isoler dans un VLAN dédié."
+  livre: WPA2 Personal, p. 618-620
+- id: C20Q20
+  question: "Quelle combinaison de sécurité de couche 2 et de couche 3 est typique d'un réseau invité ?"
+  choix:
+  - WPA2-Enterprise + WebAuth
+  - Couche 2 ouverte (ou OWE/PSK simple) + couche 3 WebAuth (LWA ou CWA), sur un WLAN ancré en DMZ, avec ACL de pré-authentification pour DNS/DHCP
+  - EAP-TLS + PSK
+  - WPA3-Enterprise 192 bits
+  reponses: [1]
+  explication: "L'ACL de pré-auth laisse passer DNS et le portail avant la connexion ; tout le reste est redirigé."
+  livre: WebAuth / Open Authentication, p. 616-628

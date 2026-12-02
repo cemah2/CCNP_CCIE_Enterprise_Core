@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 23 « Fabric Technologies » (p. 642-671) |
 | 🎯 **Blueprint ENCOR v1.2** | 1.2 « Explain the working principles of the Cisco Catalyst SD-WAN solution : control and data planes, benefits and limitations » · 1.3 « Explain the working principles of the Cisco SD-Access solution : control and data planes, traditional campus interoperating with SD-Access » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Lab A (SD-Access) ≈ 4 h · Lab B (SD-WAN) ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Lab A (SD-Access) ≈ 4 h · Lab B (SD-WAN) ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | Lab A : 4 c8000v + 5 IOL ≈ 18 Go · Lab B : contrôleurs SD-WAN 20.9 + 2 cEdge ≈ 40 Go (**à faire seul**) |
 | ✅ **Prérequis** | Chapitres 6 (VRF), 8 (IGP), 16 (LISP, VXLAN, IPsec) · 22 (designs) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologies](#3-les-topologies) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologies](#3-les-topologies) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py) · [`sdwan/`](sdwan/)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py) · [`sdwan/`](sdwan/)
 
 ---
 
@@ -274,13 +274,16 @@ Toutes les solutions sont dans [`lab/solutions/`](lab/solutions/) et [`sdwan/lab
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | INT1 e0/2 (EDGE1), filtre `udp.port == 4342` | Map-Register vers 10.255.255.10, Map-Request et Map-Reply (instance-id 4099) |
-| W2 | même lien, filtre `udp.port == 4341` (avant le Lab 2.3) | données encapsulées LISP : en-tête externe RLOC → RLOC, paquet interne PC1 → PC2 |
-| W3 | même lien, filtre `vxlan` (après le Lab 2.3) | UDP 4789, VNI = 4099, paquet interne intact |
-| W4 | lab B, INET e0/1 (CE1), filtre `udp.port == 12346 \|\| udp.port == 12446` | DTLS de contrôle vers le Validator et le Controller |
-| W5 | lab B, même lien, filtre `esp` | tunnels IPsec entre CE1 et CE2 (données et BFD chiffrés) |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | INT1 e0/2 (EDGE1) | `udp.port == 4342` ; colonne `lisp.type` | `clear lisp instance-id 4099 ipv4 map-cache` sur EDGE1 puis ping PC1 → PC2 | Map-Register (type 3) vers 10.255.255.10 avec le préfixe et le RLOC, Map-Request (type 1) encapsulé vers le Map-Resolver, Map-Reply (type 2) renvoyé **directement** par EDGE2 ; instance-id 4099 dans l'en-tête |
+| W2 | même lien, **avant** le Lab 2.3 | `udp.port == 4341` | ping PC1 → PC2 | données encapsulées LISP : en-tête externe RLOC → RLOC, en-tête LISP (Instance ID), paquet interne PC1 → PC2 |
+| W3 | même lien, **après** le Lab 2.3 | `vxlan` ; colonne `vxlan.vni` | ping PC1 → PC2 | UDP 4789, VNI = 4099, **trame** interne intacte (MAC-in-UDP) ; compare les tailles avec W2 (+ 14 octets d'Ethernet interne) |
+| W4 | lab B, INET e0/1 (CE1) | `udp.port == 12346 \|\| udp.port == 12446` puis `dtls` | démarrage de CE1 | DTLS de contrôle : d'abord vers le Validator (12346), puis vers le Controller et le Manager ; *Client Hello* avec le certificat du cEdge |
+| W5 | lab B, même lien | `esp` + colonne `frame.len` | ping PC1 → PC2 (lab B) | tunnels IPsec entre CE1 et CE2 (données **et** BFD chiffrés) ; les petits ESP périodiques (≈ 1/s) sont le BFD d'AAR |
+| W6 | lab A, EXT1 e0/0 (vers BORDER1) | `icmp` | ping PC1 → 198.51.100.1 | Hors fabric, le trafic est **natif** (pas de VXLAN) : BORDER1 a décapsulé (PETR) ; au retour, il réencapsule (PITR) |
+
+> **Procédure.** Vide le map-cache avant W1 : sans cache miss, aucune signalisation LISP n'est émise. Pour le lab B, la capture sur le « nuage » INET montre tout le plan de contrôle ; le plan de données est illisible (ESP), c'est voulu.
 
 ## 9. Exercices papier
 
@@ -351,6 +354,8 @@ python3 scripts/lab.py check part07-architecture/ch23-fabric/sdwan      # lab B
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 23` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les quatre couches de SD-Access ?
 2. Pourquoi l'underlay recommandé est-il en L3 avec IS-IS ?
 3. EID et RLOC ?
@@ -395,3 +400,78 @@ python3 scripts/lab.py check part07-architecture/ch23-fabric/sdwan      # lab B
 - ⬅️ [Chapitre 22 — Enterprise Network Architecture](../ch22-enterprise-architecture/README.md)
 - ➡️ [Chapitre 24 — Network Assurance](../ch24-network-assurance/README.md)
 - 🔗 TrustSec et MACsec : chapitre 25 et module Δ v1.2.
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes** (lab A uniquement). Les items 1.2 et 1.3 sont « explain » : la **partie A écrite** compte autant que la configuration. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part07-architecture/ch23-fabric solutions`.
+
+**Partie A — Expliquer (10 min, par écrit)**
+
+1. Décris, étape par étape, ce qui se passe entre le premier paquet de PC1 vers PC2 et son arrivée : nomme les rôles (ITR, Map-Resolver, Map-Server, ETR), les messages LISP et l'encapsulation finale.
+2. Donne, pour Catalyst SD-WAN, le rôle de chacun des quatre composants (Validator, Manager, Controller, Edge) et le plan (contrôle / données / gestion) auquel il appartient. Cite une limite de la solution.
+3. Qu'est-ce qui distingue la macro-segmentation de la micro-segmentation dans SD-Access, et quel champ de l'en-tête VXLAN-GPO porte chacune ?
+
+**Partie B — Configurer (20 min)**
+
+4. Un nouveau host pool CORP **172.16.12.0/24** est hébergé sur **EDGE1** (passerelle 172.16.12.254 dans la VRF CORP, sur une Loopback12) et doit être enregistré auprès du control plane node dans l'instance 4099.
+5. Le VN **GUEST** doit joindre l'extérieur (198.51.100.1) par BORDER1, **sans** pouvoir joindre CORP : BORDER1 devient PxTR aussi pour l'instance 4100 (VRF GUEST, route par défaut vers EXT1 dans cette VRF), et EDGE2 utilise ce PETR pour GUEST.
+6. **Prédiction écrite** : ce qu'affichera `show lisp instance-id 4100 ipv4 map-cache 172.16.10.11` sur EDGE2 après un ping de PC3 vers PC1, et pourquoi.
+7. Tests : depuis **PC2**, `ping 172.16.12.254` (via la fabric) ; depuis PC3, `ping 198.51.100.1` réussit et `ping 172.16.10.11` échoue.
+
+**Contraintes**
+
+- C1 : aucune route statique entre VRF (pas de « fuite »), aucune ACL.
+- C2 : la clé du site LISP ne change pas.
+- C3 : rien sur INT1 (nœud intermédiaire : underlay seulement).
+
+**Grille (10 points)** : partie A (4 : 1,5 + 1,5 + 1) · pool 172.16.12.0/24 enregistré et joignable (2) · GUEST vers l'extérieur via le border, CORP toujours isolé (3) · prédiction (1).
+
+```bash
+python3 scripts/lab.py check part07-architecture/ch23-fabric --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+**A1** : PC1 → EDGE1 (passerelle anycast). EDGE1 (ITR) n'a pas 172.16.11.11 dans son map-cache → Map-Request vers le Map-Resolver (CP1) → CP1 consulte sa base (Map-Server, où EDGE2 a envoyé un Map-Register pour 172.16.11.0/24) et transmet la requête à EDGE2 (ETR) → EDGE2 répond Map-Reply directement à EDGE1 (EID 172.16.11.0/24 → RLOC 10.255.255.12) → EDGE1 met en cache et encapsule en VXLAN (VNI 4099) vers 10.255.255.12 à travers l'underlay IS-IS → EDGE2 décapsule et livre à PC2.
+**A2** : Validator (vBond) : plan de contrôle/orchestration, authentifie et oriente, IP publique ; Manager (vManage) : plan de gestion, modèles, supervision, API ; Controller (vSmart) : plan de contrôle, OMP (routes, TLOC, politiques, clés) ; Edge : plans de contrôle (vers les contrôleurs) et de données (IPsec + BFD entre edges). Limite : dépendance aux contrôleurs pour tout changement, bande passante physique inchangée, licence/complexité.
+**A3** : macro = VN (VRF, instance LISP) → champ **VNI** ; micro = SGT (scalable group) → champ **Group Policy ID** de VXLAN-GPO, appliqué par les SGACL.
+
+```
+! EDGE1
+interface Loopback12
+ vrf forwarding CORP
+ ip address 172.16.12.254 255.255.255.0
+router lisp
+ instance-id 4099
+  service ipv4
+   database-mapping 172.16.12.0/24 locator-set RLOC
+! CP1 : rien à faire (172.16.0.0/16 accept-more-specifics couvre le /24)
+! BORDER1 — handoff L3 séparé pour GUEST : sous-interface 802.1Q sur le lien vers EXT1
+interface Ethernet0/1.40
+ encapsulation dot1Q 40
+ vrf forwarding GUEST
+ ip address 10.13.40.13 255.255.255.0
+ip route vrf GUEST 0.0.0.0 0.0.0.0 10.13.40.30
+router lisp
+ instance-id 4100
+  service ipv4
+   eid-table vrf GUEST
+   map-cache 172.16.0.0/16 map-request
+! EXT1 (réseau traditionnel) : le pendant du handoff
+interface Ethernet0/0.40
+ encapsulation dot1Q 40
+ ip address 10.13.40.30 255.255.255.0
+ip route 172.16.40.0 255.255.255.0 10.13.40.13
+! EDGE2
+router lisp
+ instance-id 4100
+  service ipv4
+   use-petr 10.255.255.13
+```
+
+- **Exigence 5** : le PETR/PITR de BORDER1 est déjà activé globalement (`proxy-etr`, `proxy-itr`) ; il manquait l'instance 4100 (table GUEST), un **handoff L3 par VRF** vers le réseau traditionnel (une sous-interface 802.1Q par VN : c'est exactement ce que Catalyst Center provisionne sur un border, en VRF-lite ou en BGP) et la route de retour côté EXT1. Remplace l'interface `Ethernet0/1` par celle de ton BORDER1 vers EXT1 (`show ip interface brief | include 10.13.30`). C1 interdit la solution de facilité (`ip route vrf GUEST … 10.13.30.30 global`), qui ferait fuir GUEST dans la table de CORP.
+- **Prédiction (6)** : entrée négative `172.16.10.0/24 … unknown-eid-forward` ou `forward-native` (le Map-Server n'a rien pour ce préfixe dans l'instance 4100) ; si `use-petr` est actif pour GUEST, le paquet part vers le border qui le jette (pas de route pour 172.16.10.0/24 dans la VRF GUEST). Dans tous les cas : **aucune fuite**, et c'est le plan de contrôle qui l'empêche.
+</details>

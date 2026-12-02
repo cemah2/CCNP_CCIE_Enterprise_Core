@@ -89,10 +89,63 @@ def l2_lacp(ctx):
     ctx.ok(re.search(r"Negotiation of Trunking:\s*Off", sp), "SW3 e0/2 : DTP désactivé (nonegotiate)")
 
 
+def _lacp_flags(ctx, sw, group):
+    """{'Et0/0': 'FA', ...} depuis show lacp <group> internal (colonne Flags)."""
+    out = ctx.run(sw, f"show lacp {group} internal")
+    return dict(re.findall(r"^(Et\d/\d)\s+([A-Za-z]+)\s", out, re.M))
+
+
+def _trunk_ok(ctx, sw, port):
+    tr = ctx.run(sw, "show interfaces trunk")
+    m = re.search(rf"^{re.escape(port)}\s+\S+\s+802\.1q\s+trunking\s+(\d+)", tr, re.M)
+    sec = tr.split("Vlans allowed on trunk")[1].split("Vlans allowed and active")[0] if "Vlans allowed on trunk" in tr else ""
+    a = re.search(rf"^{re.escape(port)}\s+(\S+)", sec, re.M)
+    return bool(m) and m.group(1) == "999", (a.group(1) if a else "")
+
+
+def l4_exam(ctx):
+    """Lab chronométré (§14) : sans VTP ni DTP, bundles négociés, trunks durcis, Po L3."""
+    for sw in ("SW1", "SW2", "SW3", "SW4"):
+        v = vtp(ctx.run(sw, "show vtp status"))
+        ctx.ok(("off" in v["mode"].lower() or "transparent" in v["mode"].lower()), f"Ex. 1 : {sw} VTP {v['mode'] or '?'}",
+               "vtp mode off (ou transparent)")
+        vb = ctx.run(sw, "show vlan brief")
+        ctx.ok(all(re.search(rf"^{x}\s", vb, re.M) for x in (10, 20, 30, 999)), f"Ex. 1 : {sw} VLAN 10/20/30/999 créés localement")
+    s1 = ec_summary(ctx.run("SW1", "show etherchannel summary"))
+    s2 = ec_summary(ctx.run("SW2", "show etherchannel summary"))
+    ctx.ok(s1.get("Po1", {}).get("flags") == "SU" and s1["Po1"].get("proto") == "LACP", "Ex. 2 : Po1 LACP SU")
+    f1, f2 = _lacp_flags(ctx, "SW1", 1), _lacp_flags(ctx, "SW2", 1)
+    ctx.ok(f1 and all("A" in f for f in f1.values()) and all("F" in f for f in f1.values()), "Ex. 2 : SW1 Po1 : membres Active + rate fast (flags FA)",
+           "channel-group 1 mode active + lacp rate fast sur les membres")
+    ctx.ok(f2 and all("P" in f for f in f2.values()) and all("F" in f for f in f2.values()), "Ex. 2 : SW2 Po1 : membres Passive + rate fast (flags FP)")
+    ctx.ok("min-links 2" in ctx.run("SW1", "show running-config interface Port-channel1"), "Ex. 2 : Po1 min-links 2")
+    ctx.ok(s1.get("Po13", {}).get("flags") == "SU" and s1["Po13"].get("proto") == "PAgP", "Ex. 3 : Po13 PAgP SU")
+    pn = ctx.run("SW1", "show pagp neighbor")
+    ctx.ok(re.search(r"Et1/0\s+\S+\s+\S+\s+\S+\s+\S+\s+S?AC", pn), "Ex. 3 : le voisin SW3 est en mode auto (flag A)")
+    r1 = ctx.run("SW1", "show running-config | include channel-group 13")
+    ctx.ok("desirable non-silent" in r1 and "auto non-silent" in ctx.run("SW3", "show running-config | include channel-group 13"),
+           "Ex. 3 : desirable non-silent / auto non-silent")
+    ctx.ok(s2.get("Po24", {}).get("flags") == "SU" and s2["Po24"].get("proto") == "LACP", "Ex. 4 : Po24 LACP SU")
+    f24 = _lacp_flags(ctx, "SW4", 24)
+    ctx.ok(f24 and all("A" in f for f in f24.values()), "Ex. 4 : SW4 Po24 en active")
+    for sw, port in (("SW1", "Po1"), ("SW1", "Po13"), ("SW2", "Po24"), ("SW3", "Et0/2"), ("SW4", "Et0/2")):
+        native_ok, allowed = _trunk_ok(ctx, sw, port)
+        ctx.ok(native_ok and allowed == "10,20,30", f"Ex. 5 : {sw} {port} trunk natif 999, autorisés 10,20,30 (lu : {allowed or '—'})")
+    for sw, port in (("SW3", "Ethernet0/2"), ("SW1", "Port-channel1"), ("SW2", "Port-channel24")):
+        sp = ctx.run(sw, f"show interfaces {port} switchport")
+        ctx.ok(re.search(r"Negotiation of Trunking:\s*Off", sp), f"Ex. 5 / C2 : {sw} {port} DTP désactivé")
+    ctx.ok(s1.get("Po10", {}).get("flags") == "RU", "Ex. 6 : Po10 L3 en service (RU)")
+    ctx.ok(ctx.ping("SW1", "10.1.101.1"), "Ex. 6 : SW1 → R1 par Po10")
+    ctx.ok(ctx.ping("PC1", "172.16.10.13") and ctx.ping("PC1", "172.16.20.12") and ctx.ping("PC2", "198.51.100.1"),
+           "Ex. 7 : PC1 → PC3, PC1 → PC2, PC2 → Internet")
+    ctx.ok("domain" not in ctx.run("SW1", "show running-config | include vtp"), "C3 : pas de domaine VTP")
+
+
 CHECKS = [
     (1, "EtherChannel (LACP, PAgP, L3) et DTP", l1_etherchannel),
     (1, "VTP", l1_vtp),
     (1, "Connectivité", l1_reach),
     (2, "VTP version 3", l2_vtp3),
     (2, "LACP avancé, hachage, DTP", l2_lacp),
+    (4, "Lab chronométré : trunks et bundles sans VTP ni DTP", l4_exam),
 ]

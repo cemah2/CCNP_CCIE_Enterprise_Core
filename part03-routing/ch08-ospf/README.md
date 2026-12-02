@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 8 « OSPF » (p. 170-201) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.2.a (comparer EIGRP et OSPF) · 3.2.b « Configure and verify simple **OSPFv2/v3** environments, including multiple normal areas, summarization, filtering, neighbor adjacency, **point-to-point and broadcast network type, and passive-interface** » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 5 routeurs + 1 switch + 1 PC IOL ≈ 5 Go de RAM |
 | ✅ **Prérequis** | Chapitres 6 et 7 |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -238,12 +238,15 @@ Validation : `python3 scripts/lab.py check part03-routing/ch08-ospf --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | SW1 e0/0 (segment) | Hello vers 224.0.0.5, toutes les 10 s : router-id, area, masque, Hello/Dead, priorité, **DR et BDR**, liste des voisins vus |
-| W2 | R1 e0/1 pendant un `shutdown`/`no shutdown` | DBD (bits I/M/MS, maître/esclave), LSR, LSU, LSAck |
-| W3 | SW1 e0/2 (R3, DROTHER) après un changement de coût sur R3 | R3 envoie son LSU à **224.0.0.6** (DR/BDR), et le DR le relaie à 224.0.0.5 |
-| W4 | R1 e0/1 en mode point-to-point | DR = BDR = 0.0.0.0 dans les Hello |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW1 e0/0 (segment) | `ospf.msg.hello == 1` | attendre 10 s | Hello vers 224.0.0.5, toutes les 10 s : router-id, area, masque, Hello/Dead, priorité, **DR et BDR** (adresses d'interface), liste des voisins vus (*Active Neighbor*) |
+| W2 | R1 e0/1 pendant un `shutdown`/`no shutdown` | `ospf && !(ospf.msg.hello == 1)` ; colonne `ospf.dbd` | couper/remonter le lien | DBD (bits I/M/MS, maître/esclave, **Interface MTU**), LSR, LSU, LSAck. Numérote la séquence : DBD vide → DBD avec en-têtes de LSA → LSR → LSU → LSAck |
+| W3 | SW1 e0/2 (R3, DROTHER) après un changement de coût sur R3 | `ospf.msg.lsupdate == 1` + colonne `ip.dst` | `ip ospf cost 777` sur R3 e0/1 | R3 envoie son LSU à **224.0.0.6** (DR/BDR), et le DR le relaie à 224.0.0.5 : deux LSU, deux destinations |
+| W4 | R1 e0/1 en mode point-to-point | `ospf.msg.hello == 1` | — | DR = BDR = 0.0.0.0 dans les Hello, et le masque n'est plus vérifié (il reste présent dans le paquet) |
+| W5 | SW1 e0/1 pendant le ticket T1 (Hello 5 s sur R2) | `ospf.msg.hello == 1 && ip.src == 10.100.0.2` + colonne `ospf.hello.hello_interval` | — | Les Hello de R2 annoncent 5/20 là où les autres annoncent 10/40 : la cause du `mismatched hello parameters` se lit directement |
+
+> **Procédure.** Sur le segment, capture sur un port de SW1 : tu vois les Hello de tous les routeurs. Pour W2, lance la capture, puis `shutdown`/`no shutdown` **des deux côtés** : l'échange complet dure moins de 5 s.
 
 ## 9. Exercices papier
 
@@ -304,6 +307,8 @@ python3 scripts/lab.py check part03-routing/ch08-ospf
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 8` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Protocole IP et adresses multicast d'OSPF ?
 2. Ordre de sélection du router-id ?
 3. Les états d'un voisin, dans l'ordre ?
@@ -343,3 +348,76 @@ python3 scripts/lab.py check part03-routing/ch08-ospf
 
 - Le chapitre 9 (Advanced OSPF) introduit les **zones multiples**, les LSA de types 1, 2 et 3, la sélection de chemin entre zones, le résumé et le filtrage.
 - ➡️ [Chapitre 9 — Advanced OSPF](../ch09-advanced-ospf/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. L'item 3.2.b du blueprint est « configure and verify », avec explicitement les types de réseau point-to-point et broadcast et les interfaces passives : c'est exactement ce lab. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch08-ospf initial` (adressage seul, aucun routage ; R5 fourni).
+
+**Contexte.** Mise en service d'OSPF sur le segment du siège. La politique NetCorp impose : activation **par interface** (lisibilité), aucune adjacence vers les LAN, DR sur le routeur de bordure, coûts qui reflètent les débits futurs.
+
+**Exigences**
+
+1. OSPF processus 1, zone 0, router-id 10.255.255.n, activé sur **toutes** les interfaces concernées par la commande d'interface (R5 reste hors OSPF).
+2. Aucun Hello ne doit sortir vers PC1 ni sur les loopbacks ; les préfixes correspondants restent annoncés.
+3. Sur le segment 10.100.0.0/24 : **R4 est DR, R2 est BDR**, R1 et R3 ne doivent jamais pouvoir le devenir. L'élection doit donner ce résultat **sans** `clear ip ospf process` tardif : prépare les priorités **avant** d'activer OSPF sur e0/0.
+4. Le lien R1-R2 est un point à point : pas d'élection de DR dessus. Les LAN Lo1 de R1 et R2 doivent apparaître en **/24** dans les tables.
+5. Bande passante de référence : les liens 100 Gb/s doivent coûter 1. R1 doit joindre le LAN de R2 par le **segment** et non par le lien direct, en modifiant un seul coût.
+6. R4 injecte une route par défaut **uniquement** tant que sa route statique vers le FAI (10.4.5.5) existe. PC1 doit joindre 198.51.100.1.
+7. **Prédiction écrite** avant la vérification : les états que R3 affichera dans `show ip ospf neighbor` pour chacun de ses trois voisins du segment.
+
+**Contraintes**
+
+- C1 : aucune instruction `network` sous `router ospf`.
+- C2 : aucune modification de temporisateur.
+- C3 : `clear ip ospf process` interdit après l'activation de OSPF sur les interfaces du segment (l'ordre des opérations fait partie de l'épreuve).
+
+**Grille (10 points)** : activation par interface + RID (1) · passives correctes (1) · DR/BDR sans clear (3) · p2p et /24 (1) · référence et coût (2) · défaut conditionnelle + ping PC1 (1) · prédiction (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch08-ospf --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! Ordre conseillé sur CHAQUE routeur : 1) router ospf + RID + passive default + référence,
+! 2) priorités sur e0/0, 3) ip ospf 1 area 0 sur les interfaces (e0/0 en DERNIER sur R1-R3, en PREMIER sur R4).
+router ospf 1
+ router-id 10.255.255.1
+ passive-interface default
+ no passive-interface Ethernet0/0
+ no passive-interface Ethernet0/1          ! R1, R2 (lien direct) ; R3 : seulement e0/0 (e0/1 = LAN de PC1 reste passive)
+ auto-cost reference-bandwidth 100000
+! segment
+interface Ethernet0/0
+ ip ospf priority 0                        ! R1, R3
+ ip ospf priority 50                       ! R2
+ ip ospf priority 100                      ! R4
+ ip ospf 1 area 0
+! lien direct R1-R2
+interface Ethernet0/1
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+! R1 e0/1 (ou R2 e0/1) : coût supérieur au chemin par le segment (10000 + 1)
+ ip ospf cost 20000
+! loopbacks
+interface Loopback0
+ ip ospf 1 area 0
+interface Loopback1
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+! R4
+ip route 0.0.0.0 0.0.0.0 10.4.5.5
+router ospf 1
+ default-information originate              ! sans always
+```
+
+- **Exigence 3 sans clear** : si R1 active e0/0 avant que R4 ne soit prêt, R1 devient DR (ou BDR) et le reste. L'ordre **R4 puis R2 puis R1/R3** garantit le résultat ; priorité 0 sur R1/R3 est une sécurité en plus. Vérifie : `show ip ospf interface brief` → `DR` sur R4, `BDR` sur R2, `DROTH` sur R1 et R3.
+- **Exigence 5** : par le segment, R1 → LAN R2 = 10000 (e0/0) + 1 (Lo1) = 10001 ; par le lien direct, coût par défaut 10000 + 1 = 10001 aussi → ECMP. Il faut rendre le lien direct **plus cher** : `ip ospf cost 20000` sur R1 e0/1 (c'est l'interface de **sortie de R1** qui compte pour R1). Le `check` vérifie que seule 10.100.0.2 apparaît.
+- **Prédiction (R3)** : `FULL/DR` pour 10.255.255.4, `FULL/BDR` pour 10.255.255.2, `2WAY/DROTHER` pour 10.255.255.1.
+- **Passives** : `passive-interface default` puis `no passive-interface` sur les liens entre routeurs seulement. R3 e0/1 (LAN de PC1) reste passive et le /24 est annoncé.
+- Piège chronophage : oublier `ip ospf network point-to-point` sur **les deux** côtés du lien R1-R2 (type différent = adjacence qui ne se forme pas ou Hello rejetés) ; oublier la statique sur R4 (sans `always`, rien n'est annoncé).
+</details>

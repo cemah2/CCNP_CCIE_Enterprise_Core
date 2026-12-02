@@ -20,8 +20,11 @@ flowchart LR
 4. **Wireshark** : chaque protocole est observé « sur le fil ». C'est ce qui fixe vraiment la théorie.
 5. **Tickets** : une panne est injectée et tu ne connais que le symptôme. Les premières questions de l'examen sont des labs, et le dépannage méthodique s'entraîne.
 6. **Niveau 3 — défis** : contraintes de production, prédiction, cas limites. Ce sont les compétences attendues au niveau CCIE.
-7. **Validation** : `python3 scripts/lab.py check <chapitre>`, puis les questions d'auto-évaluation **sans regarder**.
+7. **Validation** : `python3 scripts/lab.py check <chapitre>`, puis les questions d'auto-évaluation **sans regarder**, puis le **QCM** du chapitre : `python3 scripts/quiz.py --chapitre N` (20 questions au format de l'examen, avec la page du livre dans chaque corrigé).
 8. **Flashcards** : importe `flashcards.csv` dans Anki (*Fichier → Importer*, séparateur point-virgule, le 3e champ correspond aux tags) et fais tes révisions chaque jour.
+9. **Lab chronométré (§14)** : quelques jours plus tard, refais le chapitre « comme à l'examen » : énoncé fermé, 25-30 minutes, puis `check --level 4`. C'est le meilleur indicateur de ce qui est vraiment acquis.
+10. **Sorties de référence** : à tout moment, `lab/expected-outputs.md` donne les `show` de l'état final, annotés ligne par ligne. Sers-t'en pour vérifier ta **lecture** d'une sortie, pas pour copier une configuration.
+11. **Progression** : `python3 scripts/lab.py progress` résume, chapitre par chapitre, tes checks (N1 à N4), tes QCM et tes tickets résolus (`lab.py ticket <ch> T1 --resolu --note "…"`). Le carnet de dépannage ([07-carnet-depannage.md](07-carnet-depannage.md)) complète ce tableau avec tes commandes décisives.
 
 ## 2. Les étiquettes
 

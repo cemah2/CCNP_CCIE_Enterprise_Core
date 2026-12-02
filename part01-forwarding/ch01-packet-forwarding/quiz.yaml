@@ -1,0 +1,217 @@
+# QCM — Chapitre 1 : Packet Forwarding
+# Format : scripts/quiz.py (python3 scripts/quiz.py --chapitre 1). Questions originales, aucune n'est tirée du livre ni de l'examen.
+version: 1
+chapitre: 1
+domaine: 3
+questions:
+- id: C01Q01
+  question: Un switch reçoit sur Et0/1 (VLAN 10) une trame dont la MAC de destination n'est pas dans sa table. Que fait-il ?
+  choix:
+  - Il la jette et envoie une requête ARP pour découvrir le destinataire
+  - Il l'envoie sur tous les ports actifs du VLAN 10 sauf Et0/1, trunks compris
+  - Il l'envoie sur tous les ports actifs de tous les VLAN sauf Et0/1
+  - Il l'envoie au processeur, qui consulte la table de routage
+  reponses: [1]
+  explication: C'est l'inondation d'unicast inconnu, limitée au domaine de diffusion (le VLAN), trunks autorisant ce VLAN compris. Un switch n'émet jamais d'ARP pour le compte d'un hôte.
+  livre: Layer 2 Forwarding, p. 4-6
+- id: C01Q02
+  question: Quelle information un switch utilise-t-il pour remplir sa table MAC ?
+  choix:
+  - La MAC de destination des trames reçues
+  - La MAC source des trames reçues et le port d'arrivée
+  - Les réponses ARP uniquement
+  - Les annonces CDP/LLDP des voisins
+  reponses: [1]
+  explication: L'apprentissage se fait sur la MAC source (elle indique où se trouve l'émetteur), associée au port et au VLAN d'arrivée.
+  livre: Layer 2 Forwarding, p. 4
+- id: C01Q03
+  question: Un administrateur tape « switchport trunk allowed vlan 40 » sur un trunk qui transportait les VLAN 10, 20 et 30. Quelle est la conséquence ?
+  choix:
+  - Le VLAN 40 est ajouté aux VLAN 10, 20 et 30
+  - Seul le VLAN 40 est désormais autorisé ; les VLAN 10, 20 et 30 ne passent plus
+  - La commande est refusée tant que le VLAN 40 n'existe pas
+  - Le VLAN natif devient 40
+  reponses: [1]
+  explication: Sans le mot-clé « add », la liste est remplacée. C'est la cause classique de coupure d'un trunk en production.
+  livre: Trunk Ports, p. 12-14
+- id: C01Q04
+  question: Sur un trunk 802.1Q, quelles trames circulent sans étiquette ?
+  choix:
+  - Les trames du VLAN 1 uniquement
+  - Les trames du VLAN natif du trunk
+  - Les trames de diffusion (broadcast)
+  - Toutes les trames dont la priorité (PCP) vaut 0
+  reponses: [1]
+  explication: Seules les trames du VLAN natif ne portent pas d'étiquette. Le VLAN 1 n'est natif que par défaut ; on le change pour un VLAN inutilisé.
+  livre: Trunk Ports, p. 12
+- id: C01Q05
+  question: Examinez l'extrait. PC1 (VLAN 10) est connecté à Et0/1 de ce switch et ne joint plus sa passerelle, qui est une SVI du switch distant derrière Et0/0. Quelle est la cause la plus probable ?
+  extrait: |
+    Port        Vlans allowed on trunk
+    Et0/0       20,100
+
+    Port        Vlans allowed and active in management domain
+    Et0/0       20,100
+  choix:
+  - Le VLAN 10 n'existe pas sur ce switch
+  - Le VLAN 10 n'est pas autorisé sur le trunk Et0/0
+  - Le VLAN natif du trunk est différent des deux côtés
+  - STP bloque le VLAN 10 sur Et0/0
+  reponses: [1]
+  explication: Le VLAN 10 est absent de la liste configurée (bloc « allowed on trunk »). S'il existait mais était absent du bloc « allowed and active », on penserait à un VLAN manquant ; s'il manquait seulement au dernier bloc, à STP.
+  livre: Layer 2 Diagnostic Commands, p. 15-19
+- id: C01Q06
+  question: Quelle plage de VLAN est dite « étendue » ?
+  choix:
+  - 1 à 1001
+  - 1002 à 1005
+  - 1006 à 4094
+  - 4095 à 8191
+  reponses: [2]
+  explication: 1 à 1005 sont les VLAN normaux (1002-1005 réservés FDDI/Token Ring), 1006 à 4094 les étendus. 0 et 4095 sont réservés.
+  livre: Virtual LANs, p. 7-8
+- id: C01Q07
+  question: Une interface Vlan20 reste en état « up/down ». Quelles sont deux causes possibles ? (Choisir deux réponses.)
+  choix:
+  - Le VLAN 20 n'existe pas dans la base de VLAN du switch
+  - Aucun port actif (accès ou trunk autorisant le VLAN) n'est en état forwarding dans le VLAN 20
+  - L'adresse IP de la SVI chevauche un autre sous-réseau
+  - La commande « ip routing » n'est pas activée
+  reponses: [0, 1]
+  explication: Le protocole d'une SVI monte quand le VLAN existe et qu'au moins un port lui donne un « lien ». Le chevauchement d'adresses est refusé à la saisie, et « ip routing » n'influence pas l'état de l'interface.
+  livre: IP Address Assignment (SVI), p. 22-23
+- id: C01Q08
+  question: Dans l'étiquette 802.1Q, quelle est la taille du champ VLAN ID et combien de bits sont dédiés à la priorité ?
+  choix:
+  - VID 12 bits, priorité 3 bits
+  - VID 16 bits, priorité 4 bits
+  - VID 8 bits, priorité 3 bits
+  - VID 12 bits, priorité 1 bit
+  reponses: [0]
+  explication: L'étiquette fait 4 octets, TPID 0x8100 (16 bits) puis TCI = PCP 3 bits + DEI 1 bit + VID 12 bits (4 096 valeurs).
+  livre: Virtual LANs, p. 7
+- id: C01Q09
+  question: Un routeur reçoit un paquet pour 172.16.30.14 via une route statique vers 10.1.101.1, et son cache ARP ne contient pas 10.1.101.1. Quelle entrée CEF décrit cette situation ?
+  choix:
+  - Une adjacence « drop »
+  - Une adjacence « glean »
+  - Une adjacence « punt »
+  - Une adjacence « null »
+  reponses: [1]
+  explication: L'adjacence glean indique que le next-hop est sur un réseau connecté mais que sa MAC est inconnue ; le paquet remonte au CPU, qui déclenche l'ARP.
+  livre: Software CEF, p. 29-30
+- id: C01Q10
+  question: Quelle est la différence entre la RIB et la FIB ?
+  choix:
+  - La RIB est matérielle, la FIB logicielle
+  - La FIB est construite à partir de la RIB, récursion résolue, et sert à commuter les paquets
+  - La RIB ne contient que les routes statiques, la FIB les routes dynamiques
+  - La FIB contient les adresses MAC, la RIB les adresses IP
+  reponses: [1]
+  explication: La RIB appartient au plan de contrôle (meilleures routes de chaque source). La FIB (plan de données) en est dérivée avec le next-hop final et l'interface de sortie déjà calculés.
+  livre: Cisco Express Forwarding, p. 27-30
+- id: C01Q11
+  question: Quels types de paquets sont traités par le processeur (« punt ») même quand CEF est activé ? (Choisir deux réponses.)
+  choix:
+  - Les paquets destinés à une adresse du routeur lui-même
+  - Tous les paquets dont la destination est hors du réseau local
+  - Les paquets dont le TTL a expiré
+  - Les paquets de plus de 512 octets
+  reponses: [0, 2]
+  explication: Sont remontés au CPU le trafic à destination du routeur (SSH, protocoles de routage), les paquets avec options IP, TTL expiré, ARP à résoudre… Le transit ordinaire reste en CEF.
+  livre: Process Switching / CEF, p. 26-28
+- id: C01Q12
+  question: Quelle propriété distingue la TCAM de la CAM ?
+  choix:
+  - La TCAM est plus lente mais moins chère
+  - La TCAM accepte un troisième état « indifférent » (X), ce qui permet des recherches sur des masques
+  - La TCAM ne stocke que des adresses MAC
+  - La TCAM n'existe que sur les routeurs logiciels
+  reponses: [1]
+  explication: Ternaire = 0, 1 ou X. Elle permet d'évaluer en une seule recherche des ACL, des préfixes de longueur variable ou des règles QoS.
+  livre: Ternary Content Addressable Memory, p. 27
+- id: C01Q13
+  question: Dans une architecture de transmission distribuée, où est prise la décision de commutation d'un paquet de transit ?
+  choix:
+  - Sur le processeur de routage (RP) central
+  - Sur la carte de ligne d'entrée, qui possède sa propre copie de la FIB
+  - Sur la carte de ligne de sortie
+  - Sur le superviseur, après consultation de la RIB
+  reponses: [1]
+  explication: Le RP calcule la RIB/FIB et la distribue ; chaque carte de ligne commute localement. L'architecture centralisée fait passer chaque paquet par le moteur central.
+  livre: Centralized / Distributed Forwarding, p. 28
+- id: C01Q14
+  question: Que change un template SDM sur un switch Catalyst ?
+  choix:
+  - La version d'IOS chargée au démarrage
+  - La répartition des ressources TCAM entre routes, ACL, MAC, QoS selon le rôle du switch
+  - Le nombre maximal de VLAN
+  - Le mode de commutation (store-and-forward ou cut-through)
+  reponses: [1]
+  explication: Le template (access, distribution, core…) découpe la TCAM, de taille fixe, entre les différentes tables. Un changement exige un redémarrage.
+  livre: SDM Templates, p. 30-32
+- id: C01Q15
+  question: PC1 (172.16.10.11) envoie un ping à PC4 (172.16.30.14) à travers deux routeurs. Qu'est-ce qui est vrai de la trame qui arrive à PC4 ?
+  choix:
+  - Les MAC source et destination sont celles de PC1 et PC4
+  - La MAC source est celle du dernier routeur, la MAC destination celle de PC4, et le TTL a été décrémenté de 2
+  - Les adresses IP ont été réécrites à chaque routeur
+  - Le TTL a été décrémenté de 1 seulement, par le premier routeur
+  reponses: [1]
+  explication: Les MAC changent à chaque saut (réécriture L2), les IP restent celles des hôtes, et chaque routeur décrémente le TTL.
+  livre: Packet Routing, p. 20-21
+- id: C01Q16
+  question: Quel énoncé décrit correctement un port routé sur un switch multilayer ?
+  choix:
+  - Il est créé par « interface vlan » suivi d'une adresse IP
+  - Il est créé par « no switchport » ; il n'appartient à aucun VLAN et ne transporte pas de trames étiquetées
+  - Il doit être membre du VLAN 1
+  - Il nécessite une sous-interface par VLAN à router
+  reponses: [1]
+  explication: Un port routé se comporte comme une interface de routeur. La SVI route un VLAN ; les sous-interfaces 802.1Q servent au router-on-a-stick.
+  livre: IP Address Assignment, p. 23-24
+- id: C01Q17
+  question: Deux switchs reliés par un trunk affichent en boucle « %CDP-4-NATIVE_VLAN_MISMATCH ». Aucun utilisateur ne se plaint. Quel est le risque réel ?
+  choix:
+  - Aucun, le message est purement informatif
+  - "Les trames non étiquetées changent de VLAN en traversant le trunk : fuite entre deux domaines de diffusion et boucle STP possible"
+  - Le trunk va tomber après trois messages
+  - CDP va désactiver le port
+  reponses: [1]
+  explication: Une trame du VLAN natif A part sans tag et arrive dans le VLAN natif B. Si des hôtes utilisent ces VLAN, on mélange deux domaines ; STP peut aussi être perturbé (PVID inconsistent).
+  livre: Trunk Ports, p. 12-13
+- id: C01Q18
+  question: Examinez l'extrait de « show ip cef 203.0.113.1 detail ». Qu'indique-t-il ?
+  extrait: |
+    203.0.113.0/24, epoch 0
+      recursive via 10.255.255.2
+        recursive via 10.2.101.2
+          attached to Ethernet0/1
+  choix:
+  - "La route est inutilisable : le next-hop 10.255.255.2 n'est pas résolu"
+  - La route statique pointe vers un next-hop non connecté, que CEF a résolu en deux étapes jusqu'à Ethernet0/1
+  - Le paquet sera traité par le processeur à cause de la double récursion
+  - 203.0.113.0/24 est directement connecté à Ethernet0/1
+  reponses: [1]
+  explication: La récursion est résolue à l'avance dans la FIB ; la commutation reste en CEF. Une route non résolue n'apparaîtrait pas avec un « attached to ».
+  livre: Software CEF, p. 29
+- id: C01Q19
+  question: Un administrateur configure une adresse IPv4 secondaire sur une sous-interface. Quelle affirmation est exacte ?
+  choix:
+  - Les hôtes des deux préfixes communiquent entre eux directement en couche 2 sans passer par le routeur
+  - Les deux préfixes partagent le même domaine de diffusion, mais le trafic entre eux est routé par l'interface
+  - Une seule adresse secondaire est autorisée par interface
+  - L'adresse secondaire ne peut pas servir de passerelle
+  reponses: [1]
+  explication: Deux sous-réseaux IP sur un même VLAN cohabitent en couche 2, mais un hôte envoie le trafic vers l'autre préfixe à sa passerelle, qui le « renvoie » par la même interface.
+  livre: IP Address Assignment, p. 21-22
+- id: C01Q20
+  question: Sur un switch IOS, quelle commande montre à la fois le mode administratif et le mode opérationnel d'un port, son VLAN d'accès et son VLAN natif ?
+  choix:
+  - show vlan brief
+  - show interfaces status
+  - show interfaces <port> switchport
+  - show mac address-table interface <port>
+  reponses: [2]
+  explication: « show interfaces switchport » est la vue complète de la configuration L2 effective d'un port ; « status » et « vlan brief » n'en donnent qu'un résumé.
+  livre: Layer 2 Diagnostic Commands, p. 15-19
