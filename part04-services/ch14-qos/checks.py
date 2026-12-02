@@ -53,8 +53,38 @@ def l2_queuing(ctx):
     ctx.ok(m is not None, f"Policer du FAI présent (dépassements cumulés : {m.group(1) if m else '?'})")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : contrat 2 Mb/s, classe VIDEO, policer 128 k."""
+    pm = ctx.run("R1", "show policy-map WAN-SHAPER")
+    ctx.ok(re.search(r"shape average 2000000 20000", pm) or re.search(r"cir 2000000.*?bc 20000", pm, re.S), "Ex. 4 : shaper 2 Mb/s, Bc 20 000 bits (Tc 10 ms)",
+           "shape average 2000000 20000")
+    o = ctx.run("R1", "show policy-map interface Ethernet0/2 output")
+    ctx.ok(re.search(r"Priority:\s*30\s*%\s*\(600 kbps\)", o), "Ex. 4 : LLQ voix = 30 % de 2 Mb/s = 600 kb/s")
+    ctx.ok(len(re.findall(r"Service-policy output:", o)) == 1, "C1 : une seule politique en sortie de e0/2")
+    ctx.ok(re.search(r"Class-map: VIDEO.*?Match: dscp af41.*?bandwidth remaining 30%", o, re.S), "Ex. 5 : classe VIDEO (AF41) avec 30 % du reste")
+    vid = o.split("Class-map: VIDEO", 1)[-1].split("Class-map:", 1)[0] if "Class-map: VIDEO" in o else ""
+    ctx.ok(re.search(r"(?i)Exp-weight-constant|random-detect|dscp-based", vid), "Ex. 5 : WRED par DSCP sur VIDEO")
+    ctx.ok("priority" not in vid.lower(), "C2 : VIDEO n'est pas une seconde LLQ")
+    rem = {m.group(1): int(m.group(2)) for m in re.finditer(r"Class-map: (\S+).*?bandwidth remaining (\d+)%", o, re.S)}
+    ctx.ok(rem.get("CRITICAL") == 40 and rem.get("SCAVENGER") == 5 and rem.get("class-default") == 25, f"Ex. 5 : CRITICAL 40 / SCAVENGER 5 / défaut 25 (lu : {rem})")
+    ctx.ok("match-all VIDEO" in ctx.run("R1", "show class-map VIDEO") and "access-group" not in ctx.run("R1", "show class-map VIDEO"), "C3 : VIDEO classée par DSCP seulement")
+    pin = ctx.run("R1", "show policy-map interface Ethernet0/0 input")
+    ctx.ok("Class-map: VIDEO" in pin, "Ex. 5 : la classe VIDEO existe dans MARK-PHONE (confiance sur le port téléphone)")
+    mp = ctx.run("R1", "show policy-map MARK-PC")
+    ctx.ok(re.search(r"police 128000 8000", mp) or re.search(r"cir 128000.*?bc 8000", mp, re.S), "Ex. 6 : policer streaming 128 kb/s, Bc 8000 octets (Tc 0,5 s)")
+    ctx.run("R1", "clear counters Ethernet0/2")
+    ctx.run("PC1", f"ping 172.16.30.1 repeat {N} tos 136", timeout=60)
+    o1 = counters(ctx.run("R1", "show policy-map interface Ethernet0/2 output"))
+    ctx.ok(o1.get("VIDEO", 0) >= N, f"Ex. 7 : vidéo du téléphone comptée dans VIDEO ({o1.get('VIDEO', 0)}/{N})")
+    ctx.run("R1", "clear counters Ethernet0/2")
+    ctx.run("PC2", f"ping 172.16.30.1 repeat {N} tos 136", timeout=60)
+    o2 = counters(ctx.run("R1", "show policy-map interface Ethernet0/2 output"))
+    ctx.ok(o2.get("VIDEO", 0) == 0, f"Ex. 7 : l'AF41 du PC n'atteint pas VIDEO ({o2.get('VIDEO', 0)} paquets) : frontière de confiance")
+
+
 CHECKS = [
     (1, "Marquage et frontière de confiance (compteurs DSCP au siège)", l1_marking),
     (1, "Policers en entrée de R1", l1_policies),
     (2, "Lissage et files d'attente WAN", l2_queuing),
+    (4, "Lab chronométré : interpréter puis adapter la politique QoS", l4_exam),
 ]

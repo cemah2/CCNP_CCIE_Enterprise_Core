@@ -1,0 +1,207 @@
+# QCM — Chapitre 14 : Quality of Service
+version: 1
+chapitre: 14
+domaine: 1
+questions:
+- id: C14Q01
+  question: "Quels sont les quatre problèmes que la QoS cherche à maîtriser ?"
+  choix:
+  - Bande passante, latence, gigue, perte de paquets
+  - Débit, duplex, MTU, TTL
+  - Latence, routage, commutation, sécurité
+  - Bande passante, chiffrement, compression, cache
+  reponses: [0]
+  explication: "Latence = somme des délais (propagation, sérialisation, traitement, file d'attente) ; gigue = variation de la latence."
+  livre: The Need for QoS, p. 374-377
+- id: C14Q02
+  question: "Quel est le délai de sérialisation d'un paquet de 1 500 octets sur un lien à 1 Mb/s ?"
+  choix:
+  - 1,5 ms
+  - 12 ms
+  - 120 ms
+  - 0,12 ms
+  reponses: [1]
+  explication: "1 500 octets = 12 000 bits ; 12 000 / 1 000 000 = 12 ms. À 10 Mb/s : 1,2 ms. Ce délai ne dépend que de la taille et du débit du lien."
+  livre: Serialization Delay, p. 375
+- id: C14Q03
+  question: "Quels sont les trois modèles de QoS ?"
+  choix:
+  - Best effort, IntServ (réservation par flux, RSVP), DiffServ (classes marquées, traitement par saut)
+  - FIFO, CBWFQ, LLQ
+  - Policing, shaping, marking
+  - Trust, untrust, conditional trust
+  reponses: [0]
+  explication: "DiffServ est le modèle déployé en entreprise : classification/marquage au bord, PHB dans le cœur."
+  livre: QoS Models, p. 377-379
+- id: C14Q04
+  question: "Dans le modèle MQC, quels sont les trois éléments et leur rôle ?"
+  choix:
+  - class-map (classifier), policy-map (actions par classe), service-policy (application à une interface dans un sens)
+  - access-list, route-map, interface
+  - queue, scheduler, shaper
+  - match, set, police
+  reponses: [0]
+  explication: "Une policy-map référence des class-maps ; service-policy input|output l'attache à l'interface."
+  livre: Modular QoS CLI, p. 379-381
+- id: C14Q05
+  question: "Quelle est la différence entre « class-map match-all » et « class-map match-any » ?"
+  choix:
+  - match-all exige que toutes les conditions soient vraies (ET) ; match-any qu'au moins une le soit (OU)
+  - match-all classe tout le trafic
+  - match-any ne fonctionne qu'avec NBAR
+  - Aucune différence
+  reponses: [0]
+  explication: "Attention : une seule ligne « match dscp af21 af22 » est un OU interne, même en match-all."
+  livre: MQC Classification Configuration, p. 382-385
+- id: C14Q06
+  question: "Où se trouvent les bits de marquage de couche 2 et de couche 3 ?"
+  choix:
+  - PCP (3 bits) dans l'étiquette 802.1Q ; DSCP (6 bits) dans le champ ToS/DS de l'en-tête IP
+  - DSCP dans l'en-tête Ethernet ; CoS dans l'en-tête IP
+  - Les deux dans l'en-tête TCP
+  - PCP dans l'en-tête IP ; ToS dans l'étiquette 802.1Q
+  reponses: [0]
+  explication: "Le PCP (CoS) ne survit pas au routage ; le DSCP traverse le réseau de bout en bout."
+  livre: Layer 2 Marking / Layer 3 Marking, p. 385-387
+- id: C14Q07
+  question: "Quelle valeur DSCP correspond au PHB EF, et à quel usage est-il destiné ?"
+  choix:
+  - 46 ; trafic temps réel à faible délai et faible gigue (voix)
+  - 48 ; trafic de contrôle réseau
+  - 26 ; vidéo
+  - 0 ; meilleur effort
+  reponses: [0]
+  explication: "EF = 101110 = 46. CS6 (48) est utilisé par les protocoles de routage ; AF31 (26) par la signalisation ou la vidéo selon les modèles."
+  livre: Expedited Forwarding (EF) PHB, p. 390
+- id: C14Q08
+  question: "Dans AFxy (par exemple AF23), que signifient x et y ?"
+  choix:
+  - "x = classe (file d'attente), y = probabilité d'abandon (drop precedence) : plus y est grand, plus le paquet est jeté tôt par WRED"
+  - x = priorité, y = bande passante
+  - x = VLAN, y = port
+  - x = délai, y = gigue
+  reponses: [0]
+  explication: "DSCP = 8x + 2y : AF23 = 16 + 6 = 22. Le markdown d'un policer à trois couleurs fait passer AF21 → AF22 → AF23."
+  livre: Assured Forwarding (AF) PHB, p. 388-390
+- id: C14Q09
+  question: "Qu'est-ce que la frontière de confiance (trust boundary) ?"
+  choix:
+  - Le périmètre du pare-feu
+  - Le point du réseau à partir duquel les marquages reçus sont acceptés ; au-delà (côté hôtes non fiables), on reclasse et on remarque
+  - La limite entre deux AS
+  - Le shaper de sortie
+  reponses: [1]
+  explication: "Un téléphone IP est fiable (il remarque le PC derrière lui à 0) ; un PC ne l'est pas (Lab 1.3)."
+  livre: Trust Boundary, p. 391-392
+- id: C14Q10
+  question: "Quelle est la différence fondamentale entre un policer et un shaper ?"
+  choix:
+  - Le policer jette (ou remarque) l'excédent sans file d'attente, en entrée ou en sortie ; le shaper retarde l'excédent dans une file, en sortie seulement
+  - Le shaper jette, le policer retarde
+  - Le policer ne fonctionne qu'en sortie
+  - Ils sont identiques
+  reponses: [0]
+  explication: "Le shaper ajoute du délai (mauvais pour la voix) mais évite les pertes ; le policer est instantané."
+  livre: Policing and Shaping, p. 394-395
+- id: C14Q11
+  question: "Un policer est configuré avec « police 64000 » sans burst explicite. Quelle est la taille de Bc par défaut et l'intervalle Tc correspondant ?"
+  choix:
+  - 2 000 octets, 250 ms
+  - 64 000 octets, 1 s
+  - 1 500 octets, 187 ms
+  - 8 000 octets, 1 s
+  reponses: [0]
+  explication: "Bc = CIR / 32 octets = 2 000 ; Tc = Bc × 8 / CIR = 0,25 s. Les jetons sont ajoutés en continu, Tc est une vue théorique."
+  livre: Token Bucket Algorithms, p. 395-398
+- id: C14Q12
+  question: "Quelle différence y a-t-il entre un srTCM et un trTCM ?"
+  choix:
+  - Le srTCM a un seul débit (CIR) et deux seaux Bc/Be, Be se remplissant des jetons non utilisés ; le trTCM a deux débits (CIR et PIR) et deux seaux indépendants
+  - Le trTCM n'a que deux couleurs
+  - Le srTCM ne peut pas remarquer
+  - Le trTCM ne fonctionne qu'en sortie
+  reponses: [0]
+  explication: "Dans les deux cas : vert (conform), jaune (exceed), rouge (violate). Le trTCM est plus prévisible pour le trafic en rafale."
+  livre: Single-Rate / Two-Rate Three-Color, p. 399-406
+- id: C14Q13
+  question: "Examinez l'extrait. Que se passe-t-il pour un paquet qui dépasse le CIR mais reste sous le PIR ?"
+  extrait: |
+    police cir 256000 pir 512000 conform-action set-dscp-transmit af21 exceed-action set-dscp-transmit af22 violate-action set-dscp-transmit af23
+  choix:
+  - Il est jeté
+  - Il est transmis avec le marquage AF22 (markdown)
+  - Il est transmis avec AF21
+  - Il est mis en file d'attente
+  reponses: [1]
+  explication: "exceed = entre CIR et PIR → AF22 ; violate = au-delà du PIR → AF23. Aucun paquet n'est jeté par ce policer : WRED le fera plus loin si nécessaire."
+  livre: Class-Based Policing Configuration, p. 398-406
+- id: C14Q14
+  question: "Dans une politique CBWFQ, que fait « priority percent 30 » ?"
+  choix:
+  - Garantit 30 % du débit sans limite
+  - Crée une file à priorité stricte (LLQ) servie avant les autres, limitée à 30 % du débit en cas de congestion par un policer implicite
+  - Réserve 30 % du tampon
+  - Marque le trafic en EF
+  reponses: [1]
+  explication: "La limite évite que la voix n'affame les autres classes. « bandwidth » garantit un minimum sans limite haute."
+  livre: Congestion Management, p. 406-408
+- id: C14Q15
+  question: "Pourquoi une politique de files d'attente est-elle placée sous un shaper (hiérarchie parent/enfant) sur une interface 10 Mb/s raccordée à un contrat de 1 Mb/s ?"
+  choix:
+  - Pour doubler le débit
+  - Parce que sans congestion locale les files ne s'activent pas ; le shaper crée une congestion artificielle au débit du contrat, où LLQ/CBWFQ peuvent arbitrer
+  - Parce que MQC l'impose toujours
+  - Pour appliquer WRED en entrée
+  reponses: [1]
+  explication: "Sinon le FAI jette sans distinction. Les pourcentages de l'enfant se calculent sur le débit lissé (30 % = 300 kb/s)."
+  livre: CBWFQ Configuration / Policing and Shaping, p. 394-412
+- id: C14Q16
+  question: "Que fait WRED et pourquoi est-il préférable au tail drop pour TCP ?"
+  choix:
+  - Il jette aléatoirement des paquets avant que la file ne soit pleine, en commençant par les DSCP de plus forte drop precedence, ce qui évite la synchronisation globale des fenêtres TCP
+  - Il réordonne les paquets
+  - Il augmente la taille de la file
+  - Il ne s'applique qu'à UDP
+  reponses: [0]
+  explication: "Le tail drop fait ralentir tous les flux TCP en même temps (oscillation). WRED lisse le comportement ; il ne se configure pas sur la LLQ."
+  livre: Congestion-Avoidance Tools, p. 408-410
+- id: C14Q17
+  question: "Quelle commande IOS refuse-t-il, et pourquoi ?"
+  choix:
+  - "« shape average » dans une politique appliquée en entrée : lisser, c'est retarder, ce qui n'a de sens qu'en sortie"
+  - « police » en entrée
+  - « set dscp » en sortie
+  - « bandwidth remaining percent » dans class-default
+  reponses: [0]
+  explication: "Autres refus classiques : WRED sur une classe « priority », mélange de « bandwidth percent » et « bandwidth remaining percent » dans la même politique."
+  livre: CBWFQ Configuration, p. 410-412
+- id: C14Q18
+  question: "Que fait « bandwidth remaining percent 50 » par rapport à « bandwidth percent 50 » ?"
+  choix:
+  - Rien de différent
+  - remaining répartit ce qui reste APRÈS les classes prioritaires et le trafic de contrôle ; percent se calcule sur le débit total de l'interface ou du shaper
+  - remaining est une limite haute
+  - percent s'applique à la LLQ
+  reponses: [1]
+  explication: "On ne mélange pas les deux dans une même politique. Avec remaining, les pourcentages des classes non prioritaires totalisent 100."
+  livre: CBWFQ Configuration, p. 410-412
+- id: C14Q19
+  question: "Quelle commande affiche les compteurs par classe (paquets classés, marqués, conformes/dépassés, jetés) d'une politique appliquée ?"
+  choix:
+  - show policy-map
+  - show policy-map interface <interface> [input|output]
+  - show class-map
+  - show interfaces <interface> | include drops
+  reponses: [1]
+  explication: "« show policy-map » montre la configuration avec les valeurs calculées (Bc, Be) ; « show policy-map interface » les compteurs réels."
+  livre: MQC / Verification, p. 379-412
+- id: C14Q20
+  question: "Dans un déploiement QoS sans fil, où le marquage DSCP est-il généralement appliqué et comment est-il relié aux catégories 802.11e ?"
+  choix:
+  - Sur le point d'accès/contrôleur, qui mappe les DSCP aux classes d'accès Wi-Fi (voix, vidéo, best effort, background) via les profils QoS (Platinum, Gold, Silver, Bronze)
+  - Sur le client uniquement
+  - "Nulle part : le Wi-Fi n'a pas de QoS"
+  - Sur le routeur de cœur
+  reponses: [0]
+  explication: "L'exemple pratique du livre : le WLC fait la traduction DSCP ↔ UP 802.11e selon le profil du WLAN."
+  livre: "A Practical Example: Wireless QoS, p. 393-394"

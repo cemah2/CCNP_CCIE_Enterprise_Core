@@ -39,8 +39,8 @@ Manques identifiés (et comblés par la v2) :
 | I | 1 | ✅ | ✅ | ✅ | ✅ | — |
 | II | 2, 3, 4, 5 | ✅ | ✅ | ✅ | ✅ | — |
 | III | 6, 7, 8, 9, 10, 11, 12, 13 | ✅ | ✅ | ✅ | ✅ | ch. 11 : 2.6 multihop, 2.7 états, 2.8 soft-reconfiguration · ch. 12 : 2.7 origine/MED |
-| IV | 14, 15 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : NTP authentifié (ch. 15) |
-| V | 16 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : IKEv2 (profil), LISP/VXLAN « describe » en QCM |
+| IV | 14, 15 | ✅ | ✅ | ✅ | ✅ | ch. 15 : 1.6 NTP authentifié et contrôle d'accès |
+| V | 16 | ✅ | ✅ | ✅ | ✅ | ch. 16 : 2.4 VTI en IKEv2 ; LISP/VXLAN « describe » couverts par le QCM |
 | VI | 17-21 (hors v1.2) | ⏳ (QCM allégés) | — | — | — | — |
 | VII | 22, 23, 24 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : debug conditionnel, ERSPAN |
 | VIII | 25, 26 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : CoPP, durcissement |

@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 14 « Quality of Service (QoS) » (p. 370-417) |
 | 🎯 **Blueprint ENCOR v1.2** | 1.4 « Interpret wired and wireless QoS configurations : 1.4.a QoS components, 1.4.b QoS policy » |
 | 🏷️ **Tags** | 🎯 tout le chapitre (l'examen demande surtout de **lire** une configuration QoS) |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 3 routeurs + 2 hôtes IOL ≈ 2 Go de RAM |
 | ✅ **Prérequis** | Chapitre 1 (en-têtes 802.1Q et IP) |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -241,11 +241,15 @@ Validation : `python3 scripts/lab.py check part04-services/ch14-qos --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R1 e0/1 puis R1 e0/2 | même ping du PC2 avec ToS 184 : DSCP 46 à l'entrée, DSCP 18 (AF21) ou 8 (CS1) à la sortie — la frontière de confiance en action |
-| W2 | R1 e0/2 pendant la charge | espacement des paquets lissés ; trames OSPF (DSCP 48 / CS6) |
-| W3 | (sur un trunk du chapitre 1) | champ 802.1Q : PCP (3 bits), DEI, VLAN ID |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R1 e0/1 puis R1 e0/2 | `icmp && ip.dsfield.dscp == 46` (entrée) puis `icmp && ip.dsfield.dscp == 18` / `== 8` (sortie) | ping du PC2 avec `tos 184` vers les serveurs puis le streaming | DSCP 46 à l'entrée, DSCP 18 (AF21) ou 8 (CS1) à la sortie : la frontière de confiance en action. Colonne à ajouter : `ip.dsfield.dscp` |
+| W2 | R1 e0/2 pendant la charge | `ip.src == 172.17.10.11` + colonne `frame.time_delta_displayed` | charge depuis PC2 | Espacement régulier des paquets lissés (≈ 12 ms entre deux paquets de 1 500 octets à 1 Mb/s) ; trames OSPF à DSCP 48 (CS6) intercalées |
+| W3 | (sur un trunk du chapitre 1) | `vlan.priority` | ping avec `tos` depuis un PC du ch. 1 | champ 802.1Q : PCP (3 bits), DEI, VLAN ID ; le PCP reste à 0 si personne ne le fixe (le DSCP ne se traduit pas tout seul en CoS) |
+| W4 | R2 e0/0 (entrée du FAI) | `icmp` + statistiques *I/O Graph* | charge sans puis avec le shaper de R1 | Sans shaper : rafales à 10 Mb/s, puis trous (le FAI jette) ; avec : débit plat à 1 Mb/s |
+| W5 | R1 e0/2 pendant la charge + voix | `ip.dsfield.dscp == 46` + colonne `frame.time_delta_displayed` | Lab 2.2 | La régularité des paquets EF (gigue) avant/après la LLQ : écarts de 100 à 600 ms en FIFO, ≈ constants avec la file prioritaire |
+
+> **Procédure.** Pour mesurer la gigue, *Statistiques → I/O Graph* avec un filtre sur le DSCP, ou *Téléphonie → RTP* si tu génères du vrai RTP. Les pings IOL ne sont pas du RTP, mais l'écart entre paquets suffit à voir l'effet des files.
 
 ## 9. Exercices papier
 
@@ -328,6 +332,8 @@ python3 scripts/lab.py check part04-services/ch14-qos
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 14` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les trois causes principales des problèmes de qualité ? Les quatre composantes du délai ?
 2. Différence entre IntServ et DiffServ ?
 3. Les trois briques de MQC ? Que contient class-default ?
@@ -371,3 +377,75 @@ python3 scripts/lab.py check part04-services/ch14-qos
 
 - Le chapitre 15 aborde les services IP : NTP, PTP, FHRP (HSRP, VRRP, GLBP) et NAT.
 - ➡️ [Chapitre 15 — IP Services](../ch15-ip-services/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. L'item 1.4 est « **interpret** » : la moitié des points vient des **prédictions écrites**. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part04-services/ch14-qos solutions`.
+
+**Contexte.** Le contrat WAN de l'agence passe à **2 Mb/s** et la visioconférence arrive sur le port téléphone (le terminal marque sa vidéo **AF41**). La direction exige que la vidéo ne puisse jamais affamer les données critiques.
+
+**Partie A — Interpréter (sans rien taper, 8 min)**
+
+1. Lis `show policy-map MARK-PC` : donne Bc et Tc du policer de la classe SCAVENGER-IN, et explique ce qu'il advient d'un paquet « rouge » dans CRITICAL-IN.
+2. Lis `show policy-map interface Ethernet0/2 output` : à combien de kb/s la voix est-elle limitée en congestion ? Que vaut Bc du shaper, et pourquoi ?
+3. Un paquet AF23 et un paquet AF21 arrivent dans une file CRITICAL à profondeur moyenne 30 : lequel WRED risque-t-il de jeter, et pourquoi ?
+
+**Partie B — Configurer (17 min)**
+
+4. Le shaper WAN passe à **2 Mb/s** avec un Tc de **10 ms** (calcule Bc). La LLQ voix reste à 30 % **du nouveau débit**.
+5. Nouvelle classe **VIDEO** (DSCP AF41) : confiance sur le port téléphone (le marquage AF41 est conservé, tout le reste du port téléphone hors EF/AF41 passe à défaut), et en sortie WAN `bandwidth remaining percent 30`, avec WRED par DSCP. Les autres classes « remaining » sont ajustées pour totaliser 100 : CRITICAL 40, SCAVENGER 5, class-default 25.
+6. Le policer du streaming passe à **128 kb/s** avec un Bc de **8 000 octets**. Prédiction : nouveau Tc.
+7. Test : depuis PC1, `ping 172.16.30.1 repeat 20 tos 136` (AF41 = 34 × 4) : la classe VIDEO de `show policy-map interface Ethernet0/2 output` doit compter 20 paquets ; depuis PC2 avec `tos 136` : **0** paquet dans VIDEO (remarqué à la frontière).
+
+**Contraintes**
+
+- C1 : une seule politique en sortie de e0/2 (la hiérarchie parent/enfant existante est modifiée, pas remplacée).
+- C2 : aucune seconde classe `priority`.
+- C3 : pas de `match access-group` pour la vidéo : classification par DSCP uniquement.
+
+**Grille (10 points)** : partie A (3 : 1 par question) · shaper 2 Mb/s, Bc juste (2) · classe VIDEO entrée + sortie + WRED (2) · pourcentages cohérents (1) · policer 128 k / Bc 8000 et Tc (1) · test (1).
+
+```bash
+python3 scripts/lab.py check part04-services/ch14-qos --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+**A1** : Bc = 64 000 / 32 = 2 000 octets, Tc = 2 000 × 8 / 64 000 = 0,25 s. Un paquet rouge (au-delà du PIR 512 kb/s) est **transmis** remarqué AF23 : le policer ne jette pas, il dégrade.
+**A2** : 30 % de 1 Mb/s = **300 kb/s** (`Priority: 30% (300 kbps)`) ; Bc = 4 000 bits car Tc par défaut = 4 ms au-dessus de 320 kb/s (1 000 000 × 0,004).
+**A3** : AF23 : son seuil minimum WRED est le plus bas (drop precedence 3), il est jeté en premier ; AF21 a le seuil le plus haut.
+
+```
+! R1
+class-map match-all VIDEO
+ match dscp af41
+policy-map MARK-PHONE
+ class VIDEO
+  set dscp af41
+! (l'ordre : VOICE, VIDEO, puis class-default → set dscp default)
+policy-map WAN-QUEUING
+ class VIDEO
+  bandwidth remaining percent 30
+  random-detect dscp-based
+ class CRITICAL
+  bandwidth remaining percent 40
+ class SCAVENGER
+  bandwidth remaining percent 5
+ class class-default
+  bandwidth remaining percent 25
+policy-map WAN-SHAPER
+ class class-default
+  shape average 2000000 20000
+policy-map MARK-PC
+ class SCAVENGER-IN
+  police 128000 8000 conform-action transmit exceed-action drop
+```
+
+- **Exigence 4** : Bc = CIR × Tc = 2 000 000 × 0,010 = **20 000 bits** (`shape average 2000000 20000`). La LLQ reste « 30 % » : IOS recalcule 600 kb/s tout seul, c'est l'intérêt du pourcentage.
+- **Exigence 5** : la classe VIDEO doit être placée **avant** `class-default` dans `MARK-PHONE` ; sur IOS, une classe ajoutée se place avant class-default automatiquement. Le PC2 qui envoie AF41 passe par `MARK-PC` où rien ne reconnaît AF41 → `class-default` → `set dscp default` : 0 dans VIDEO en sortie (c'est la frontière de confiance qui travaille, pas une ACL).
+- **Exigence 6** : Tc = 8 000 × 8 / 128 000 = **0,5 s** (plus long que le défaut 0,25 s : rafales de 8 000 octets tolérées).
+- Pièges : taper `bandwidth percent` (refusé car la politique est en `remaining`) ; ajouter `priority` à VIDEO (C2) ; oublier `random-detect` sur VIDEO.
+</details>
