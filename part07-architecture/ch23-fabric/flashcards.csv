@@ -1,0 +1,35 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Couches de l'architecture SD-Access ?;Physique, réseau (underlay + overlay), contrôleur (Catalyst Center + ISE), gestion.;ENCOR ch23 fabric sda
+Underlay recommandé pour SD-Access ?;Un design L3 en accès routé avec IS-IS, manuel ou créé par LAN Automation.;ENCOR ch23 fabric sda
+Plan de contrôle de SD-Access ?;LISP : les edges enregistrent leurs EID auprès du control plane node.;ENCOR ch23 fabric sda lisp
+Plan de données de SD-Access ?;VXLAN-GPO (VXLAN avec Group Policy ID pour le SGT).;ENCOR ch23 fabric sda vxlan
+Plan de politique de SD-Access ?;Cisco TrustSec : SGT attribués aux terminaux, SGACL appliquées.;ENCOR ch23 fabric sda trustsec
+EID et RLOC ?;EID : identité (adresse du terminal). RLOC : localisation (adresse de l'edge, souvent sa loopback).;ENCOR ch23 fabric lisp
+Champ ajouté par VXLAN-GPO ?;Group Policy ID (16 bits) qui transporte le SGT, plus les bits G et A.;ENCOR ch23 fabric vxlan
+Qu'identifie l'instance-id LISP ?;Le réseau virtuel (VRF) : dans les données, il devient le VNI VXLAN.;ENCOR ch23 fabric lisp
+Rôle du control plane node ?;Map-Server / Map-Resolver : base de correspondance EID → RLOC.;ENCOR ch23 fabric sda roles
+Rôle d'un edge node ?;Accès et authentification des terminaux, passerelle anycast, enregistrement des EID, encapsulation (xTR).;ENCOR ch23 fabric sda roles
+Rôle d'un border node ?;PxTR qui relie la fabric aux réseaux extérieurs en traduisant VRF et SGT.;ENCOR ch23 fabric sda roles
+Trois types de border ?;Interne (réseaux connus de l'entreprise), par défaut (Internet, inconnu), interne + défaut.;ENCOR ch23 fabric sda roles
+Intermediate node ?;Un équipement d'underlay sans rôle de fabric.;ENCOR ch23 fabric sda roles
+WLC de fabric : où passent les données des clients ?;En VXLAN de l'AP à l'edge, seul le contrôle reste en CAPWAP vers le WLC.;ENCOR ch23 fabric sda wireless
+Qu'est-ce qu'une passerelle anycast ?;La même SVI (IP et MAC) sur tous les edges : un sous-réseau étendu à toute la fabric.;ENCOR ch23 fabric sda
+VN, host pool, scalable group ?;VN : VRF + instance-id. Host pool : sous-réseau avec passerelle sur les edges. Scalable group : SGT pour la micro-segmentation.;ENCOR ch23 fabric sda
+Les quatre workflows de Catalyst Center ?;Design, Policy, Provision, Assurance.;ENCOR ch23 fabric catalyst-center
+Dans quel workflow crée-t-on les VN ?;Policy.;ENCOR ch23 fabric catalyst-center
+Proxy-ETR / proxy-ITR ?;PETR : reçoit le trafic des edges vers les destinations hors EID. PITR : encapsule le trafic venant de l'extérieur vers les EID.;ENCOR ch23 fabric lisp border
+Ports LISP ?;UDP 4342 pour le contrôle, UDP 4341 pour les données (VXLAN : UDP 4789).;ENCOR ch23 fabric lisp
+Composants de Catalyst SD-WAN ?;Validator (vBond), Manager (vManage), Controller (vSmart), edges, vAnalytics en option.;ENCOR ch23 fabric sdwan
+Rôles du Validator (vBond) ?;Authentifier les équipements, détecter le NAT (STUN), les orienter vers Controller et Manager, répartir la charge.;ENCOR ch23 fabric sdwan
+Rôle du Controller (vSmart) ?;Échanger avec les edges par OMP : routes, TLOC, clés, et appliquer les politiques.;ENCOR ch23 fabric sdwan
+Qu'est-ce qu'OMP ?;Overlay Management Protocol, proche de BGP, entre edges et Controller dans des tunnels DTLS.;ENCOR ch23 fabric sdwan omp
+Qu'est-ce qu'un TLOC ?;Transport locator : (system-ip, couleur, encapsulation).;ENCOR ch23 fabric sdwan
+Effet de color mpls restrict ?;Le TLOC ne forme des tunnels qu'avec des TLOC de la même couleur.;ENCOR ch23 fabric sdwan
+Rôle de BFD dans SD-WAN ?;Vérifier chaque tunnel IPsec et mesurer perte, latence et gigue.;ENCOR ch23 fabric sdwan bfd
+Application-Aware Routing ?;Choisir pour chaque application le tunnel qui respecte son SLA selon les mesures BFD.;ENCOR ch23 fabric sdwan policy
+Cloud OnRamp for SaaS ?;Mesurer la qualité vers les applications SaaS par chaque sortie et choisir la meilleure.;ENCOR ch23 fabric sdwan cloud
+Cloud OnRamp for IaaS ?;Étendre la fabric SD-WAN dans le cloud public avec des routeurs virtuels.;ENCOR ch23 fabric sdwan cloud
+VPN 0, VPN 512, VPN de service ?;VPN 0 : transport. VPN 512 : gestion hors bande. VPN 1-511 : réseaux des utilisateurs.;ENCOR ch23 fabric sdwan
+Pourquoi le Validator ne doit-il pas être derrière un NAT ?;Il sert à détecter le NAT des autres : s'il est derrière un NAT, il faut un NAT statique 1:1.;ENCOR ch23 fabric sdwan

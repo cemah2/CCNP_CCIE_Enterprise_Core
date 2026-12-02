@@ -1,0 +1,29 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Rôle de la couche d'accès ?;Connecter les terminaux et y appliquer VLAN, sécurité, 802.1X et frontière de confiance QoS.;ENCOR ch22 architecture layers
+Deux fonctions de la distribution comme frontière L2/L3 ?;Côté L2 : limite du domaine STP. Côté L3 : point de résumé des routes vers le cœur.;ENCOR ch22 architecture layers
+Comment déployer la distribution ?;Par paires, reliées entre elles par un lien L2 ou L3.;ENCOR ch22 architecture layers
+Quand ajouter un cœur ?;Quand il y a plus de deux ou trois paires de distribution : le cœur réduit le maillage de N × (N − 1) à N liens.;ENCOR ch22 architecture layers
+Qu'est-ce qu'un design à cœur replié ?;Un design à deux niveaux où la distribution assure aussi le rôle de cœur.;ENCOR ch22 architecture design
+Trois raisons de passer à trois niveaux ?;Plusieurs bâtiments avec chacun sa distribution, trop de blocs à raccorder, trop de fibres vers un cœur replié.;ENCOR ch22 architecture design
+Pourquoi un data center en leaf–spine ?;Le trafic y est surtout est–ouest entre serveurs, le campus hiérarchique convient au trafic nord–sud.;ENCOR ch22 architecture design
+Rôle du bloc de services réseau ?;Héberger WLC, ISE, CUCM, TelePresence Manager…;ENCOR ch22 architecture design
+Inconvénient d'un VLAN étendu sur plusieurs switchs d'accès (accès L2) ?;Une boucle : STP bloque des liens, moins de bande passante et convergence plus lente.;ENCOR ch22 architecture access
+Pourquoi aligner racine STP et HSRP actif ?;Sinon le trafic monte vers la racine puis traverse le lien inter-distribution pour atteindre la passerelle.;ENCOR ch22 architecture access
+Limite de GLBP selon le livre ?;Il ne fonctionne bien que dans une topologie sans boucle.;ENCOR ch22 architecture access
+Avantages de l'accès routé ?;Pas de FHRP, pas de STP, tous les uplinks utilisés, dépannage par ping et traceroute, convergence rapide.;ENCOR ch22 architecture access
+Limites de l'accès routé ?;Pas de VLAN étendu sur plusieurs switchs d'accès, switchs d'accès L3 plus chers.;ENCOR ch22 architecture access
+Technologies du campus simplifié ?;VSS, StackWise Virtual (2 châssis = 1 switch) et StackWise (pile), avec MEC ou EtherChannel cross-stack.;ENCOR ch22 architecture simplified
+Avantages du campus simplifié ?;Moins d'équipements à gérer, pas de FHRP, STP en filet de sécurité, tous les uplinks actifs, VLAN étendus, bascule SSO.;ENCOR ch22 architecture simplified
+Que recopie SSO ?;La configuration, l'état des cartes et des protocoles de niveau 2, du RP actif vers le standby.;ENCOR ch22 architecture ha
+Que recopie NSF ?;La FIB : le plan de données continue pendant la bascule.;ENCOR ch22 architecture ha
+Pourquoi NSF n'est-il pas configurable ?;Il est activé avec SSO, le mot-clé nsf de la CLI désigne Graceful Restart.;ENCOR ch22 architecture ha
+Défaut de SSO/NSF sans GR ni NSR ?;Les adjacences tombent : les voisins retirent leurs routes et arrêtent d'envoyer le trafic.;ENCOR ch22 architecture ha
+Graceful Restart ?;Extension standard (RFC 4724) qui permet aux voisins GR-aware de continuer à envoyer le trafic pendant la bascule.;ENCOR ch22 architecture ha gr
+Un routeur GR-aware a-t-il besoin de deux RP ?;Non : il suffit qu'il comprenne les extensions GR (helper).;ENCOR ch22 architecture ha gr
+NSR ?;Recopie de tout l'état de contrôle (adjacences, sessions TCP) sur le standby : les voisins ne voient rien, même GR-unaware.;ENCOR ch22 architecture ha nsr
+Inconvénient de NSR ?;Charge CPU plus élevée (recopie permanente).;ENCOR ch22 architecture ha nsr
+Combinaison recommandée à grande échelle ?;NSR + GR : GR vers les voisins GR-aware, NSR vers les autres.;ENCOR ch22 architecture ha
+À quoi sert BFD ?;Détecter une panne de lien en quelques centaines de millisecondes et prévenir le protocole de routage.;ENCOR ch22 architecture ha bfd
+Activer BFD pour OSPF sur une interface ?;bfd interval 100 min_rx 100 multiplier 3 puis ip ospf bfd.;ENCOR ch22 architecture ha bfd

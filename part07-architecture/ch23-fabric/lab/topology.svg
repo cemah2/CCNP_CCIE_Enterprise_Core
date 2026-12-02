@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 800" width="1300" height="800" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1300" height="800" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 23 — SD-Access sans Catalyst Center : la fabric reconstruite à la main</text>
+<text x="24" y="56" font-size="13" fill="#475569">underlay IS-IS · control plane node (MS/MR) · edge nodes (xTR) · border (PxTR) · VN CORP (4099) et GUEST (4100) · LISP puis VXLAN</text>
+<rect x="250" y="90" width="780" height="570" rx="14" fill="#f1f5f9" fill-opacity="0.45" stroke="#475569" stroke-dasharray="6,4"/>
+<text x="262" y="110" font-size="12.5" font-weight="700" fill="#334155">Fabric (underlay IS-IS level 2, RLOC = Loopback0 10.255.255.x)</text>
+<rect x="1060" y="150" width="220" height="200" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="1072" y="170" font-size="12.5" font-weight="700" fill="#334155">Hors fabric</text>
+<line x1="420.0" y1="230.0" x2="650.0" y2="380.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="880.0" y1="250.0" x2="650.0" y2="380.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="420.0" y1="550.0" x2="650.0" y2="380.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="880.0" y1="550.0" x2="650.0" y2="380.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="880.0" y1="250.0" x2="1170.0" y2="250.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="420.0" y1="720.0" x2="420.0" y2="550.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="800.0" y1="720.0" x2="880.0" y2="550.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="960.0" y1="720.0" x2="880.0" y2="550.0" stroke="#64748b" stroke-width="2.0"/>
+<text class="halo" x="458.6" y="269.9" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<text class="halo" x="601.5" y="363.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="486.4" y="294.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="535.0" y="309.5" font-size="11" text-anchor="middle" fill="#0f172a">10.10.20.0/24</text>
+<text class="halo" x="830.3" y="271.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<text class="halo" x="690.8" y="350.6" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="716.4" y="304.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="765.0" y="319.5" font-size="11" text-anchor="middle" fill="#0f172a">10.13.20.0/24</text>
+<text class="halo" x="468.8" y="529.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<text class="halo" x="613.5" y="422.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<rect x="486.4" y="454.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="535.0" y="469.5" font-size="11" text-anchor="middle" fill="#0f172a">10.11.20.0/24</text>
+<text class="halo" x="841.9" y="514.7" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<text class="halo" x="697.2" y="407.7" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<rect x="716.4" y="454.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="765.0" y="469.5" font-size="11" text-anchor="middle" fill="#0f172a">10.12.20.0/24</text>
+<text class="halo" x="932.0" y="263.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi2</text>
+<text class="halo" x="1118.0" y="263.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="947.6" y="239.5" width="154.8" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="1025.0" y="254.5" font-size="11" text-anchor="middle" fill="#0f172a">VRF CORP 10.13.30.0/24</text>
+<text class="halo" x="429.0" y="680.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="429.0" y="608.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi2</text>
+<text class="halo" x="826.9" y="688.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="865.2" y="606.7" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi2</text>
+<text class="halo" x="949.4" y="680.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="911.1" y="599.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi3</text>
+<g transform="translate(420,230)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="420" y="158.5" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">CP1</text>
+<text class="halo" x="420" y="173.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Control plane node</text>
+<text class="halo" x="420" y="187.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Map-Server / Map-Resolver</text>
+<text class="halo" x="420" y="200.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.10</text>
+<g transform="translate(880,250)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="880" y="192.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">BORDER1</text>
+<text class="halo" x="880" y="207.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Border node (PxTR)</text>
+<text class="halo" x="880" y="220.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.13</text>
+<g transform="translate(1170,250)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1170" y="287.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">EXT1</text>
+<text class="halo" x="1170" y="302.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">« Internet / DC »</text>
+<text class="halo" x="1170" y="315.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<g transform="translate(650,380)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="718" y="357.8" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">INT1</text>
+<text class="halo" x="718" y="372.8" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Intermediate node</text>
+<text class="halo" x="718" y="386.2" font-size="11" font-weight="400" text-anchor="start" fill="#334155">(underlay seulement)</text>
+<text class="halo" x="718" y="399.8" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Lo0 10.255.255.20</text>
+<g transform="translate(420,550)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0e7490" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/><circle cx="24" cy="-16" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="1"/><text x="24" y="-12.5" font-size="10" font-weight="700" text-anchor="middle" fill="#1f2937" font-family="Segoe UI, Helvetica, Arial, sans-serif">L3</text></g>
+<text class="halo" x="378" y="533.8" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">EDGE1</text>
+<text class="halo" x="378" y="548.8" font-size="11" font-weight="400" text-anchor="end" fill="#334155">Edge node (xTR)</text>
+<text class="halo" x="378" y="562.2" font-size="11" font-weight="400" text-anchor="end" fill="#334155">Lo0 10.255.255.11</text>
+<text class="halo" x="378" y="575.8" font-size="11" font-weight="400" text-anchor="end" fill="#334155">CORP 172.16.10.0/24</text>
+<g transform="translate(880,550)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0e7490" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/><circle cx="24" cy="-16" r="10" fill="#f59e0b" stroke="#78350f" stroke-width="1"/><text x="24" y="-12.5" font-size="10" font-weight="700" text-anchor="middle" fill="#1f2937" font-family="Segoe UI, Helvetica, Arial, sans-serif">L3</text></g>
+<text class="halo" x="922" y="527.0" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">EDGE2</text>
+<text class="halo" x="922" y="542.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Edge node (xTR)</text>
+<text class="halo" x="922" y="555.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">Lo0 10.255.255.12</text>
+<text class="halo" x="922" y="569.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">CORP 172.16.11.0/24</text>
+<text class="halo" x="922" y="582.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">GUEST 172.16.40.0/24</text>
+<g transform="translate(420,720)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="452" y="710.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">PC1</text>
+<text class="halo" x="452" y="725.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">VN CORP</text>
+<text class="halo" x="452" y="739.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">172.16.10.11</text>
+<g transform="translate(800,720)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="768" y="710.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PC2</text>
+<text class="halo" x="768" y="725.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">VN CORP</text>
+<text class="halo" x="768" y="739.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">172.16.11.11</text>
+<g transform="translate(960,720)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="992" y="710.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">PC3</text>
+<text class="halo" x="992" y="725.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">VN GUEST</text>
+<text class="halo" x="992" y="739.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">172.16.40.11</text>
+<line x1="24" y1="774" x2="54" y2="774" stroke="#ea580c" stroke-width="3.0"/><text x="62" y="778" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="185.0" y1="774" x2="215.0" y2="774" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="223.0" y="778" font-size="11.5" fill="#334155">WAN / Internet</text>
+<line x1="339.4" y1="774" x2="369.4" y2="774" stroke="#64748b" stroke-width="2.0"/><text x="377.4" y="778" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<text x="1276" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch23 (SD-Access)</text>
+</svg>

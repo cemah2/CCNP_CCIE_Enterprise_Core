@@ -92,6 +92,8 @@ python3 scripts/lab.py run    part01-forwarding/ch01-packet-forwarding SW1 "show
 
 ## 4. Ajouter le réseau de gestion à un lab (à partir du chapitre 15)
 
+> Les labs qui en ont besoin (chapitre 24) déclarent un nœud `kind: cloud1` dans `topology.yaml` : `lab.py build` crée alors le réseau Cloud1 et ses liens tout seul. Les étapes ci-dessous servent aux labs que tu adaptes à la main.
+
 1. Dans EVE-NG : *Add an object → Network → Cloud1*.
 2. Relie une interface de chaque équipement à gérer (ou d'un routeur qui sert de passerelle) à Cloud1.
 3. Adresse cette interface en 192.168.250.0/24 (convention : 192.168.250.<ID de l'équipement>, voir [04-netcorp.md](04-netcorp.md)). De préférence, place-la dans une VRF `MGMT` (chapitre 6).

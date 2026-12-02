@@ -144,6 +144,9 @@ PROMPT_RE = re.compile(r"(?:^|\n)[ \t]*(?P<host>[A-Za-z0-9_.\-]+)(?P<mode>\([^)\
 WLC_PROMPT_RE = re.compile(r"(?:^|\n)[ \t]*\([^)\n]+\)[ \t]*(?:\([^)\n]*\)[ \t]*)?>[ \t]*$")
 WLC_USER = os.environ.get("WLC_USER", "admin")
 WLC_PASS = os.environ.get("WLC_PASS", "NetCorp123")
+# Contrôleurs et cEdge SD-WAN (chapitre 23) : compte défini au premier démarrage
+SDWAN_USER = os.environ.get("SDWAN_USER", "admin")
+SDWAN_PASS = os.environ.get("SDWAN_PASS", "NetCorp123!")
 
 
 class Console:
@@ -156,6 +159,7 @@ class Console:
         self.sock.setblocking(False)
         self.buf = ""
         self.wlc = False
+        self.cli = "ios"  # ios | viptela (Manager, Controller, Validator) | sdwan-xe (cEdge en mode contrôleur)
 
     def close(self):
         try:
@@ -220,6 +224,13 @@ class Console:
             if self.wlc_login_pending(tail):
                 self.write(WLC_PASS + "\r")
                 continue
+            if self.cli != "ios":
+                if re.search(r"(?:^|\n)\S*\s*(?:login|Username):\s*$", tail):
+                    self.write(SDWAN_USER + "\r")
+                    continue
+                if re.search(r"(?:^|\n)\s*Password:\s*$", tail):
+                    self.write(SDWAN_PASS + "\r")
+                    continue
             if re.search(r"\(y/n\)\s*$", tail, re.I):
                 self.write("y\r")
                 continue
@@ -258,6 +269,10 @@ class Console:
                 time.sleep(0.5)
                 continue
             if m and m.group("lvl") == "#":
+                if self.cli == "viptela":
+                    self.cmd("paginate false")
+                    self.cmd("screen-width 512")
+                    return
                 self.cmd("terminal length 0")
                 self.cmd("terminal width 0")
                 return
@@ -285,6 +300,18 @@ class Console:
                 out = self.cmd(line.strip(), timeout=30)
                 if re.search(r"Incorrect (usage|input)|Invalid|Error|not allowed|Request failed", out, re.I):
                     errors.append(f"{line.strip()}  →  {out.strip().splitlines()[-1] if out.strip() else '?'}")
+            return errors
+        if self.cli in ("viptela", "sdwan-xe"):
+            # Viptela et cEdge SD-WAN : configuration transactionnelle, validée par commit
+            self.cmd("config" if self.cli == "viptela" else "config-transaction")
+            for line in lines:
+                out = self.cmd(line, timeout=30)
+                if re.search(r"syntax error|^\s*Error|% Invalid|unknown command|incomplete", out, re.M | re.I):
+                    errors.append(f"{line.strip()}  →  {out.strip().splitlines()[-1] if out.strip() else '?'}")
+            out = self.cmd("commit", timeout=120)
+            if re.search(r"Aborted|failed|Error", out, re.I):
+                errors.append(f"commit  →  {out.strip().splitlines()[-1]}")
+            self.cmd("end")
             return errors
         self.cmd("configure terminal")
         for line in lines:
@@ -380,6 +407,8 @@ def consoles_for(eve: Eve, lab: str, names: list[str]) -> dict[str, Console]:
         if not m:
             raise EveError(f"{name} : URL console inattendue {url!r} (console telnet requise)")
         c = Console(eve.host, int(m.group(1)), name)
+        c.cli = next((k.get("cli", "ios") for k in KINDS.values()
+                      if k.get("image") == nodes[name].get("image") and k.get("template") == nodes[name].get("template")), "ios")
         c.sync()
         res[name] = c
     return res
@@ -423,6 +452,8 @@ def cmd_build(args):
     for link in topo["links"]:
         for end, iface in (("a", "ai"), ("b", "bi")):
             kind = KINDS[topo["nodes"][link[end]]["kind"]]
+            if kind["type"] == "network":
+                continue
             _, slots = iface_id(kind, link[iface])
             need_slots[link[end]] = max(need_slots.get(link[end], 1), slots)
 
@@ -430,6 +461,8 @@ def cmd_build(args):
     cfg_dir = ch / "lab" / "initial-configs"
     for name, n in topo["nodes"].items():
         kind = KINDS[n["kind"]]
+        if kind["type"] == "network":
+            continue  # nuage EVE-NG (Cloud1…) : créé avec ses liens
         cfg_file = cfg_dir / f"{name}.cfg"
         if kind.get("no_startup_config"):
             # vWLC, ISE… : pas d'injection de configuration (assistant au 1er démarrage) ; utiliser « push » ensuite
@@ -460,24 +493,34 @@ def cmd_build(args):
             eve.req("PUT", f"{base}/configs/{node_id}", {"id": node_id, "data": cfg_file.read_text(encoding="utf-8")})
         print(f"  + nœud {name:6} ({n['kind']}) id={node_id}")
 
+    clouds: dict[str, int] = {}
     for i, link in enumerate(topo["links"], 1):
         a, b = topo["nodes"][link["a"]], topo["nodes"][link["b"]]
-        res = eve.req(
-            "POST",
-            base + "/networks",
-            {
-                "count": "1",
-                "visibility": "0",
-                "name": f"{link['a']}_{link['ai']}--{link['b']}_{link['bi']}",
-                "type": "bridge",
-                "left": str(int((a["x"] + b["x"]) / 2)),
-                "top": str(int((a["y"] + b["y"]) / 2)),
-                "postfix": 0,
-            },
-        )
-        net_id = int((res.get("data") or {}).get("id"))
+        cloud = next((link[e] for e in ("a", "b") if KINDS[topo["nodes"][link[e]]["kind"]]["type"] == "network"), None)
+        if cloud and cloud in clouds:
+            net_id = clouds[cloud]
+        else:
+            ckind = KINDS[topo["nodes"][cloud]["kind"]] if cloud else None
+            res = eve.req(
+                "POST",
+                base + "/networks",
+                {
+                    "count": "1",
+                    "visibility": "1" if cloud else "0",
+                    "name": cloud if cloud else f"{link['a']}_{link['ai']}--{link['b']}_{link['bi']}",
+                    "type": ckind["network"] if ckind else "bridge",
+                    "left": str(int(topo["nodes"][cloud]["x"] if cloud else (a["x"] + b["x"]) / 2)),
+                    "top": str(int(topo["nodes"][cloud]["y"] if cloud else (a["y"] + b["y"]) / 2)),
+                    "postfix": 0,
+                },
+            )
+            net_id = int((res.get("data") or {}).get("id"))
+            if cloud:
+                clouds[cloud] = net_id
         for end, iface in (("a", "ai"), ("b", "bi")):
             kind = KINDS[topo["nodes"][link[end]]["kind"]]
+            if kind["type"] == "network":
+                continue
             if_id, _ = iface_id(kind, link[iface])
             eve.req("PUT", f"{base}/nodes/{ids[link[end]]}/interfaces", {str(if_id): str(net_id)})
         print(f"  + lien {link['a']} {link['ai']} ↔ {link['b']} {link['bi']}")

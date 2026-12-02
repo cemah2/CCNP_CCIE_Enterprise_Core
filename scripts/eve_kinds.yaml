@@ -64,6 +64,7 @@ c8000v-sdwan:        # cEdge SD-WAN compatible avec les contrôleurs 20.9.x
   type: qemu
   template: c8000v
   image: c8000v-17-09-04a
+  cli: sdwan-xe          # config-transaction / commit (lab.py)
   cpu: 2
   ram: 4096
   ethernet: 4
@@ -187,6 +188,8 @@ vtmgmt:
   type: qemu
   template: vtmgmt
   image: vtmgmt-20.9.9.1
+  cli: viptela
+  no_startup_config: true
   cpu: 8
   ram: 24576
   ethernet: 2
@@ -196,6 +199,8 @@ vtsmart:
   type: qemu
   template: vtsmart
   image: vtsmart-20.9.9.1
+  cli: viptela
+  no_startup_config: true
   cpu: 2
   ram: 4096
   ethernet: 2
@@ -205,8 +210,22 @@ vtbond:
   type: qemu
   template: vtbond
   image: vtbond-20.9.9.1
+  cli: viptela
+  no_startup_config: true
   cpu: 2
   ram: 2048
   ethernet: 2
   if_offset: 0
   icon: Server.png
+
+# Nuage EVE-NG relié au réseau de gestion hors bande (toolbox 192.168.250.10, voir 00-setup/03)
+cloud1:
+  type: network
+  network: pnet1
+  icon: Cloud.png
+
+# Nuage EVE-NG relié au réseau de management d'EVE-NG (ton LAN) : accès à l'interface web de SD-WAN Manager
+cloud0:
+  type: network
+  network: pnet0
+  icon: Cloud.png

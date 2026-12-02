@@ -1,0 +1,34 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Que signifie M dans la sortie d'un ping ?;Fragmentation nécessaire mais bit DF positionné : un lien du chemin a un MTU plus petit.;ENCOR ch24 assurance ping
+Que signifie U dans la sortie d'un ping ?;Destination injoignable (ICMP unreachable reçu).;ENCOR ch24 assurance ping
+Comment trouver le MTU d'un chemin avec ping ?;Ping étendu avec DF et balayage de tailles (sweep) : la plus grande taille qui passe donne le MTU.;ENCOR ch24 assurance ping
+Comment fonctionne traceroute ?;Sondes à TTL croissant : chaque routeur qui décrémente le TTL à 0 renvoie un ICMP Time Exceeded.;ENCOR ch24 assurance traceroute
+Des * à un saut, mais la destination est atteinte ?;Le routeur de ce saut limite ou n'envoie pas ses ICMP : pas forcément un problème.;ENCOR ch24 assurance traceroute
+Pourquoi no logging console avant un debug ?;La console est lente : une rafale de messages peut saturer le CPU.;ENCOR ch24 assurance debug
+Limiter debug ip packet à certains flux ?;debug ip packet <ACL> [detail] avec une ACL étroite.;ENCOR ch24 assurance debug
+Debug conditionnel par interface ?;debug interface <interface>, puis le debug voulu, show debugging liste les conditions.;ENCOR ch24 assurance debug
+Pourquoi debug ip packet ne voit-il pas tout le trafic transit ?;Il ne voit que les paquets traités par le CPU (process switching), pas ceux commutés par CEF.;ENCOR ch24 assurance debug
+Les 8 niveaux syslog ?;0 emergencies, 1 alerts, 2 critical, 3 errors, 4 warnings, 5 notifications, 6 informational, 7 debugging.;ENCOR ch24 assurance syslog
+Avec logging trap warnings, quels niveaux partent ?;Les niveaux 0 à 4.;ENCOR ch24 assurance syslog
+Envoyer les journaux à un serveur ?;logging host <IP>, logging trap <niveau>, logging source-interface <if>.;ENCOR ch24 assurance syslog
+Ports SNMP ?;UDP 161 pour les requêtes, UDP 162 pour les traps et informs.;ENCOR ch24 assurance snmp
+Trap ou inform ?;L'inform est acquitté par le NMS, le trap non.;ENCOR ch24 assurance snmp
+Niveaux de sécurité SNMPv3 ?;noAuthNoPriv, authNoPriv (MD5/SHA), authPriv (authentification + chiffrement).;ENCOR ch24 assurance snmp
+Pourquoi lier une communauté SNMPv2c à une ACL ?;La communauté circule en clair : l'ACL limite les stations autorisées.;ENCOR ch24 assurance snmp
+Où voir un utilisateur SNMPv3 ?;show snmp user (il n'apparaît pas dans la running-config).;ENCOR ch24 assurance snmp
+Les trois objets de Flexible NetFlow ?;Flow record, flow exporter, flow monitor (appliqué à une interface).;ENCOR ch24 assurance fnf
+match ou collect dans un flow record ?;match : champs clés qui définissent un flux. collect : informations relevées (compteurs, horodatages).;ENCOR ch24 assurance fnf
+Appliquer un moniteur FNF ?;ip flow monitor <nom> input|output sous l'interface.;ENCOR ch24 assurance fnf
+Lire le cache FNF ?;show flow monitor <nom> cache [format table].;ENCOR ch24 assurance fnf
+Différence NetFlow traditionnel / Flexible NetFlow ?;Traditionnel : clés fixes (v5). Flexible : clés et champs configurables, export v9 ou IPFIX.;ENCOR ch24 assurance fnf
+SPAN local ?;Copie de ports ou de VLAN vers un port du même switch.;ENCOR ch24 assurance span
+Que faut-il pour RSPAN ?;Un VLAN remote-span autorisé sur les trunks, source → destination remote vlan, destination ← source remote vlan.;ENCOR ch24 assurance span
+Comment ERSPAN transporte-t-il les copies ?;Dans du GRE routé vers une adresse IP, avec un ERSPAN ID et une adresse d'origine.;ENCOR ch24 assurance span
+Que perd un port de destination SPAN ?;Il ne transmet plus le trafic normal (sauf options encapsulation replicate / ingress).;ENCOR ch24 assurance span
+Démarrer une opération IP SLA ?;ip sla schedule <n> life forever start-time now.;ENCOR ch24 assurance ipsla
+Que faut-il sur la cible d'une opération UDP jitter ?;ip sla responder.;ENCOR ch24 assurance ipsla
+Piloter une route statique avec IP SLA ?;track <n> ip sla <op> reachability, puis ip route … track <n>.;ENCOR ch24 assurance ipsla
+Qu'est-ce que Network Time Travel ?;Dans Catalyst Center Assurance, revoir l'état du réseau et des clients à un moment passé.;ENCOR ch24 assurance catalyst-center
+Comment Catalyst Center simplifie-t-il le dépannage ?;Scores de santé, vues 360°, détection des problèmes par ML et remédiation guidée.;ENCOR ch24 assurance catalyst-center

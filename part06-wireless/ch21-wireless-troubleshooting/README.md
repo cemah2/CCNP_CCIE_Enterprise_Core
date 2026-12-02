@@ -278,5 +278,5 @@ python3 scripts/lab.py check part06-wireless/ch21-wireless-troubleshooting
 ## 13. Pour aller plus loin
 
 - ⬅️ [Chapitre 20 — Authenticating Wireless Clients](../ch20-wireless-auth/README.md)
-- ➡️ [Partie VII — Architecture et automatisation (chapitre 22)](../../README.md) *(à venir)*
+- ➡️ [Chapitre 22 — Enterprise Network Architecture](../../part07-architecture/ch22-enterprise-architecture/README.md)
 - 🔁 Tout le lab sans-fil : [Partie VI](../README.md)

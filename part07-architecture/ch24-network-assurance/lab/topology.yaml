@@ -1,0 +1,40 @@
+# Topologie du lab — Chapitre 24 : Network Assurance
+# Routage FOURNI PRÊT (OSPF R1-R4, routes statiques vers les FAI). Le lab porte sur les outils d'assurance.
+# R4 (c8000v) Gi4 est relié à Cloud1 : la toolbox 192.168.250.10 (00-setup/03) reçoit syslog, traps, NetFlow et ERSPAN.
+title: "Chapitre 24 — Assurance réseau au siège NetCorp"
+subtitle: "ping et traceroute étendus · debug conditionnel · syslog · SNMPv2c/v3 · Flexible NetFlow · SPAN, RSPAN, ERSPAN · IP SLA et suivi"
+footer: "CCNP_CCIE_Enterprise_Core · ch24"
+canvas: {width: 1300, height: 800}
+
+eve:
+  lab: ch24-network-assurance
+  description: "Workbook ENCOR ch24 — debug, SNMP, syslog, Flexible NetFlow, SPAN/RSPAN/ERSPAN, IP SLA"
+
+zones:
+  - {label: "Siège — VLAN 10 DATA 172.16.10.0/24 · VLAN 99 MGMT 172.16.99.0/24 · VLAN 900 RSPAN", x: 30, y: 110, w: 820, h: 620, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "FAI", x: 1070, y: 170, w: 200, h: 560, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  PC1: {kind: iol-host, role: host, x: 100, y: 260, label: right, info: ["172.16.10.11"]}
+  PC2: {kind: iol-host, role: host, x: 100, y: 420, label: right, info: ["172.16.10.12"]}
+  SNIF1: {kind: iol-host, role: host, x: 100, y: 580, label: right, info: ["destination SPAN", "(capture EVE-NG)"]}
+  SW1: {kind: iol-l2, role: switch, x: 330, y: 420, label: below, info: ["mgmt 172.16.99.101", "SPAN · source RSPAN"]}
+  SW2: {kind: iol-l2, role: switch, x: 560, y: 420, label: above, info: ["mgmt 172.16.99.102", "destination RSPAN"]}
+  SNIF2: {kind: iol-host, role: host, x: 560, y: 620, label: right, info: ["destination RSPAN", "(capture EVE-NG)"]}
+  R1: {kind: iol-l3, role: router, x: 760, y: 420, label: above, info: ["Lo0 10.255.255.1", "passerelle .254"]}
+  R4: {kind: c8000v, role: router, x: 1000, y: 420, label: above, label_dy: -8, info: ["Lo0 10.255.255.4", "FNF · ERSPAN · IP SLA"]}
+  R5: {kind: iol-l3, role: router, x: 1170, y: 290, label: above, info: ["FAI1 (primaire)", "Lo0 10.255.255.5", "Lo1 198.51.100.1/24"]}
+  R6: {kind: iol-l3, role: router, x: 1170, y: 580, label: below, info: ["FAI2 (secours)", "Lo0 10.255.255.6", "Lo1 198.51.100.1/24"]}
+  CLOUD1: {kind: cloud1, role: cloud, x: 1000, y: 640, label: below, info: ["Cloud1 → toolbox", "192.168.250.10"]}
+
+links:
+  - {a: PC1, ai: e0/0, b: SW1, bi: e0/1, style: access}
+  - {a: PC2, ai: e0/0, b: SW1, bi: e0/2, style: access}
+  - {a: SNIF1, ai: e0/0, b: SW1, bi: e0/3, style: access}
+  - {a: SW1, ai: e0/0, b: SW2, bi: e0/0, style: trunk, label: "10,99,900"}
+  - {a: SW2, ai: e0/1, b: R1, bi: e0/0, style: trunk, label: "10,99"}
+  - {a: SNIF2, ai: e0/0, b: SW2, bi: e0/3, style: access}
+  - {a: R1, ai: e0/1, b: R4, bi: Gi1, style: routed, label: "10.1.4.0/24"}
+  - {a: R4, ai: Gi2, b: R5, bi: e0/0, style: wan, label: "10.4.5.0/24"}
+  - {a: R4, ai: Gi3, b: R6, bi: e0/0, style: wan, label: "10.4.6.0/24"}
+  - {a: R4, ai: Gi4, b: CLOUD1, bi: pnet1, style: access, label: "192.168.250.1/24"}

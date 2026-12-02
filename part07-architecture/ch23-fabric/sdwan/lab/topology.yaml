@@ -1,0 +1,42 @@
+# Topologie du lab — Chapitre 23 (partie SD-WAN) : Catalyst SD-WAN 20.9 complet
+# Contrôleurs : SD-WAN Manager (vManage), Controller (vSmart), Validator (vBond) · 2 cEdge c8000v 17.9 en mode contrôleur
+# Transports : INET (biz-internet) et MPLS (mpls, restrict) — FOURNIS PRÊTS. Très lourd (≈ 40 Go) : à faire seul.
+title: "Chapitre 23 — Catalyst SD-WAN : siège et agence sur deux transports"
+subtitle: "Validator (vBond) · Manager (vManage) · Controller (vSmart) · OMP · TLOC et couleurs · tunnels IPsec + BFD · VPN 0 / 10 / 512"
+footer: "CCNP_CCIE_Enterprise_Core · ch23 (SD-WAN)"
+canvas: {width: 1200, height: 900}
+
+eve:
+  lab: ch23-sdwan
+  description: "Workbook ENCOR ch23 — Catalyst SD-WAN 20.9 : contrôleurs, cEdge, OMP, BFD"
+
+zones:
+  - {label: "Data center — contrôleurs, VPN 0 100.64.0.0/24 (site 100)", x: 140, y: 80, w: 760, h: 350, color: "#f1f5f9", stroke: "#475569"}
+  - {label: "Transports (underlay)", x: 140, y: 460, w: 760, h: 150, color: "#fef9c3", stroke: "#ca8a04"}
+
+nodes:
+  CLOUD0: {kind: cloud0, role: cloud, x: 60, y: 200, label: below, info: ["Cloud0 = ton LAN", "GUI du Manager"]}
+  VMANAGE: {kind: vtmgmt, role: server, x: 260, y: 215, label: above, info: ["SD-WAN Manager (vManage)", "system-ip 10.255.0.1 · .1"]}
+  VSMART: {kind: vtsmart, role: server, x: 520, y: 215, label: above, info: ["SD-WAN Controller (vSmart)", "system-ip 10.255.0.2 · .2"]}
+  VBOND: {kind: vtbond, role: server, x: 780, y: 230, label: above, info: ["SD-WAN Validator (vBond)", "system-ip 10.255.0.3 · .3", "(VPN 0 sur ge0/0 = 2e carte)"]}
+  DCSW: {kind: iol-l2, role: switch, x: 520, y: 360, label: right, label_dx: 10, info: ["switch du DC (VLAN 1)"]}
+  INET: {kind: iol-l3, role: router, x: 330, y: 530, label: left, info: ["FAI Internet", "100.64.0.254"]}
+  MPLS: {kind: iol-l3, role: router, x: 710, y: 530, label: right, info: ["Opérateur MPLS", "100.64.0.253"]}
+  CE1: {kind: c8000v-sdwan, role: router, x: 330, y: 720, label: left, info: ["cEdge siège", "site 111 · 10.255.0.11", "Gi1 100.64.11.11 · Gi2 10.100.11.11"]}
+  CE2: {kind: c8000v-sdwan, role: router, x: 710, y: 720, label: right, info: ["cEdge agence 1", "site 112 · 10.255.0.12", "Gi1 100.64.12.12 · Gi2 10.100.12.12"]}
+  PC1: {kind: iol-host, role: host, x: 330, y: 850, label: right, info: ["VPN 10 · 172.16.10.11"]}
+  PC2: {kind: iol-host, role: host, x: 710, y: 850, label: right, info: ["VPN 10 · 172.17.10.11"]}
+
+links:
+  - {a: VMANAGE, ai: e1, b: CLOUD0, bi: pnet0, style: access, label: "VPN 512"}
+  - {a: VMANAGE, ai: e0, b: DCSW, bi: e0/0, style: access}
+  - {a: VSMART, ai: e0, b: DCSW, bi: e0/1, style: access}
+  - {a: VBOND, ai: e1, b: DCSW, bi: e0/2, style: access}
+  - {a: INET, ai: e0/0, b: DCSW, bi: e0/3, style: access}
+  - {a: MPLS, ai: e0/0, b: DCSW, bi: e1/0, style: access}
+  - {a: CE1, ai: Gi1, b: INET, bi: e0/1, style: wan, label: "biz-internet"}
+  - {a: CE2, ai: Gi1, b: INET, bi: e0/2, style: wan}
+  - {a: CE1, ai: Gi2, b: MPLS, bi: e0/1, style: wan}
+  - {a: CE2, ai: Gi2, b: MPLS, bi: e0/2, style: wan, label: "mpls"}
+  - {a: PC1, ai: e0/0, b: CE1, bi: Gi3, style: access}
+  - {a: PC2, ai: e0/0, b: CE2, bi: Gi3, style: access}

@@ -1,0 +1,45 @@
+# Topologie du lab — Chapitre 22 : Enterprise Network Architecture
+# Deux blocs d'accès derrière le même cœur : bloc A en accès L2 (STP + HSRP), bloc B en accès routé (OSPF jusqu'à l'accès).
+title: "Chapitre 22 — Architecture du campus NetCorp : deux blocs, deux philosophies"
+subtitle: "bloc A : VLAN 10 étendu sur deux switchs d'accès · bloc B : OSPF area 1 jusqu'à l'accès · accès L2 (STP, HSRP, suivi) vs accès routé (OSPF p2p, ECMP, résumé, BFD) · NSF/GR"
+footer: "CCNP_CCIE_Enterprise_Core · ch22"
+canvas: {width: 1300, height: 810}
+
+eve:
+  lab: ch22-enterprise-architecture
+  description: "Workbook ENCOR ch22 — hiérarchie, accès L2 vs accès routé, haute disponibilité"
+
+zones:
+  - {label: "Cœur — OSPF area 0", x: 470, y: 100, w: 360, h: 140, color: "#f1f5f9", stroke: "#475569"}
+  - {label: "Bloc A — accès L2", x: 30, y: 260, w: 600, h: 490, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "Bloc B — accès routé", x: 670, y: 260, w: 600, h: 490, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 650, y: 170, label: right, info: ["Cœur · Lo0 10.255.255.1", "Lo1 198.51.100.1 (services)"]}
+  SW1: {kind: iol-l2, role: mlswitch, x: 210, y: 340, label: left, info: ["Distribution A1 · .252", "root + HSRP actif VLAN 10"]}
+  SW2: {kind: iol-l2, role: mlswitch, x: 470, y: 340, label: right, info: ["Distribution A2 · .253", "root + HSRP actif VLAN 20"]}
+  SW3: {kind: iol-l2, role: switch, x: 190, y: 540, label: left, info: ["Accès A1"]}
+  SW4: {kind: iol-l2, role: switch, x: 470, y: 540, label: right, info: ["Accès A2"]}
+  PC1: {kind: iol-host, role: host, x: 190, y: 690, label: right, info: ["VLAN 10", "172.16.10.11"]}
+  PC2: {kind: iol-host, role: host, x: 470, y: 690, label: right, info: ["VLAN 10", "172.16.10.12"]}
+  R2: {kind: iol-l3, role: mlswitch, x: 950, y: 340, label: left, label_dy: 12, info: ["Dist. B1 (ABR)"]}
+  R3: {kind: iol-l3, role: mlswitch, x: 1160, y: 340, label: right, info: ["Dist. B2 (ABR)", "R2-R3 : 10.2.3.0/24"]}
+  SW5: {kind: iol-l2, role: mlswitch, x: 1065, y: 540, label: right, info: ["Accès routé B", "VLAN 10 → 172.16.112.0/24", "VLAN 20 → 172.16.113.0/24"]}
+  PC3: {kind: iol-host, role: host, x: 1065, y: 690, label: right, info: ["VLAN 10", "172.16.112.11"]}
+
+links:
+  - {a: R1, ai: e0/0, b: SW1, bi: e0/0, style: routed, label: "10.1.101.0/24"}
+  - {a: R1, ai: e0/1, b: SW2, bi: e0/0, style: routed, label: "10.1.102.0/24"}
+  - {a: R1, ai: e0/2, b: R2, bi: e0/0, style: routed, label: "10.1.2.0/24"}
+  - {a: R1, ai: e0/3, b: R3, bi: e0/0, style: routed, label: "10.1.3.0/24"}
+  - {a: SW1, ai: e0/1, b: SW2, bi: e0/1, style: trunk, label: "trunk"}
+  - {a: SW1, ai: e0/2, b: SW3, bi: e0/0, style: trunk}
+  - {a: SW1, ai: e0/3, b: SW4, bi: e0/0, style: trunk}
+  - {a: SW2, ai: e0/2, b: SW3, bi: e0/1, style: trunk}
+  - {a: SW2, ai: e0/3, b: SW4, bi: e0/1, style: trunk}
+  - {a: PC1, ai: e0/0, b: SW3, bi: e1/0, style: access}
+  - {a: PC2, ai: e0/0, b: SW4, bi: e1/0, style: access}
+  - {a: R2, ai: e0/2, b: R3, bi: e0/2, style: routed}
+  - {a: R2, ai: e0/1, b: SW5, bi: e0/0, style: routed, label: "10.2.105.0/24"}
+  - {a: R3, ai: e0/1, b: SW5, bi: e0/1, style: routed, label: "10.3.105.0/24"}
+  - {a: PC3, ai: e0/0, b: SW5, bi: e0/2, style: access}

@@ -1,0 +1,35 @@
+# Topologie du lab — Chapitre 23 (partie SD-Access) : une fabric construite à la main
+# Underlay IS-IS (FOURNI PRÊT) · overlay LISP (plan de contrôle) · VXLAN en option (plan de données) · VN = VRF + instance-id
+title: "Chapitre 23 — SD-Access sans Catalyst Center : la fabric reconstruite à la main"
+subtitle: "underlay IS-IS · control plane node (MS/MR) · edge nodes (xTR) · border (PxTR) · VN CORP (4099) et GUEST (4100) · LISP puis VXLAN"
+footer: "CCNP_CCIE_Enterprise_Core · ch23 (SD-Access)"
+canvas: {width: 1300, height: 800}
+
+eve:
+  lab: ch23-sda-fabric
+  description: "Workbook ENCOR ch23 — SD-Access : underlay IS-IS, LISP, VXLAN, VN"
+
+zones:
+  - {label: "Fabric (underlay IS-IS level 2, RLOC = Loopback0 10.255.255.x)", x: 250, y: 90, w: 780, h: 570, color: "#f1f5f9", stroke: "#475569"}
+  - {label: "Hors fabric", x: 1060, y: 150, w: 220, h: 200, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  CP1: {kind: c8000v, role: router, x: 420, y: 230, label: above, info: ["Control plane node", "Map-Server / Map-Resolver", "Lo0 10.255.255.10"]}
+  BORDER1: {kind: c8000v, role: router, x: 880, y: 250, label: above, info: ["Border node (PxTR)", "Lo0 10.255.255.13"]}
+  EXT1: {kind: iol-l3, role: router, x: 1170, y: 250, label: below, info: ["« Internet / DC »", "Lo1 198.51.100.1/24"]}
+  INT1: {kind: iol-l3, role: router, x: 650, y: 380, label: right, label_dx: 28, label_dy: -6, info: ["Intermediate node", "(underlay seulement)", "Lo0 10.255.255.20"]}
+  EDGE1: {kind: c8000v, role: mlswitch, x: 420, y: 550, label: left, info: ["Edge node (xTR)", "Lo0 10.255.255.11", "CORP 172.16.10.0/24"]}
+  EDGE2: {kind: c8000v, role: mlswitch, x: 880, y: 550, label: right, info: ["Edge node (xTR)", "Lo0 10.255.255.12", "CORP 172.16.11.0/24", "GUEST 172.16.40.0/24"]}
+  PC1: {kind: iol-host, role: host, x: 420, y: 720, label: right, info: ["VN CORP", "172.16.10.11"]}
+  PC2: {kind: iol-host, role: host, x: 800, y: 720, label: left, info: ["VN CORP", "172.16.11.11"]}
+  PC3: {kind: iol-host, role: host, x: 960, y: 720, label: right, info: ["VN GUEST", "172.16.40.11"]}
+
+links:
+  - {a: CP1, ai: Gi1, b: INT1, bi: e0/0, style: routed, label: "10.10.20.0/24"}
+  - {a: BORDER1, ai: Gi1, b: INT1, bi: e0/1, style: routed, label: "10.13.20.0/24"}
+  - {a: EDGE1, ai: Gi1, b: INT1, bi: e0/2, style: routed, label: "10.11.20.0/24"}
+  - {a: EDGE2, ai: Gi1, b: INT1, bi: e0/3, style: routed, label: "10.12.20.0/24"}
+  - {a: BORDER1, ai: Gi2, b: EXT1, bi: e0/0, style: wan, label: "VRF CORP 10.13.30.0/24"}
+  - {a: PC1, ai: e0/0, b: EDGE1, bi: Gi2, style: access}
+  - {a: PC2, ai: e0/0, b: EDGE2, bi: Gi2, style: access}
+  - {a: PC3, ai: e0/0, b: EDGE2, bi: Gi3, style: access}

@@ -46,9 +46,9 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | | [15. IP Services (NTP, PTP, FHRP, NAT)](part04-services/ch15-ip-services/README.md) | 🎯 1.1.b · 3.3.a-c | ✅ |
 | **V — Overlay** | [16. Overlay Tunnels (GRE, IPsec, LISP, VXLAN)](part05-overlay/ch16-overlay-tunnels/README.md) | 🎯 2.2-2.3 | ✅ |
 | **VI — Wireless** | [17-21. Signaux, infrastructure, roaming, authentification, dépannage](part06-wireless/README.md) (lab vWLC AireOS + ISE) | 📘 hors v1.2 | ✅ |
-| **VII — Architecture** | 22. Enterprise Network Architecture | 🎯 1.1 | 🚧 |
-| | 23. Fabric Technologies (SD-Access, SD-WAN) | 🎯 1.2-1.3 | 🚧 |
-| | 24. Network Assurance | 🎯 4.1-4.5 | 🚧 |
+| **VII — Architecture** | [22. Enterprise Network Architecture](part07-architecture/ch22-enterprise-architecture/README.md) | 🎯 1.1 | ✅ |
+| | [23. Fabric Technologies (SD-Access, SD-WAN)](part07-architecture/ch23-fabric/README.md) | 🎯 1.2-1.3 | ✅ |
+| | [24. Network Assurance](part07-architecture/ch24-network-assurance/README.md) | 🎯 4.1-4.5 | ✅ |
 | **VIII — Security** | 25. Secure Network Access Control | 🎯 5.4 · 📘 | 🚧 |
 | | 26. Device Access Control & Infrastructure Security | 🎯 5.1-5.2 | 🚧 |
 | **IX — SDN** | 27. Virtualization | 🎯 2.1 | 🚧 |

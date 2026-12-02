@@ -319,6 +319,7 @@ def render_svg(data: dict) -> str:
             anchor, tx = "end", n["x"] - hw - 10
             ty = n["y"] - 6.75 * (len(lines) - 1) + 4
         ty += n.get("label_dy", 0)
+        tx += n.get("label_dx", 0)
         for i, (txt, size, weight, fill) in enumerate(lines):
             yy = ty + (0 if i == 0 else 15 + (i - 1) * 13.5)
             out.append(
