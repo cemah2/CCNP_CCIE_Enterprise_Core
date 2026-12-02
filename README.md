@@ -44,7 +44,7 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | | [13. Multicast](part03-routing/ch13-multicast/README.md) | 🎯 3.3.d | ✅ |
 | **IV — Services** | [14. Quality of Service](part04-services/ch14-qos/README.md) | 🎯 1.4 | ✅ |
 | | [15. IP Services (NTP, PTP, FHRP, NAT)](part04-services/ch15-ip-services/README.md) | 🎯 1.1.b · 3.3.a-c | ✅ |
-| **V — Overlay** | 16. Overlay Tunnels (GRE, IPsec, LISP, VXLAN) | 🎯 2.2-2.3 | 🚧 |
+| **V — Overlay** | [16. Overlay Tunnels (GRE, IPsec, LISP, VXLAN)](part05-overlay/ch16-overlay-tunnels/README.md) | 🎯 2.2-2.3 | ✅ |
 | **VI — Wireless** | 17-21. Signaux, infrastructure, roaming, authentification, dépannage | 📘 hors v1.2 | 🚧 (version allégée) |
 | **VII — Architecture** | 22. Enterprise Network Architecture | 🎯 1.1 | 🚧 |
 | | 23. Fabric Technologies (SD-Access, SD-WAN) | 🎯 1.2-1.3 | 🚧 |

@@ -1,0 +1,30 @@
+# Topologie du lab — Chapitre 16 : Overlay Tunnels
+# Underlay : Internet simulé par R3 (FAI), FOURNI PRÊT ; chaque site a une route par défaut vers R3.
+# Les tunnels (en pointillés roses) sont logiques : ils ne sont pas câblés dans EVE-NG.
+title: "Chapitre 16 — Tunnels overlay (siège ↔ agences à travers Internet)"
+subtitle: "GRE · routage récursif · MTU · IPsec (IKEv1, ESP, transport/tunnel) · GRE over IPsec · VTI"
+footer: "CCNP_CCIE_Enterprise_Core · ch16"
+canvas: {width: 1200, height: 720}
+
+eve:
+  lab: ch16-overlay-tunnels
+  description: "Workbook ENCOR ch16 — GRE, GRE over IPsec, VTI"
+
+zones:
+  - {label: "Siège", x: 30, y: 230, w: 260, h: 260, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "Internet (underlay)", x: 400, y: 150, w: 360, h: 420, color: "#f1f5f9", stroke: "#64748b"}
+  - {label: "Agence 1", x: 880, y: 70, w: 290, h: 230, color: "#fef3c7", stroke: "#d97706"}
+  - {label: "Agence 2", x: 880, y: 430, w: 290, h: 230, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 160, y: 360, label: below, info: ["Lo1 172.16.10.1/24", "e0/0 100.64.1.1/30"]}
+  R3: {kind: iol-l3, role: router, x: 580, y: 360, label: below, info: ["FAI (aucune route privée)", "Lo1 198.51.100.1/24"]}
+  R2: {kind: iol-l3, role: router, x: 1030, y: 190, label: below, info: ["Lo1 172.17.10.1/24", "e0/0 100.64.2.2/30"]}
+  R4: {kind: iol-l3, role: router, x: 1030, y: 550, label: below, info: ["Lo1 172.18.10.1/24", "e0/0 100.64.4.4/30"]}
+
+links:
+  - {a: R1, ai: e0/0, b: R3, bi: e0/0, style: wan, label: "100.64.1.0/30"}
+  - {a: R3, ai: e0/1, b: R2, bi: e0/0, style: wan, label: "100.64.2.0/30"}
+  - {a: R3, ai: e0/2, b: R4, bi: e0/0, style: wan, label: "100.64.4.0/30"}
+  - {a: R1, ai: "", b: R2, bi: "", style: tunnel, label: "Tunnel12 GRE/IPsec 172.31.12.0/24", eve: false}
+  - {a: R1, ai: "", b: R4, bi: "", style: tunnel, label: "Tunnel14 VTI 172.31.14.0/24", eve: false}

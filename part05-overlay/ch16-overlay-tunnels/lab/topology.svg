@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 16 — Tunnels overlay (siège ↔ agences à travers Internet)</text>
+<text x="24" y="56" font-size="13" fill="#475569">GRE · routage récursif · MTU · IPsec (IKEv1, ESP, transport/tunnel) · GRE over IPsec · VTI</text>
+<rect x="30" y="230" width="260" height="260" rx="14" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-dasharray="6,4"/>
+<text x="42" y="250" font-size="12.5" font-weight="700" fill="#334155">Siège</text>
+<rect x="400" y="150" width="360" height="420" rx="14" fill="#f1f5f9" fill-opacity="0.45" stroke="#64748b" stroke-dasharray="6,4"/>
+<text x="412" y="170" font-size="12.5" font-weight="700" fill="#334155">Internet (underlay)</text>
+<rect x="880" y="70" width="290" height="230" rx="14" fill="#fef3c7" fill-opacity="0.45" stroke="#d97706" stroke-dasharray="6,4"/>
+<text x="892" y="90" font-size="12.5" font-weight="700" fill="#334155">Agence 1</text>
+<rect x="880" y="430" width="290" height="230" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="892" y="450" font-size="12.5" font-weight="700" fill="#334155">Agence 2</text>
+<line x1="160.0" y1="360.0" x2="580.0" y2="360.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="580.0" y1="360.0" x2="1030.0" y2="190.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="580.0" y1="360.0" x2="1030.0" y2="550.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="160.0" y1="360.0" x2="1030.0" y2="190.0" stroke="#db2777" stroke-width="2.5" stroke-dasharray="3,4"/>
+<line x1="160.0" y1="360.0" x2="1030.0" y2="550.0" stroke="#db2777" stroke-width="2.5" stroke-dasharray="3,4"/>
+<text class="halo" x="212.0" y="373.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="528.0" y="373.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="321.4" y="349.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="370.0" y="364.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.1.0/30</text>
+<text class="halo" x="631.8" y="354.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="984.5" y="220.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="756.4" y="264.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="805.0" y="279.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.2.0/30</text>
+<text class="halo" x="624.4" y="392.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="978.6" y="542.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="756.4" y="444.5" width="97.2" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="805.0" y="459.5" font-size="11" text-anchor="middle" fill="#0f172a">100.64.4.0/30</text>
+<rect x="482.4" y="264.5" width="225.2" height="21" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
+<text x="595.0" y="279.5" font-size="11" text-anchor="middle" fill="#0f172a">Tunnel12 GRE/IPsec 172.31.12.0/24</text>
+<rect x="501.6" y="444.5" width="186.8" height="21" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
+<text x="595.0" y="459.5" font-size="11" text-anchor="middle" fill="#0f172a">Tunnel14 VTI 172.31.14.0/24</text>
+<g transform="translate(160,360)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="160" y="397.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="160" y="412.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.16.10.1/24</text>
+<text class="halo" x="160" y="425.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">e0/0 100.64.1.1/30</text>
+<g transform="translate(580,360)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="580" y="397.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R3</text>
+<text class="halo" x="580" y="412.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">FAI (aucune route privée)</text>
+<text class="halo" x="580" y="425.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<g transform="translate(1030,190)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1030" y="227.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R2</text>
+<text class="halo" x="1030" y="242.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.17.10.1/24</text>
+<text class="halo" x="1030" y="255.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">e0/0 100.64.2.2/30</text>
+<g transform="translate(1030,550)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1030" y="587.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R4</text>
+<text class="halo" x="1030" y="602.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.18.10.1/24</text>
+<text class="halo" x="1030" y="615.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">e0/0 100.64.4.4/30</text>
+<line x1="24" y1="694" x2="54" y2="694" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="62" y="698" font-size="11.5" fill="#334155">WAN / Internet</text>
+<line x1="178.39999999999998" y1="694" x2="208.39999999999998" y2="694" stroke="#db2777" stroke-width="2.5" stroke-dasharray="3,4"/><text x="216.39999999999998" y="698" font-size="11.5" fill="#334155">Tunnel / overlay</text>
+<text x="1176" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch16</text>
+</svg>

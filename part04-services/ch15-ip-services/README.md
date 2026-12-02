@@ -365,4 +365,4 @@ python3 scripts/lab.py check part04-services/ch15-ip-services
 ## 13. Pour aller plus loin
 
 - Fin de la partie IV. La partie V aborde les tunnels (GRE, IPsec, LISP, VXLAN).
-- ➡️ Chapitre 16 — Overlay Tunnels *(à venir)*
+- ➡️ [Chapitre 16 — Overlay Tunnels](../../part05-overlay/ch16-overlay-tunnels/README.md)

@@ -1,0 +1,44 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+À quoi servait GRE à l'origine ?;Transporter des protocoles non routables (IPX…) sur IP. Aujourd'hui : overlay IPv4/IPv6 et VPN.;ENCOR ch16 overlay gre
+Étapes de configuration d'un tunnel GRE ?;interface Tunnel, tunnel source, tunnel destination, adresse IP (puis bandwidth, keepalive, ip mtu en option).;ENCOR ch16 overlay gre
+Surcoût minimal de GRE ?;24 octets (en-tête IP externe 20 + GRE 4).;ENCOR ch16 overlay gre
+Quand une interface tunnel GRE est-elle up/up ?;Dès qu'une route vers la destination existe dans la RIB (sans keepalive).;ENCOR ch16 overlay gre
+Keepalive GRE par défaut ?;10 secondes, 3 essais.;ENCOR ch16 overlay gre
+Pourquoi un traceroute à travers GRE montre-t-il un seul saut ?;Le TTL d'origine est encapsulé et ne baisse que de 1 dans le tunnel (TTL externe 255 par défaut).;ENCOR ch16 overlay gre
+Qu'est-ce que le routage récursif ?;Le routeur apprend la destination du tunnel par le tunnel lui-même. Le tunnel tombe (%TUN-5-RECURDOWN) et oscille.;ENCOR ch16 overlay gre
+Comment éviter le routage récursif ?;Ne jamais annoncer l'adresse underlay (source/destination du tunnel) dans l'IGP de l'overlay.;ENCOR ch16 overlay gre
+Les 4 services d'IPsec ?;Authentification des pairs, confidentialité, intégrité, anti-rejeu.;ENCOR ch16 overlay ipsec
+AH : protocole et limites ?;IP 51. Intégrité et authentification, mais pas de chiffrement ni de traversée de NAT.;ENCOR ch16 overlay ipsec
+ESP : protocole et services ?;IP 50. Chiffrement, intégrité, authentification, anti-rejeu, NAT-T.;ENCOR ch16 overlay ipsec
+Mode transport vs mode tunnel ?;Transport : seule la charge utile est protégée. Tunnel : paquet entier encapsulé avec un nouvel en-tête IP.;ENCOR ch16 overlay ipsec
+Algorithmes à éviter en IPsec ?;DES, 3DES, MD5 et les groupes DH 1, 2 et 5 (préférer AES, SHA et DH 14 ou plus).;ENCOR ch16 overlay ipsec
+Rôle de Diffie-Hellman ?;Établir une clé secrète partagée sur un canal non sûr (échange asymétrique, clés symétriques produites).;ENCOR ch16 overlay ipsec
+Qu'est-ce qu'un transform set ?;La combinaison de protocoles et d'algorithmes (ex. esp-aes 256 esp-sha256-hmac) proposée pour les SA IPsec.;ENCOR ch16 overlay ipsec
+Port d'ISAKMP ?;UDP 500.;ENCOR ch16 overlay ike
+IKEv1 phase 1 : modes et messages ?;Main mode (6 messages, identités protégées) ou aggressive mode (3 messages, plus rapide, identités exposées).;ENCOR ch16 overlay ike
+IKEv1 phase 2 ?;Quick mode (3 messages) : deux SA IPsec unidirectionnelles.;ENCOR ch16 overlay ike
+Seul paramètre IKE qui peut différer entre pairs ?;La durée de vie (défaut 24 h) : la plus courte est retenue.;ENCOR ch16 overlay ike
+Rôle de PFS ?;Refaire un échange DH en phase 2 pour que les nouvelles clés ne dépendent pas des précédentes.;ENCOR ch16 overlay ike
+Échanges d'IKEv2 ?;IKE_SA_INIT et IKE_AUTH (4 messages, SA enfant comprise), puis CREATE_CHILD_SA (2 messages).;ENCOR ch16 overlay ike
+Avantages d'IKEv2 ?;Moins de messages, EAP, anti-DoS, authentification asymétrique, NGE. Incompatible avec IKEv1.;ENCOR ch16 overlay ike
+Que signifie QM_IDLE ?;La SA ISAKMP est établie et authentifiée, prête pour d'autres quick modes.;ENCOR ch16 overlay ike
+Crypto map vs profil IPsec ?;Crypto map : interface physique + ACL crypto. Profil : tunnel protection sur l'interface tunnel (recommandé).;ENCOR ch16 overlay vpn
+Activer une VTI ?;<code>tunnel mode ipsec ipv4</code> + <code>tunnel protection ipsec profile</code> (transform set en mode tunnel).;ENCOR ch16 overlay vpn
+Différence GRE over IPsec / VTI ?;GRE over IPsec garde l'en-tête GRE (ESP transport recommandé). La VTI n'a pas de GRE (ESP en mode tunnel).;ENCOR ch16 overlay vpn
+DMVPN ?;mGRE + IPsec + NHRP : hub-and-spoke avec tunnels agence-agence à la demande (Cisco).;ENCOR ch16 overlay vpn
+GET VPN ?;Chiffrement sans tunnel (en-tête d'origine conservé) sur un WAN privé, compatible multicast et QoS.;ENCOR ch16 overlay vpn
+FlexVPN ?;Framework IKEv2 unifiant site à site, hub-and-spoke et accès distant.;ENCOR ch16 overlay vpn
+Problèmes ayant motivé LISP ?;Agrégation, ingénierie de trafic, multihoming, instabilité : la croissance de la table de routage Internet.;ENCOR ch16 overlay lisp
+EID et RLOC ?;EID : identité de l'hôte. RLOC : adresse de l'ETR qui le joint. L'hôte peut bouger sans changer d'EID.;ENCOR ch16 overlay lisp
+ITR et ETR ?;ITR : encapsule ce qui sort du site LISP. ETR : désencapsule ce qui y entre. xTR : les deux.;ENCOR ch16 overlay lisp
+Map Server et Map Resolver ?;MS : apprend les EID par les Map-Register des ETR. MR : reçoit les Map-Request des ITR.;ENCOR ch16 overlay lisp
+Ports LISP ?;UDP 4341 (données), UDP 4342 (contrôle).;ENCOR ch16 overlay lisp
+Que fait l'ITR après une negative map reply ?;Il envoie le trafic encapsulé au PETR (destination non LISP).;ENCOR ch16 overlay lisp
+Rôle d'un PITR ?;Recevoir le trafic des sites non LISP à destination d'EID et l'encapsuler vers l'ETR.;ENCOR ch16 overlay lisp
+Problèmes que VXLAN résout ?;Limite de 4 096 VLAN, tables MAC géantes, liens bloqués par STP.;ENCOR ch16 overlay vxlan
+Taille du VNI ?;24 bits : environ 16 millions de segments.;ENCOR ch16 overlay vxlan
+Port UDP de VXLAN ?;4789 (8472 sur d'anciennes implémentations Linux).;ENCOR ch16 overlay vxlan
+Rôle d'un VTEP ?;Encapsuler et désencapsuler VXLAN. Interfaces locales (hôtes) et interface IP (cœur).;ENCOR ch16 overlay vxlan
+Plans de contrôle VXLAN chez Cisco ?;Multicast, unicast statique, MP-BGP EVPN (datacenter), LISP (campus/SD-Access).;ENCOR ch16 overlay vxlan
