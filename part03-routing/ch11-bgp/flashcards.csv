@@ -1,0 +1,39 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Plages d'ASN privés ?;64512 à 65534 (16 bits) et 4 200 000 000 à 4 294 967 294 (32 bits).;ENCOR ch11 bgp asn
+Que demande l'IANA pour un ASN public ?;Un bloc d'adresses public, une connexion Internet multiple et un besoin de politique de routage propre.;ENCOR ch11 bgp asn
+Les 4 catégories d'attributs BGP ?;Well-known mandatory, well-known discretionary, optional transitive, optional non-transitive.;ENCOR ch11 bgp pa
+Attributs well-known mandatory ?;AS_PATH, NEXT_HOP, ORIGIN.;ENCOR ch11 bgp pa
+Mécanisme anti-boucle de BGP ?;L'AS_PATH : un routeur rejette un préfixe contenant son propre AS.;ENCOR ch11 bgp loop
+Port et transport de BGP ?;TCP 179. Le routeur qui initie utilise un port source aléatoire.;ENCOR ch11 bgp session
+Que faut-il pour une session BGP multi-hop ?;Une route (statique ou IGP) vers l'adresse du voisin dans la RIB. Une route par défaut ne suffit pas.;ENCOR ch11 bgp session
+AD eBGP et iBGP ?;20 et 200.;ENCOR ch11 bgp session
+TTL par défaut eBGP / iBGP ?;1 / 255.;ENCOR ch11 bgp session
+Que change un routeur sur une route annoncée en eBGP ?;Le NEXT_HOP (son adresse source) et l'AS_PATH (ajout de son AS).;ENCOR ch11 bgp ebgp
+Pourquoi un maillage iBGP complet ?;Une route apprise en iBGP n'est pas ré-annoncée à un autre voisin iBGP.;ENCOR ch11 bgp ibgp
+Pourquoi ne pas redistribuer BGP dans l'IGP pour le transit ?;Taille de la table Internet, sélection de chemin propre à BGP, et perte des attributs.;ENCOR ch11 bgp ibgp
+Les 4 messages BGP ?;OPEN, UPDATE, NOTIFICATION, KEEPALIVE.;ENCOR ch11 bgp messages
+Contenu d'un OPEN ?;Version, ASN, hold time, BGP identifier (RID), paramètres optionnels (capacités).;ENCOR ch11 bgp messages
+Hold time et keepalive par défaut chez Cisco ?;180 s et 60 s. Le hold time retenu est le plus petit des deux, le keepalive en vaut un tiers.;ENCOR ch11 bgp timers
+Hold time 0 ?;Pas de keepalive (sinon le minimum est 3 s).;ENCOR ch11 bgp timers
+Les 6 états d'une session BGP ?;Idle, Connect, Active, OpenSent, OpenConfirm, Established.;ENCOR ch11 bgp fsm
+Session bloquée en Active ?;La connexion TCP n'aboutit pas (adresse, route, ACL, mot de passe, source).;ENCOR ch11 bgp fsm
+Vérifications à la réception d'un OPEN ?;Version, adresse source = voisin configuré, AS attendu, RID unique et non nul, paramètres de sécurité.;ENCOR ch11 bgp fsm
+Choix automatique du router-id BGP ?;Plus haute adresse IPv4 de loopback active, sinon plus haute interface active. Le changer réinitialise toutes les sessions.;ENCOR ch11 bgp config
+Effet de <code>no bgp default ipv4-unicast</code> ?;La famille IPv4 n'est plus activée automatiquement : il faut <code>neighbor … activate</code> sous <code>address-family ipv4</code>.;ENCOR ch11 bgp config
+Vérifier les sessions BGP IPv4 ?;<code>show bgp ipv4 unicast summary</code>.;ENCOR ch11 bgp show
+Condition d'annonce d'un <code>network</code> BGP ?;Le préfixe exact (réseau + masque) doit être dans la RIB.;ENCOR ch11 bgp network
+Next-hop et poids d'une route locale dans la Loc-RIB ?;Next-hop 0.0.0.0 (ou :: en IPv6), weight 32768.;ENCOR ch11 bgp network
+Les 3 tables BGP ?;Adj-RIB-In (brut), Loc-RIB (table BGP), Adj-RIB-Out (par voisin, après politique sortante).;ENCOR ch11 bgp tables
+Voir ce qu'on annonce à un voisin ?;<code>show bgp ipv4 unicast neighbors X advertised-routes</code>.;ENCOR ch11 bgp tables
+BGP annonce-t-il tous ses chemins ?;Non, seulement le meilleur chemin de chaque préfixe.;ENCOR ch11 bgp tables
+Origine d'un préfixe annoncé par network / par redistribution ?;<code>i</code> (IGP) / <code>?</code> (incomplete).;ENCOR ch11 bgp origin
+Deux méthodes d'agrégation BGP ?;Statique (route vers Null0 + network) ou dynamique (<code>aggregate-address</code>, annoncé s'il reste un composant).;ENCOR ch11 bgp aggregate
+Effet de <code>summary-only</code> ?;Les composants sont supprimés (code s) : seul l'agrégat est annoncé.;ENCOR ch11 bgp aggregate
+Que signale ATOMIC_AGGREGATE ?;Une perte d'information de chemin (AS_PATH) lors de l'agrégation. AGGREGATOR indique l'AS et le RID de l'agrégateur.;ENCOR ch11 bgp aggregate
+Effet de <code>as-set</code> ?;Les AS des composants sont ajoutés à l'AS_PATH de l'agrégat (entre accolades). Ces AS rejettent alors l'agrégat.;ENCOR ch11 bgp aggregate
+Attributs MP-BGP (RFC 4760) ?;MP_REACH_NLRI et MP_UNREACH_NLRI (optional non-transitive).;ENCOR ch11 bgp mpbgp
+Activer une session IPv6 en BGP ?;<code>neighbor 2001:… remote-as X</code> puis <code>activate</code> sous <code>address-family ipv6</code>.;ENCOR ch11 bgp mpbgp
+Next-hop d'une route BGP IPv6 dans la RIB ?;La link-local du voisin (résolue depuis le next-hop global).;ENCOR ch11 bgp mpbgp
+Pourquoi éviter les sessions BGP sur des link-local ?;Une link-local automatique change avec la MAC (carte remplacée) : la session tombe.;ENCOR ch11 bgp mpbgp

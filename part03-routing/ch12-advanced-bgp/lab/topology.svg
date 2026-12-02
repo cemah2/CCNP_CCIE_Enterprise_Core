@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 730" width="1240" height="730" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1240" height="730" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 12 — BGP avancé (NetCorp multi-FAI)</text>
+<text x="24" y="56" font-size="13" fill="#475569">Multihoming · transit · prefix-lists · regex AS_PATH · route-maps · communautés · sélection du meilleur chemin</text>
+<rect x="30" y="110" width="300" height="560" rx="14" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-dasharray="6,4"/>
+<text x="42" y="130" font-size="12.5" font-weight="700" fill="#334155">AS 65001 — NetCorp</text>
+<rect x="420" y="110" width="330" height="250" rx="14" fill="#fef3c7" fill-opacity="0.45" stroke="#d97706" stroke-dasharray="6,4"/>
+<text x="432" y="130" font-size="12.5" font-weight="700" fill="#334155">AS 64501 — FAI 1</text>
+<rect x="420" y="420" width="330" height="250" rx="14" fill="#fce7f3" fill-opacity="0.45" stroke="#db2777" stroke-dasharray="6,4"/>
+<text x="432" y="440" font-size="12.5" font-weight="700" fill="#334155">AS 64502 — FAI 2</text>
+<rect x="860" y="250" width="350" height="280" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="872" y="270" font-size="12.5" font-weight="700" fill="#334155">AS 64503 — Internet</text>
+<line x1="180.0" y1="230.0" x2="180.0" y2="550.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="180.0" y1="230.0" x2="590.0" y2="230.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="180.0" y1="550.0" x2="590.0" y2="550.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="590.0" y1="230.0" x2="1040.0" y2="390.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="590.0" y1="550.0" x2="1040.0" y2="390.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<text class="halo" x="171.0" y="286.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="171.0" y="502.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="115.4" y="379.5" width="129.2" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="180.0" y="394.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.2.0/24 (iBGP)</text>
+<text class="halo" x="232.0" y="243.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="538.0" y="243.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="342.8" y="219.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="385.0" y="234.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.3.0/24</text>
+<text class="halo" x="232.0" y="563.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="538.0" y="563.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="342.8" y="539.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="385.0" y="554.5" font-size="11" text-anchor="middle" fill="#0f172a">10.2.4.0/24</text>
+<text class="halo" x="636.0" y="259.9" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="988.0" y="385.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="772.8" y="299.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="815.0" y="314.5" font-size="11" text-anchor="middle" fill="#0f172a">10.3.5.0/24</text>
+<text class="halo" x="642.0" y="545.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="994.0" y="419.9" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<rect x="772.8" y="459.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="815.0" y="474.5" font-size="11" text-anchor="middle" fill="#0f172a">10.4.5.0/24</text>
+<g transform="translate(180,230)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="180" y="172.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="180" y="187.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.16.10.1/24 (DATA)</text>
+<text class="halo" x="180" y="200.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo3 172.16.30.1/24 (SERVERS)</text>
+<g transform="translate(180,550)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="180" y="587.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R2</text>
+<text class="halo" x="180" y="602.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 172.16.20.1/24 (VOICE)</text>
+<g transform="translate(590,230)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="590" y="172.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R3</text>
+<text class="halo" x="590" y="187.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 192.0.2.1/24</text>
+<text class="halo" x="590" y="200.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">communautés 64501:100 / :300</text>
+<g transform="translate(590,550)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="590" y="587.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R4</text>
+<text class="halo" x="590" y="602.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 100.64.4.1/24</text>
+<g transform="translate(1040,390)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1040" y="427.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R5</text>
+<text class="halo" x="1040" y="442.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<text class="halo" x="1040" y="455.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo2 203.0.113.1/24</text>
+<line x1="24" y1="704" x2="54" y2="704" stroke="#ea580c" stroke-width="3.0"/><text x="62" y="708" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="185.0" y1="704" x2="215.0" y2="704" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="223.0" y="708" font-size="11.5" fill="#334155">WAN / Internet</text>
+<text x="1216" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch12</text>
+</svg>

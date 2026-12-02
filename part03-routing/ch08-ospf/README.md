@@ -342,4 +342,4 @@ python3 scripts/lab.py check part03-routing/ch08-ospf
 ## 13. Pour aller plus loin
 
 - Le chapitre 9 (Advanced OSPF) introduit les **zones multiples**, les LSA de types 1, 2 et 3, la sélection de chemin entre zones, le résumé et le filtrage.
-- ➡️ Chapitre 9 — Advanced OSPF *(à venir)*
+- ➡️ [Chapitre 9 — Advanced OSPF](../ch09-advanced-ospf/README.md)

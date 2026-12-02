@@ -1,0 +1,35 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Qu'est-ce qu'un ABR (définition Cisco, RFC 3509) ?;Un routeur avec des interfaces dans la zone 0 <b>et</b> dans au moins une autre zone.;ENCOR ch09 ospf area
+Un routeur relié aux zones 1 et 2, sans zone 0, fait-il passer les routes de l'une à l'autre ?;Non. Il n'est pas ABR : aucune route ne passe entre les deux zones.;ENCOR ch09 ospf area
+Pourquoi toutes les zones doivent-elles toucher la zone 0 ?;Les ABR injectent les routes dans le backbone, qui les redistribue aux autres zones : cette hiérarchie évite les boucles.;ENCOR ch09 ospf area
+Combien de LSDB a un ABR ?;Une par zone à laquelle il est rattaché (et un SPF par zone).;ENCOR ch09 ospf area
+Formats possibles de l'Area ID ?;Décimal (0 à 4294967295) ou décimal pointé (0.0.0.0 à 255.255.255.255). Les deux formats sont compatibles entre voisins.;ENCOR ch09 ospf area
+Que signifient O et O IA ?;O = route intra-zone. O IA = route inter-zones (apprise via un ABR).;ENCOR ch09 ospf routes
+Les 6 types de LSA OSPFv2 pour IPv4 ?;1 Router · 2 Network · 3 Summary · 4 ASBR Summary · 5 AS External · 7 NSSA External.;ENCOR ch09 ospf lsa
+Qui crée un LSA de type 1 et jusqu'où va-t-il ?;Chaque routeur, pour chaque zone où il a des interfaces. Il reste dans sa zone.;ENCOR ch09 ospf lsa
+Qui crée un LSA de type 2 ?;Le DR d'un segment multi-accès. Il liste les routeurs attachés et reste dans sa zone.;ENCOR ch09 ospf lsa
+Qui crée un LSA de type 3 ?;Un ABR, pour annoncer dans une zone les réseaux d'une autre zone.;ENCOR ch09 ospf lsa
+Rôle du numéro de séquence d'un LSA ?;Versionner : un LSA plus récent a une séquence plus grande. Un numéro plus petit que celui de la LSDB est ignoré.;ENCOR ch09 ospf lsa
+Âge d'un LSA : rafraîchissement et purge ?;Rafraîchi par son créateur après 1800 s (âge remis à 0). Purgé quand il atteint 3600 s.;ENCOR ch09 ospf lsa
+Commandes pour voir les LSA de types 1, 2 et 3 ?;<code>show ip ospf database router</code> · <code>… network</code> · <code>… summary [préfixe]</code>.;ENCOR ch09 ospf lsa show
+Métrique d'un LSA de type 3 créé à partir d'un type 1 ?;Le coût total de l'ABR jusqu'au réseau.;ENCOR ch09 ospf lsa metric
+Métrique d'un LSA de type 3 régénéré à partir d'un type 3 de la zone 0 ?;Coût de l'ABR jusqu'à l'ABR d'origine + métrique du LSA reçu.;ENCOR ch09 ospf lsa metric
+Un ABR connaît plusieurs chemins vers un préfixe : combien de LSA de type 3 annonce-t-il ?;Un seul, avec la métrique du meilleur chemin.;ENCOR ch09 ospf lsa
+Règles de création des LSA de type 3 par un ABR ?;Type 1 d'une zone → type 3 vers toutes les autres. Type 3 de la zone 0 → type 3 vers les zones non-backbone. Type 3 d'une zone non-backbone → aucun relais.;ENCOR ch09 ospf discontiguous
+Qu'est-ce qu'un réseau OSPF discontigu ?;Un domaine où du trafic inter-zones doit traverser une zone non-backbone (zone 0 coupée en deux). Les routes ne passent pas.;ENCOR ch09 ospf discontiguous
+Correction la plus simple d'une zone 0 discontiguë ?;Rendre la zone 0 contiguë (liens virtuels ou GRE possibles mais déconseillés).;ENCOR ch09 ospf discontiguous
+Ordre de préférence des routes OSPF ?;Intra-zone, puis inter-zones, puis externes, quel que soit le coût.;ENCOR ch09 ospf path
+Une route intra-zone de coût 111 et une inter-zones de coût 21 : laquelle gagne ?;L'intra-zone (111).;ENCOR ch09 ospf path
+Condition pour un chemin inter-zones ?;Il doit passer par la zone 0.;ENCOR ch09 ospf path
+ECMP OSPF : valeur par défaut et commande ?;4 chemins. <code>maximum-paths n</code> sous <code>router ospf</code>.;ENCOR ch09 ospf path
+Où se fait le résumé de routes internes OSPF ?;Sur l'ABR, entre zones (les LSDB d'une zone doivent rester identiques).;ENCOR ch09 ospf summary
+Commande de résumé inter-zones ?;<code>area [zone source] range [réseau] [masque] [advertise|not-advertise] [cost n]</code> sous <code>router ospf</code> de l'ABR.;ENCOR ch09 ospf summary
+Métrique par défaut d'un résumé inter-zones (IOS XE) ?;La plus petite métrique des composants (RFC 1583). Elle peut être fixée avec <code>cost</code>.;ENCOR ch09 ospf summary
+Pourquoi fixer <code>cost</code> sur un résumé ?;Pour éviter de réannoncer le LSA de type 3 chaque fois que le composant le moins cher change.;ENCOR ch09 ospf summary
+Quelle route l'ABR installe-t-il en faisant un résumé ?;Une route de rejet vers Null0 pour le préfixe résumé (AD 110 en interne, 254 en externe), contre les boucles.;ENCOR ch09 ospf summary
+Zone à deux ABR : où configurer <code>area range</code> ?;Sur les deux ABR, sinon l'autre ABR annonce les préfixes précis, qui l'emportent (préfixe le plus long).;ENCOR ch09 ospf summary
+Effet de <code>area 2 range 172.18.99.0 255.255.255.0 not-advertise</code> ?;Aucun LSA de type 3 n'est créé pour ce préfixe : il reste visible uniquement dans la zone 2.;ENCOR ch09 ospf filter
+Filtrer un préfixe vers une seule zone ?;<code>area X filter-list prefix [prefix-list] in|out</code> sur l'ABR : <code>in</code> = LSA de type 3 qui entrent dans la zone X, <code>out</code> = qui en sortent.;ENCOR ch09 ospf filter
+<code>area 2 filter-list … in</code> et <code>area 0 filter-list … out</code> sur un ABR 0/2 : différence ?;Même effet pour ce qui va de la zone 0 vers la zone 2. Mais <code>area 0 … out</code> filtrerait aussi vers toute autre zone de l'ABR.;ENCOR ch09 ospf filter

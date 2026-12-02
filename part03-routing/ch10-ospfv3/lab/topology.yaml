@@ -1,0 +1,27 @@
+# Topologie du lab — Chapitre 10 : OSPFv3 (IPv6 et IPv4)
+# Link-local statiques : FE80::<n> sur toutes les interfaces de Rn.
+title: "Chapitre 10 — OSPFv3 (double pile siège ↔ agence 1)"
+subtitle: "Router-id · ospfv3 … area · voisins en link-local · LSA v3 · passive · résumé IPv6 · type de réseau · famille IPv4"
+footer: "CCNP_CCIE_Enterprise_Core · ch10"
+canvas: {width: 1420, height: 470}
+
+eve:
+  lab: ch10-ospfv3
+  description: "Workbook ENCOR ch10 — OSPFv3, familles d'adresses IPv6 et IPv4"
+
+zones:
+  - {label: "Zone 0 — siège", x: 30, y: 110, w: 940, h: 300, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "Zone 1 — agence 1", x: 1000, y: 110, w: 390, h: 300, color: "#fef3c7", stroke: "#d97706"}
+
+nodes:
+  PC1: {kind: iol-host, role: host, x: 100, y: 250, label: below, info: ["2001:db8:16:10::11", "172.16.10.11"]}
+  R1: {kind: iol-l3, role: router, x: 360, y: 250, label: below, info: ["Lo0 2001:db8:ffff::1/128"]}
+  R2: {kind: iol-l3, role: router, x: 640, y: 250, label: below, info: ["Lo0 2001:db8:ffff::2/128"]}
+  R3: {kind: iol-l3, role: router, x: 920, y: 250, label: below, info: ["ABR", "Lo0 2001:db8:ffff::3/128"]}
+  R4: {kind: iol-l3, role: router, x: 1220, y: 250, label: below, info: ["Lo0 2001:db8:ffff::4/128", "Lo1 2001:db8:17:10::1/64 · 172.17.10.1/24", "Lo2 2001:db8:17:20::1/64 · 172.17.20.1/24"]}
+
+links:
+  - {a: PC1, ai: e0/0, b: R1, bi: e0/1, style: access, label: "VLAN DATA"}
+  - {a: R1, ai: e0/0, b: R2, bi: e0/0, style: routed, label: "2001:db8:1:2::/64"}
+  - {a: R2, ai: e0/1, b: R3, bi: e0/1, style: routed, label: "link-local seul"}
+  - {a: R3, ai: e0/0, b: R4, bi: e0/0, style: routed, label: "2001:db8:3:4::/64"}

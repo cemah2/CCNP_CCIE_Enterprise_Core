@@ -1,0 +1,42 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Avantages du multicast sur l'unicast et le broadcast ?;Un seul flux par lien, une seule session côté source, et seuls les abonnés traitent le trafic.;ENCOR ch13 multicast
+Plage multicast IPv4 ?;224.0.0.0/4 (224.0.0.0 à 239.255.255.255, bits de tête 1110).;ENCOR ch13 multicast addr
+Plage 224.0.0.0/24 ?;Contrôle du réseau local, jamais routé (TTL 1).;ENCOR ch13 multicast addr
+224.0.0.1 / 224.0.0.2 / 224.0.0.13 / 224.0.0.22 ?;Tous les hôtes / tous les routeurs / tous les routeurs PIM / rapports IGMPv3.;ENCOR ch13 multicast addr
+224.0.1.39 et 224.0.1.40 ?;Auto-RP : Cisco-RP-Announce et Cisco-RP-Discovery.;ENCOR ch13 multicast addr
+Plage SSM par défaut ?;232.0.0.0/8.;ENCOR ch13 multicast addr
+Plage GLOP ?;233.0.0.0/8 : 233.X.Y.0/24 pour l'AS 16 bits X.Y.;ENCOR ch13 multicast addr
+Plage multicast « privée » ?;239.0.0.0/8 (portée organisation, RFC 2365).;ENCOR ch13 multicast addr
+Construire la MAC d'un groupe ?;01:00:5E, puis un bit à 0, puis les 23 bits de poids faible de l'adresse IP.;ENCOR ch13 multicast mac
+MAC de 239.1.1.1 ?;01:00:5E:01:01:01.;ENCOR ch13 multicast mac
+Combien de groupes IP par MAC multicast ?;32 (5 bits perdus).;ENCOR ch13 multicast mac
+Protocole, TTL et option d'IGMP ?;IP protocole 2, TTL 1, Router Alert.;ENCOR ch13 multicast igmp
+Types de messages IGMPv2 ?;0x16 rapport v2 · 0x12 rapport v1 · 0x17 leave · 0x11 requête (générale ou par groupe).;ENCOR ch13 multicast igmp
+Destination d'un leave IGMPv2 ?;224.0.0.2 (tous les routeurs).;ENCOR ch13 multicast igmp
+Max response time par défaut d'une requête IGMP ?;10 secondes.;ENCOR ch13 multicast igmp
+Suppression des rapports IGMPv2 ?;Un hôte qui entend le rapport d'un autre pour le même groupe annule le sien.;ENCOR ch13 multicast igmp
+Élection du querier IGMPv2 ?;Plus petite adresse IP. Un non-querier reprend la main après 2 × l'intervalle de requête (120 s).;ENCOR ch13 multicast igmp
+Apport d'IGMPv3 ?;Le filtrage des sources (modes include et exclude), utilisé par SSM. Compatible avec v1 et v2.;ENCOR ch13 multicast igmp
+Rôle de l'IGMP snooping ?;Le switch écoute les rapports IGMP et ne transmet un groupe qu'aux ports abonnés.;ENCOR ch13 multicast snooping
+Arbre source (SPT) : notation et racine ?;(S,G), enraciné à la source.;ENCOR ch13 multicast pim
+Arbre partagé (RPT) : notation et racine ?;(*,G), enraciné au RP.;ENCOR ch13 multicast pim
+Protocole et adresse des messages PIM ?;IP 103, 224.0.0.13 (Register et Register-Stop en unicast).;ENCOR ch13 multicast pim
+Intervalle des Hello PIM ?;30 secondes (DR hold time 105 s).;ENCOR ch13 multicast pim
+Interface RPF ?;Celle de la meilleure route unicast (AD puis métrique) vers la source ou le RP. À égalité : plus haute IP.;ENCOR ch13 multicast rpf
+Que fait le contrôle RPF ?;Il jette un paquet multicast arrivé ailleurs que sur l'interface RPF : il évite les boucles.;ENCOR ch13 multicast rpf
+FHR et LHR ?;FHR : routeur de la source, envoie les Register. LHR : routeur des récepteurs, envoie les joins.;ENCOR ch13 multicast pim
+Fonctionnement de PIM-DM ?;Inondation vers tous les routeurs puis élagage, ré-inondation toutes les 3 minutes.;ENCOR ch13 multicast dm
+Fonctionnement de PIM-SM ?;Joins explicites : le LHR envoie un (*,G) join vers le RP. Aucun trafic sans demande.;ENCOR ch13 multicast sm
+Inscription d'une source en PIM-SM ?;Le FHR encapsule les données dans des Register unicast vers le RP. Le RP envoie un (S,G) join vers la source, puis un Register-Stop.;ENCOR ch13 multicast sm
+Quand un LHR Cisco bascule-t-il vers le SPT ?;Dès le premier paquet reçu par l'arbre partagé. Ensuite il élague (S,G) vers le RP.;ENCOR ch13 multicast sm
+Élection du DR PIM ?;Priorité la plus haute (défaut 1), puis adresse IP la plus haute.;ENCOR ch13 multicast dr
+Rôle du DR PIM ?;Côté source : envoyer les Register. Côté récepteurs : envoyer les joins et prunes, et faire le basculement SPT.;ENCOR ch13 multicast dr
+Critères de l'assert PIM ?;AD la plus basse vers la source, puis métrique la plus basse, puis IP la plus haute. Le perdant élague son interface.;ENCOR ch13 multicast assert
+RP : trois façons de le connaître ?;Statique, Auto-RP (Cisco), BSR (standard, PIMv2).;ENCOR ch13 multicast rp
+Auto-RP : rôles ?;Candidat RP (annonces vers 224.0.1.39, toutes les 60 s) et mapping agent (choix, puis annonce vers 224.0.1.40).;ENCOR ch13 multicast rp
+Auto-RP : qui gagne entre plusieurs candidats ?;L'adresse IP la plus haute.;ENCOR ch13 multicast rp
+BSR : principe ?;Les candidats RP s'annoncent en unicast au BSR élu, qui diffuse l'ensemble des RP saut par saut (224.0.0.13).;ENCOR ch13 multicast rp
+Peut-on mélanger Auto-RP et BSR ?;C'est déconseillé : ils ne sont pas conçus pour fonctionner ensemble.;ENCOR ch13 multicast rp
+SSM a-t-il besoin d'un RP ?;Non : le récepteur indique la source (IGMPv3), le LHR construit directement le (S,G).;ENCOR ch13 multicast ssm

@@ -18,7 +18,7 @@ Bande passante de référence de la métrique classique ?;10 Gb/s (10^7 kb/s).;c
 Métrique par défaut d'un réseau GigabitEthernet ?;2816 (256 × (10 + 1)).;ch07 métrique
 Quel paramètre modifier pour influencer EIGRP sans toucher à OSPF ?;Le délai de l'interface.;ch07 métrique
 Pourquoi les wide metrics ?;Les métriques classiques ne distinguent plus les liens au-delà de 10 Gb/s (par exemple 11 et 50 Gb/s).;ch07 wide
-Échelle et unité de délai des wide metrics ?;65 536 ; picosecondes. Ajout de K6.;ch07 wide
+Échelle et unité de délai des wide metrics ?;65 536, en picosecondes. Ajout de K6.;ch07 wide
 Classique et wide peuvent-ils être voisins ?;Oui, si K1 à K5 sont identiques et K6 n'est pas utilisé.;ch07 wide
 Qu'est-ce que la variance ?;Un multiplicateur de la FD : tout FS dont la métrique est inférieure à FD × variance est installé (partage inégal).;ch07 variance
 Comment calculer la variance minimale ?;Métrique du FS / FD, arrondie à l'entier supérieur.;ch07 variance

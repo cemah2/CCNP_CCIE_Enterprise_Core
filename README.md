@@ -37,11 +37,11 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | **III — Routing** | [6. IP Routing Essentials (statique, PBR, VRF)](part03-routing/ch06-routing-essentials/README.md) | 🎯 2.2 · 3.2.d | ✅ |
 | | [7. EIGRP](part03-routing/ch07-eigrp/README.md) | 🎯 3.2.a | ✅ |
 | | [8. OSPF](part03-routing/ch08-ospf/README.md) | 🎯 3.2.a-b | ✅ |
-| | 9. Advanced OSPF | 🎯 3.2.b | 🚧 |
-| | 10. OSPFv3 | 🎯 3.2.b | 🚧 |
-| | 11. BGP | 🎯 3.2.c | 🚧 |
-| | 12. Advanced BGP | 🎯 3.2.c · 📘 | 🚧 |
-| | 13. Multicast | 🎯 3.3.d | 🚧 |
+| | [9. Advanced OSPF](part03-routing/ch09-advanced-ospf/README.md) | 🎯 3.2.b | ✅ |
+| | [10. OSPFv3](part03-routing/ch10-ospfv3/README.md) | 🎯 3.2.b | ✅ |
+| | [11. BGP](part03-routing/ch11-bgp/README.md) | 🎯 3.2.c | ✅ |
+| | [12. Advanced BGP](part03-routing/ch12-advanced-bgp/README.md) | 🎯 3.2.c · 📘 | ✅ |
+| | [13. Multicast](part03-routing/ch13-multicast/README.md) | 🎯 3.3.d | ✅ |
 | **IV — Services** | 14. Quality of Service | 🎯 1.4 | 🚧 |
 | | 15. IP Services (NTP, PTP, FHRP, NAT) | 🎯 1.1.b · 3.3.a-c | 🚧 |
 | **V — Overlay** | 16. Overlay Tunnels (GRE, IPsec, LISP, VXLAN) | 🎯 2.2-2.3 | 🚧 |

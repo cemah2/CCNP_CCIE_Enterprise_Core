@@ -1,0 +1,29 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+OSPFv3 : quelles familles d'adresses ?;IPv6 et IPv4.;ENCOR ch10 ospfv3
+OSPFv3 est-il compatible avec OSPFv2 ?;Non, mais les mécanismes (états, DR, zones, SPF) sont les mêmes.;ENCOR ch10 ospfv3
+Adresse source des paquets OSPFv3 ?;L'adresse link-local de l'interface.;ENCOR ch10 ospfv3 communication
+Multicast d'OSPFv3 ?;FF02::5 (tous les routeurs OSPF) et FF02::6 (DR et BDR).;ENCOR ch10 ospfv3 communication
+Protocole des paquets OSPFv3 ?;IPv6 avec Next Header 89, mêmes 5 types de paquets qu'OSPFv2.;ENCOR ch10 ospfv3 communication
+Router-id OSPFv3 sur un routeur sans aucune adresse IPv4 ?;0.0.0.0 : aucune adjacence. Il faut <code>router-id</code> sous <code>router ospfv3</code>.;ENCOR ch10 ospfv3 rid
+Activer OSPFv3 IPv6 sur une interface ?;<code>ospfv3 1 ipv6 area 0</code> sur l'interface (pas de commande <code>network</code>).;ENCOR ch10 ospfv3 config
+Prérequis global pour OSPFv3 IPv6 ?;<code>ipv6 unicast-routing</code>.;ENCOR ch10 ospfv3 config
+Deux routeurs OSPFv3 doivent-ils partager un préfixe global ?;Non : une adresse link-local suffit pour l'adjacence.;ENCOR ch10 ospfv3 neighbor
+Où passe l'authentification en OSPFv3 ?;Dans les en-têtes d'extension IPsec d'IPv6, plus dans OSPF.;ENCOR ch10 ospfv3
+Rôle de l'Instance ID ?;Choisir quels routeurs d'un même lien forment des adjacences, et distinguer les familles (IPv4 : 64-95).;ENCOR ch10 ospfv3
+Quels LSA OSPFv3 portent les préfixes ?;Intra-Area Prefix LSA et Link LSA (Inter-Area Prefix LSA entre zones).;ENCOR ch10 ospfv3 lsa
+Que décrit le Router LSA en OSPFv3 ?;Uniquement les interfaces : type et coût, sans adresse.;ENCOR ch10 ospfv3 lsa
+Avantage de séparer préfixes et topologie dans OSPFv3 ?;Ajouter ou retirer un préfixe ne relance pas un SPF complet.;ENCOR ch10 ospfv3 lsa
+Nouveau nom du Summary LSA (type 3) en OSPFv3 ?;Inter-Area Prefix LSA.;ENCOR ch10 ospfv3 lsa
+Portée d'inondation d'un Link LSA ?;Le lien local uniquement.;ENCOR ch10 ospfv3 lsa
+Voir les voisins OSPFv3 IPv6 ?;<code>show ospfv3 ipv6 neighbor</code>.;ENCOR ch10 ospfv3 show
+Voir les interfaces OSPFv3 et leurs familles ?;<code>show ospfv3 interface brief</code> (une ligne par famille).;ENCOR ch10 ospfv3 show
+Codes des routes OSPFv3 dans <code>show ipv6 route</code> ?;O = intra-zone, OI = inter-zones. Next-hop = link-local du voisin.;ENCOR ch10 ospfv3 show
+Passive pour les deux familles OSPFv3 ?;<code>passive-interface X</code> directement sous <code>router ospfv3</code>.;ENCOR ch10 ospfv3 passive
+Résumé IPv6 OSPFv3 ?;Sur l'ABR : <code>router ospfv3 1</code> → <code>address-family ipv6 unicast</code> → <code>area 1 range 2001:DB8:17::/48</code>.;ENCOR ch10 ospfv3 summary
+Plus petit résumé de 2001:db8:17:10::/64 et 2001:db8:17:20::/64 ?;0x0010 et 0x0020 ont 10 bits communs : 2001:db8:17::/58.;ENCOR ch10 ospfv3 summary
+Changer le type de réseau OSPFv3 ?;<code>ospfv3 network point-to-point</code> (ou <code>broadcast</code>) sur l'interface.;ENCOR ch10 ospfv3
+Étapes pour transporter IPv4 dans OSPFv3 ?;1) IPv6 activé sur l'interface (link-local suffit). 2) <code>ospfv3 1 ipv4 area X</code>.;ENCOR ch10 ospfv3 ipv4
+Voir les routes IPv4 apprises par OSPFv3 ?;<code>show ip route ospfv3</code>.;ENCOR ch10 ospfv3 ipv4
+Anciennes commandes OSPFv3 ?;<code>ipv6 router ospf 1</code> et <code>ipv6 ospf 1 area 0</code> (à migrer).;ENCOR ch10 ospfv3

@@ -1,0 +1,30 @@
+# Topologie du lab — Chapitre 12 : Advanced BGP
+# R3, R4 et R5 (FAI et Internet) sont FOURNIS PRÊTS : seul l'AS 65001 (R1, R2) est à configurer.
+title: "Chapitre 12 — BGP avancé (NetCorp multi-FAI)"
+subtitle: "Multihoming · transit · prefix-lists · regex AS_PATH · route-maps · communautés · sélection du meilleur chemin"
+footer: "CCNP_CCIE_Enterprise_Core · ch12"
+canvas: {width: 1240, height: 730}
+
+eve:
+  lab: ch12-advanced-bgp
+  description: "Workbook ENCOR ch12 — multihoming, filtrage, route-maps, communautés, best path"
+
+zones:
+  - {label: "AS 65001 — NetCorp", x: 30, y: 110, w: 300, h: 560, color: "#dbeafe", stroke: "#2563eb"}
+  - {label: "AS 64501 — FAI 1", x: 420, y: 110, w: 330, h: 250, color: "#fef3c7", stroke: "#d97706"}
+  - {label: "AS 64502 — FAI 2", x: 420, y: 420, w: 330, h: 250, color: "#fce7f3", stroke: "#db2777"}
+  - {label: "AS 64503 — Internet", x: 860, y: 250, w: 350, h: 280, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 180, y: 230, label: above, info: ["Lo1 172.16.10.1/24 (DATA)", "Lo3 172.16.30.1/24 (SERVERS)"]}
+  R2: {kind: iol-l3, role: router, x: 180, y: 550, label: below, info: ["Lo1 172.16.20.1/24 (VOICE)"]}
+  R3: {kind: iol-l3, role: router, x: 590, y: 230, label: above, info: ["Lo1 192.0.2.1/24", "communautés 64501:100 / :300"]}
+  R4: {kind: iol-l3, role: router, x: 590, y: 550, label: below, info: ["Lo1 100.64.4.1/24"]}
+  R5: {kind: iol-l3, role: router, x: 1040, y: 390, label: below, info: ["Lo1 198.51.100.1/24", "Lo2 203.0.113.1/24"]}
+
+links:
+  - {a: R1, ai: e0/0, b: R2, bi: e0/0, style: routed, label: "10.1.2.0/24 (iBGP)"}
+  - {a: R1, ai: e0/1, b: R3, bi: e0/0, style: wan, label: "10.1.3.0/24"}
+  - {a: R2, ai: e0/1, b: R4, bi: e0/0, style: wan, label: "10.2.4.0/24"}
+  - {a: R3, ai: e0/1, b: R5, bi: e0/0, style: wan, label: "10.3.5.0/24"}
+  - {a: R4, ai: e0/1, b: R5, bi: e0/1, style: wan, label: "10.4.5.0/24"}

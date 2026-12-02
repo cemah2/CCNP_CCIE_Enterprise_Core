@@ -1,0 +1,44 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Qu'est-ce que le multihoming BGP ?;Plusieurs liens et sessions eBGP vers un ou plusieurs FAI, pour la redondance.;ENCOR ch12 bgp multihoming
+Quel scénario de multihoming résiste à toute panne unique ?;Deux routeurs de bordure en iBGP, chacun relié à un FAI différent.;ENCOR ch12 bgp multihoming
+Pourquoi une entreprise multi-FAI risque-t-elle le transit ?;Par défaut elle ré-annonce à un FAI les routes de l'autre, et peut offrir un AS_PATH plus court.;ENCOR ch12 bgp transit
+Empêcher le transit ?;N'annoncer que ses propres préfixes : <code>ip as-path access-list 1 permit ^$</code> + <code>neighbor X filter-list 1 out</code> (ou prefix-list).;ENCOR ch12 bgp transit
+ACL étendue pour BGP : que matchent source et destination ?;Source = réseau du préfixe, destination = masque du préfixe.;ENCOR ch12 bgp acl
+Plages des ACL standard et étendues numérotées ?;Standard 1-99 et 1300-1999 · étendues 100-199 et 2000-2699.;ENCOR ch12 bgp acl
+Que signifie <code>10.0.0.0/8 ge 22 le 26</code> ?;Tout préfixe dont les 8 premiers bits valent 10, de longueur 22 à 26.;ENCOR ch12 bgp prefixlist
+Contrainte IOS sur ge et le ?;Longueur du motif < ge ≤ le.;ENCOR ch12 bgp prefixlist
+Prefix-list qui accepte tout ?;<code>permit 0.0.0.0/0 le 32</code>.;ENCOR ch12 bgp prefixlist
+Pas d'incrément par défaut d'une prefix-list ?;5 (première entrée seq 5).;ENCOR ch12 bgp prefixlist
+Regex <code>^$</code> ?;Routes d'origine locale (AS_PATH vide).;ENCOR ch12 bgp regex
+Regex <code>_64502$</code> ?;Routes créées par l'AS 64502.;ENCOR ch12 bgp regex
+Regex <code>^64501_</code> ?;Routes reçues du voisin AS 64501.;ENCOR ch12 bgp regex
+Tester une regex sur la table BGP ?;<code>show bgp ipv4 unicast regexp [regex]</code>.;ENCOR ch12 bgp regex
+Les 4 composants d'une route-map ?;Numéro de séquence, conditions (match), action (permit/deny), actions optionnelles (set).;ENCOR ch12 bgp routemap
+Route-map : séquence sans match ?;Elle correspond à tous les préfixes.;ENCOR ch12 bgp routemap
+Route-map : préfixe sans correspondance ?;Refus implicite.;ENCOR ch12 bgp routemap
+Route-map : deux match sur deux lignes / deux valeurs sur une ligne ?;ET / OU.;ENCOR ch12 bgp routemap
+Effet du mot-clé <code>continue</code> ?;Après les set d'une séquence, le traitement continue vers une autre séquence.;ENCOR ch12 bgp routemap
+Supprimer une seule séquence de route-map ?;<code>no route-map NOM permit 20</code> : sans le numéro, toute la route-map est supprimée.;ENCOR ch12 bgp routemap
+Les 4 méthodes de filtrage par voisin BGP ?;Distribute-list (ACL), prefix-list, filter-list (AS_PATH ACL), route-map.;ENCOR ch12 bgp filter
+Quels filtres BGP ne peuvent pas coexister dans le même sens ?;Distribute-list et prefix-list.;ENCOR ch12 bgp filter
+Hard reset vs soft reset BGP ?;Hard : la session est coupée et les routes retirées. Soft : route refresh, sans coupure.;ENCOR ch12 bgp clear
+Rafraîchir après un changement de politique sortante ?;<code>clear bgp ipv4 unicast X soft out</code>.;ENCOR ch12 bgp clear
+Type et taille d'une communauté BGP standard ?;Optional transitive, 32 bits (souvent noté AS:valeur en 16:16).;ENCOR ch12 bgp community
+Envoyer les communautés à un voisin ?;<code>neighbor X send-community</code> (non envoyées par défaut sur IOS XE).;ENCOR ch12 bgp community
+Afficher les communautés au format AS:NN ?;<code>ip bgp-community new-format</code>.;ENCOR ch12 bgp community
+NO_EXPORT ?;Pas d'annonce aux voisins eBGP (iBGP autorisé).;ENCOR ch12 bgp community
+NO_ADVERTISE ?;Aucune annonce, à aucun voisin.;ENCOR ch12 bgp community
+<code>set community X</code> sans <code>additive</code> ?;Remplace les communautés existantes.;ENCOR ch12 bgp community
+Liste de communautés standard vs étendue ?;Standard (1-99) : valeurs exactes. Étendue (100-500) : regex.;ENCOR ch12 bgp community
+Pourquoi annoncer un agrégat partout et des préfixes précis sur un seul lien ?;Le plus long préfixe l'emporte toujours : le trafic entrant est déterministe, et l'agrégat assure le secours.;ENCOR ch12 bgp bestpath
+Longueur maximale généralement acceptée sur Internet ?;/24 en IPv4, /48 en IPv6.;ENCOR ch12 bgp bestpath
+Ordre de l'algorithme BGP (1 à 6) ?;Weight, local preference, origine locale, AIGP, AS_PATH le plus court, origine (i > e > ?).;ENCOR ch12 bgp bestpath
+Ordre de l'algorithme BGP (7 à 13) ?;MED la plus basse, eBGP > iBGP, métrique IGP vers le next-hop, eBGP la plus ancienne, RID le plus bas, cluster list la plus courte, adresse de voisin la plus basse.;ENCOR ch12 bgp bestpath
+Weight : portée et valeur préférée ?;Locale au routeur (Cisco), 0-65535, la plus haute gagne. 32768 pour les routes locales.;ENCOR ch12 bgp bestpath
+Local preference : portée et valeur par défaut ?;Tout l'AS (iBGP), pas en eBGP. Défaut 100, la plus haute gagne.;ENCOR ch12 bgp bestpath
+Condition pour que la MED soit comparée ?;Les chemins viennent du même AS voisin. La plus basse gagne.;ENCOR ch12 bgp bestpath
+Effet de l'AS_PATH prepend ?;Rallonge l'AS_PATH annoncé pour rendre un chemin moins attractif (trafic entrant).;ENCOR ch12 bgp bestpath
+Commande pour comprendre le choix du meilleur chemin ?;<code>show bgp ipv4 unicast [préfixe] best-path-reason</code>.;ENCOR ch12 bgp bestpath
+Pourquoi <code>next-hop-self</code> sur une bordure ?;Pour que les voisins iBGP reçoivent un next-hop joignable (sinon le next-hop eBGP d'origine est conservé).;ENCOR ch12 bgp ibgp
