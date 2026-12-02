@@ -44,8 +44,38 @@ def l2_ha(ctx):
     ctx.ok("IETF NSF helper support enabled" in ctx.run("R1", "show ip ospf"), "R1 : assistant Graceful Restart (helper IETF) actif")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : bloc A migré en accès routé, zone 2 résumée, BFD."""
+    for sw, ips in (("SW3", ("10.101.103.103", "10.102.103.103")), ("SW4", ("10.101.104.104", "10.102.104.104"))):
+        b = ctx.run(sw, "show ip interface brief")
+        ctx.ok(all(ip in b for ip in ips), f"Ex. 1 : {sw} uplinks routés {ips[0]} / {ips[1]}", "no switchport puis ip address")
+        n = ctx.run(sw, "show ip ospf neighbor")
+        ctx.ok(len(re.findall(r"FULL", n)) == 2, f"Ex. 3 : {sw} : 2 voisins OSPF FULL (SW1 et SW2)")
+        stp = ctx.run(sw, "show spanning-tree")
+        ctx.ok("BLK" not in stp and "Altn" not in stp, f"Ex. 4 / C2 : {sw} : aucun port bloqué par STP")
+        bfd = ctx.run(sw, "show bfd neighbors")
+        ctx.ok(len(re.findall(r"\bUp\s+Up\b", bfd)) == 2, f"Ex. 5 : {sw} : 2 sessions BFD Up")
+    ctx.ok("172.16.11.254" in ctx.run("SW4", "show ip interface brief Vlan10"), "Ex. 2 : SW4 SVI 10 = 172.16.11.254")
+    ctx.ok("172.16.11.12" in ctx.run("PC2", "show ip interface brief"), "Ex. 2 : PC2 = 172.16.11.12")
+    for sw in ("SW1", "SW2"):
+        ctx.ok("area border router" in ctx.run(sw, "show ip ospf"), f"Ex. 3 : {sw} est ABR (zones 0 et 2)")
+        ctx.ok(not ctx.run(sw, "show standby brief | include Vl").strip(), f"Ex. 4 : plus de HSRP sur {sw}")
+        ctx.ok("10.101.102" in ctx.run(sw, "show ip interface brief Ethernet0/1"), f"Ex. 1 : {sw} lien inter-distribution routé")
+    r1 = ctx.run("R1", "show ip route ospf")
+    ctx.ok("172.16.10.0/23" in r1 and "172.16.10.0/24" not in r1 and "172.16.11.0/24" not in r1, "Ex. 3 : R1 ne voit que 172.16.10.0/23 pour le bloc A",
+           "area 2 range 172.16.10.0 255.255.254.0 sur SW1 ET SW2")
+    r3 = ctx.run("SW3", "show ip route 198.51.100.1")
+    ctx.ok(r3.count("traffic share count") == 2, "Ex. 6a : SW3 a 2 chemins ECMP vers le cœur")
+    for sw in ("SW1", "SW2", "SW3", "SW4"):
+        ctx.ok(not re.search(r"^ip route ", ctx.run(sw, "show running-config | include ^ip route"), re.M), f"C1 : {sw} sans route statique")
+    ctx.ok("172.16.112.0/23" in r1, "C3 : le bloc B est intact")
+    ctx.ok(ctx.ping("PC1", "198.51.100.1") and ctx.ping("PC2", "198.51.100.1"), "Ex. 7 : PC1 et PC2 → cœur")
+    ctx.ok(ctx.ping("PC1", "172.16.11.12") and ctx.ping("PC1", "172.16.112.11"), "Ex. 7 : PC1 → PC2 et PC1 → PC3")
+
+
 CHECKS = [
     (1, "Bloc A : STP, HSRP et OSPF du cœur", l1_block_a),
     (2, "Bloc B : accès routé, résumé, ECMP et BFD", l2_block_b),
     (2, "Haute disponibilité : suivi, timers, chemins bloqués, NSF", l2_ha),
+    (4, "Lab chronométré : migration du bloc A en accès routé", l4_exam),
 ]

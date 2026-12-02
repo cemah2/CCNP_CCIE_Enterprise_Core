@@ -1,0 +1,209 @@
+# QCM — Chapitre 24 : Network Assurance
+version: 1
+chapitre: 24
+domaine: 4
+questions:
+- id: C24Q01
+  question: "Dans la sortie d'un ping IOS, que signifient respectivement « . », « U » et « M » ?"
+  choix:
+  - Succès, inconnu, multicast
+  - Délai expiré sans réponse ; ICMP destination unreachable reçu ; could not fragment (bit DF positionné et paquet trop grand)
+  - Perte, unicast, MTU correcte
+  - Doublon, up, miroir
+  reponses: [1]
+  explication: "« ! » = réponse reçue, « Q » = source quench, « ? » = type inconnu. Un ping étendu permet source, taille, DF, sweep, nombre et délai."
+  livre: ping, p. 675-680
+- id: C24Q02
+  question: "Comment traceroute IOS découvre-t-il les sauts, et que signifie « * » ?"
+  choix:
+  - Il envoie des ICMP Echo avec TTL croissant ; « * » = saut masqué
+  - Il envoie des sondes UDP (ports ≥ 33434) avec TTL 1, 2, 3… ; chaque routeur répond ICMP Time Exceeded, la destination ICMP Port Unreachable ; « * » = aucune réponse dans le délai
+  - Il interroge SNMP sur chaque saut
+  - Il lit la table de routage
+  reponses: [1]
+  explication: "Des « * » sur un saut intermédiaire avec les suivants qui répondent = ICMP filtré ou rate-limité sur ce routeur, pas une panne."
+  livre: traceroute, p. 680-685
+- id: C24Q03
+  question: "Quelles précautions prendre avant de lancer un debug sur un routeur de production ? (Choisir trois réponses.)"
+  choix:
+  - Limiter la portée par une ACL ou une condition (debug condition interface/ip)
+  - Envoyer la sortie vers le tampon (logging buffered) plutôt que vers la console
+  - Prévoir « undebug all » et vérifier la charge CPU
+  - Lancer « debug all » pour tout capturer
+  reponses: [0, 1, 2]
+  explication: "« debug all » peut rendre l'équipement inaccessible. En SSH, « terminal monitor » affiche les messages ; « no logging console » protège la console."
+  livre: Debugging, p. 685-692
+- id: C24Q04
+  question: "Que fait « debug condition interface Ethernet0/1 » suivi de « debug ip ospf hello » ?"
+  choix:
+  - Il débogue OSPF sur toutes les interfaces
+  - Il restreint l'affichage des messages de debug à ceux qui concernent Ethernet0/1 ; « show debugging » liste les conditions actives
+  - Il désactive OSPF sur Ethernet0/1
+  - Il crée une ACL
+  reponses: [1]
+  explication: "Le debug conditionnel (interface, adresse IP, MAC, VRF…) est l'outil de l'item 4.1 pour cibler sans saturer."
+  livre: Conditional Debugging, p. 692-695
+- id: C24Q05
+  question: "Pourquoi « debug ip packet » ne montre-t-il presque rien pour le trafic de transit sur un routeur moderne ?"
+  choix:
+  - Parce que le trafic est chiffré
+  - Parce que le transit est commuté par CEF sans passer par le CPU ; seuls les paquets traités par le processeur (destinés au routeur, punt) sont visibles
+  - Parce qu'il faut une licence
+  - Parce que l'ACL est obligatoire
+  reponses: [1]
+  explication: "Désactiver CEF pour voir le transit est une très mauvaise idée en production ; préférer SPAN/ERSPAN ou NetFlow."
+  livre: Debugging, p. 685-692
+- id: C24Q06
+  question: "Quels niveaux de sévérité syslog correspondent à « notifications », « informational » et « debugging » ?"
+  choix:
+  - 5, 6, 7
+  - 3, 4, 5
+  - 7, 6, 5
+  - 1, 2, 3
+  reponses: [0]
+  explication: "0 emergencies, 1 alerts, 2 critical, 3 errors, 4 warnings, 5 notifications, 6 informational, 7 debugging. « logging trap 6 » envoie 0 à 6."
+  livre: syslog, p. 701-706
+- id: C24Q07
+  question: "Dans « %LINEPROTO-5-UPDOWN: Line protocol on Interface Gi2, changed state to down », que représente « 5 » ?"
+  choix:
+  - Le numéro de l'interface
+  - La sévérité (notifications)
+  - Le numéro de séquence
+  - La facilité
+  reponses: [1]
+  explication: "Format : %FACILITÉ-SÉVÉRITÉ-MNÉMONIQUE : description. « service timestamps log datetime msec » ajoute l'horodatage."
+  livre: syslog, p. 701-706
+- id: C24Q08
+  question: "Quelle version de SNMP apporte authentification et chiffrement, et avec quels niveaux de sécurité ?"
+  choix:
+  - SNMPv2c, avec les communautés RO/RW
+  - SNMPv3, avec noAuthNoPriv, authNoPriv et authPriv (authentification MD5/SHA, chiffrement DES/AES)
+  - SNMPv1, avec les ACL
+  - SNMPv2c, avec TLS
+  reponses: [1]
+  explication: "En v1/v2c la communauté circule en clair : au minimum une ACL et des communautés en lecture seule."
+  livre: Simple Network Management Protocol, p. 695-701
+- id: C24Q09
+  question: "Quelle différence y a-t-il entre un trap et un inform SNMP ?"
+  choix:
+  - Le trap est acquitté par le gestionnaire, l'inform non
+  - L'inform est acquitté par le gestionnaire (et retransmis sinon) ; le trap est envoyé sans accusé de réception
+  - Le trap est en v3 uniquement
+  - L'inform ne transporte pas d'OID
+  reponses: [1]
+  explication: "Les deux sont des notifications non sollicitées vers UDP 162 ; le gestionnaire interroge l'agent (get/getnext/getbulk) sur UDP 161."
+  livre: Simple Network Management Protocol, p. 695-701
+- id: C24Q10
+  question: "Quels sont les trois composants de Flexible NetFlow et leur rôle ?"
+  choix:
+  - Flow record (clés match et champs collect), flow exporter (destination, port, version v9/IPFIX, source), flow monitor (record + exporter + cache, appliqué à une interface dans un sens)
+  - Collector, analyzer, probe
+  - Sampler, filter, cache
+  - Record, VLAN, interface
+  reponses: [0]
+  explication: "Un flux = combinaison unique des champs « match ». NetFlow traditionnel (« ip flow ingress ») est figé ; FNF est modulaire."
+  livre: NetFlow and Flexible NetFlow, p. 706-716
+- id: C24Q11
+  question: "Examinez l'extrait. Pourquoi le trafic aller et le trafic retour d'un même ping apparaissent-ils comme deux flux ?"
+  extrait: |
+    IPV4 SRC ADDR    IPV4 DST ADDR    INTF INPUT  IP PROT  bytes   pkts
+    172.16.10.11     198.51.100.1     Gi1         1        10200   100
+    198.51.100.1     172.16.10.11     Gi2         1        10200   100
+  choix:
+  - Parce que le cache est plein
+  - "Parce que les clés (adresses source/destination, interface d'entrée) diffèrent : NetFlow est unidirectionnel"
+  - Parce que le ping a été fait deux fois
+  - Parce que le protocole est différent
+  reponses: [1]
+  explication: "Pour une vue bidirectionnelle, c'est le collecteur qui corrèle. Un flux expire par inactivité (15 s) ou timeout actif (60 s pour les flux longs)."
+  livre: NetFlow and Flexible NetFlow, p. 706-716
+- id: C24Q12
+  question: "Quelle différence y a-t-il entre SPAN, RSPAN et ERSPAN ?"
+  choix:
+  - SPAN copie vers un port du même switch ; RSPAN transporte la copie dans un VLAN dédié (remote-span) vers un autre switch du même domaine L2 ; ERSPAN encapsule la copie en GRE vers une adresse IP, à travers un réseau routé
+  - Ils sont identiques
+  - RSPAN utilise GRE, ERSPAN un VLAN
+  - SPAN ne copie que le trafic reçu
+  reponses: [0]
+  explication: "ERSPAN est le seul à traverser un routeur ; il est disponible sur les routeurs (c8000v) et les Catalyst récents."
+  livre: Switched Port Analyzer (SPAN) Technologies, p. 716-724
+- id: C24Q13
+  question: "Quelles contraintes s'appliquent au port de destination d'une session SPAN locale ? (Choisir deux réponses.)"
+  choix:
+  - Il ne transmet plus de trafic normal et n'apprend plus de MAC (sauf « ingress » explicite)
+  - Il ne peut être destination que d'une seule session
+  - Il doit être un trunk
+  - Il doit appartenir au VLAN source
+  reponses: [0, 1]
+  explication: "Les sources peuvent être des ports (rx/tx/both) ou des VLAN ; par défaut les BPDU/CDP ne sont pas copiés."
+  livre: Local SPAN, p. 717-720
+- id: C24Q14
+  question: "Quelle configuration le VLAN RSPAN exige-t-il ?"
+  choix:
+  - Aucune, n'importe quel VLAN convient
+  - Un VLAN déclaré « remote-span » sur tous les switchs du chemin, autorisé sur les trunks, sans hôte (l'apprentissage MAC y est désactivé)
+  - Un VLAN natif
+  - Un VLAN de la plage étendue
+  reponses: [1]
+  explication: "Ticket T4 du chapitre : VLAN 900 oublié dans la liste des VLAN autorisés du trunk."
+  livre: Remote SPAN (RSPAN), p. 720-722
+- id: C24Q15
+  question: "Quels éléments définissent une session ERSPAN source ?"
+  choix:
+  - Un port de destination local
+  - Une source (interface, sens), une destination IP, une adresse d'origine et un ERSPAN ID, le tout encapsulé en GRE (proto 47) ; la session doit être « no shutdown »
+  - Un VLAN remote-span
+  - Une communauté SNMP
+  reponses: [1]
+  explication: "Le collecteur (Wireshark) décode GRE → ERSPAN → trame d'origine. L'ERSPAN ID distingue plusieurs sessions arrivant au même collecteur."
+  livre: Encapsulated Remote SPAN (ERSPAN), p. 722-724
+- id: C24Q16
+  question: "Quel composant est nécessaire pour une opération IP SLA « udp-jitter » et pourquoi ?"
+  choix:
+  - Un serveur NTP, pour la mesure aller-retour
+  - Un « ip sla responder » sur la cible, qui horodate et renvoie les sondes UDP ; sans lui, pas de mesure de gigue ni de perte par sens
+  - Un serveur HTTP
+  - Un responder uniquement pour ICMP
+  reponses: [1]
+  explication: "Les opérations ICMP echo n'ont besoin d'aucun responder. La latence « one-way » exige en plus des horloges synchronisées (NTP)."
+  livre: IP SLA, p. 724-728
+- id: C24Q17
+  question: "Comment une opération IP SLA peut-elle piloter une route statique ?"
+  choix:
+  - Directement avec « ip route … sla 1 »
+  - "Par un objet de suivi : « track 1 ip sla 1 reachability » puis « ip route 0.0.0.0 0.0.0.0 <nh> track 1 » ; la route disparaît quand l'objet passe Down, laissant la place à une flottante"
+  - En modifiant la métrique OSPF
+  - Avec un EEM obligatoire
+  reponses: [1]
+  explication: "« delay down/up » évite les bascules intempestives. C'est la réponse au défi D1 du chapitre 6."
+  livre: IP SLA, p. 724-728
+- id: C24Q18
+  question: "Que faut-il configurer pour qu'une opération IP SLA démarre immédiatement et tourne indéfiniment ?"
+  choix:
+  - ip sla schedule <n> life forever start-time now
+  - ip sla start <n>
+  - ip sla <n> enable
+  - Rien, c'est le défaut
+  reponses: [0]
+  explication: "Sans « schedule », l'opération est définie mais inactive. « frequency » règle l'intervalle entre deux sondes."
+  livre: IP SLA, p. 724-728
+- id: C24Q19
+  question: "Quelles sont les fonctions d'Assurance de Catalyst Center citées par le livre ? (Choisir deux réponses.)"
+  choix:
+  - Scores de santé (réseau, clients, applications) et détection de problèmes avec analyse de cause probable
+  - Path Trace (chemin d'un flux entre deux points, avec ACL et QoS rencontrées) et capture de paquets / tests de sonde
+  - Configuration manuelle en CLI de chaque équipement
+  - Calcul des routes BGP
+  reponses: [0, 1]
+  explication: "Les données viennent de NetFlow, SNMP, syslog, télémétrie en streaming et des capteurs. La v1.2 ajoute les workflows « AI-powered » (module Δ)."
+  livre: Cisco DNA Center Assurance, p. 728-734
+- id: C24Q20
+  question: "Quel protocole et quel port utilise l'export NetFlow v9 vers un collecteur, et que contient le premier message ?"
+  choix:
+  - TCP 2055 ; les données brutes
+  - UDP (port configurable, souvent 2055 ou 9995) ; des gabarits (templates) qui décrivent le format des enregistrements, puis les données
+  - UDP 514 ; des messages syslog
+  - UDP 162 ; des traps
+  reponses: [1]
+  explication: "Sans template reçu, le collecteur ne peut pas décoder les données : les templates sont renvoyés périodiquement (« template data timeout »)."
+  livre: NetFlow and Flexible NetFlow, p. 706-716

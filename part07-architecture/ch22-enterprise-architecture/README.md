@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 22 « Enterprise Network Architecture » (p. 622-641) |
 | 🎯 **Blueprint ENCOR v1.2** | 1.1.a « High-level enterprise network design such as 2-tier, 3-tier, fabric, and cloud » · 1.1.b « High availability techniques such as redundancy, FHRP, and SSO » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h |
+| ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 3 routeurs, 5 switchs et 3 PC IOL ≈ 6 Go |
 | ✅ **Prérequis** | Chapitres 2 et 5 (STP, trunks) · 8 et 9 (OSPF multi-area, résumé) · 15 (HSRP, suivi d'objets) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -242,12 +242,15 @@ Toute la solution est dans [`lab/solutions/`](lab/solutions/).
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | SW3 e0/1 (vers SW2) | BPDU RSTP (VLAN 10 bloqué : aucun trafic utilisateur), puis du trafic après la coupure de SW1 e0/0 |
-| W2 | SW1 e0/1 (inter-distribution), filtre `hsrp` | Hello HSRPv2 toutes les 250 ms (UDP 1985, 224.0.0.102) ; changement d'état à la coupure |
-| W3 | R1 e0/2, filtre `bfd` | paquets BFD (UDP 3784) toutes les 100 ms ; comparer à la fréquence des Hello OSPF |
-| W4 | R2 e0/1, filtre `ospf` | LSA de type 3 du résumé envoyées vers le cœur, pas vers l'area 1 |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW3 e0/1 (vers SW2) | `!stp && !cdp` puis `icmp` | ping continu PC1 → 198.51.100.1, puis `shutdown` SW1 e0/0 | Avant : BPDU RSTP seulement (VLAN 10 bloqué, aucun trafic utilisateur) ; après la coupure : le trafic ICMP apparaît (le port passe Root/FWD) |
+| W2 | SW1 e0/1 (inter-distribution) | `hsrp` ; colonne `hsrp.state` | coupure de SW1 e0/0 | Hello HSRPv2 toutes les 250 ms (UDP 1985, 224.0.0.102) ; à la coupure : SW1 passe *Speak* puis *Standby*, SW2 *Active*, suivi d'un ARP gratuit |
+| W3 | R1 e0/2 | `bfd` ; colonne `frame.time_delta_displayed` | — | paquets BFD (UDP 3784, ou 3785 en mode écho) toutes les 100 ms ; comparer à la fréquence des Hello OSPF (10 s) ; `bfd.flags` et *Diag* lors d'une coupure |
+| W4 | R2 e0/1 (vers SW5) puis R2 e0/0 (vers R1) | `ospf.lsa == 3` | `clear ip ospf process` sur R2 | LSA de type 3 du résumé 172.16.112.0/23 envoyées vers le cœur (e0/0), pas vers l'area 1 (e0/1) où l'on voit les LSA de type 3 des réseaux du cœur |
+| W5 | SW1 e0/1 | `ospf.msg.hello == 1 && ospf.hello.hello_interval` ; ou `ospf.lls` | `nsf ietf` sur R1 | Dans les Hello/LLS d'un voisin NSF-capable : le bit *RS* (restart signal) et le TLV *Extended Options* ; en temps normal, rien ne change : GR n'agit qu'au redémarrage |
+
+> **Procédure.** Les bascules sont rapides (ms) : lance un ping continu, capture **avant** la coupure et utilise *Statistiques → I/O Graph* pour visualiser le trou de trafic. Compare bloc A (W1/W2) et bloc B (W3) sur un même graphe.
 
 ## 9. Exercices papier
 
@@ -311,6 +314,8 @@ python3 scripts/lab.py check part07-architecture/ch22-enterprise-architecture
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 22` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Rôles des couches accès, distribution et cœur ?
 2. Quand ajouter un cœur ?
 3. Qu'est-ce qu'un cœur replié ?
@@ -350,3 +355,89 @@ python3 scripts/lab.py check part07-architecture/ch22-enterprise-architecture
 - ⬅️ [Chapitre 21 — Troubleshooting Wireless Connectivity](../../part06-wireless/ch21-wireless-troubleshooting/README.md)
 - 📚 [Partie VII — vue d'ensemble](../README.md)
 - ➡️ [Chapitre 23 — Fabric Technologies](../ch23-fabric/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Item 1.1 (« describe » les designs 2-tier/3-tier et la haute disponibilité) : à l'examen, ce sont des questions de choix de design ; ici, tu **réalises** la migration pour en comprendre chaque conséquence. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part07-architecture/ch22-enterprise-architecture solutions` (bloc A en L2, bloc B routé).
+
+**Contexte.** Après audit, NetCorp migre le **bloc A en accès routé** : plus de STP bloquant, plus de HSRP, convergence sub-seconde, et le cœur ne doit voir qu'un résumé par bloc.
+
+**Exigences**
+
+1. Les quatre liens SW1/SW2 ↔ SW3/SW4 deviennent **routés** : 10.101.103.0/24 (SW1-SW3), 10.101.104.0/24 (SW1-SW4), 10.102.103.0/24 (SW2-SW3), 10.102.104.0/24 (SW2-SW4), convention NetCorp (.101/.102 côté distribution, .103/.104 côté accès). Le lien SW1-SW2 devient routé aussi (10.101.102.0/24).
+2. SW3 : SVI VLAN 10 = 172.16.10.254/24 (PC1 inchangé). SW4 : SVI VLAN 10 = **172.16.11.254/24**, et PC2 passe en 172.16.11.12/24.
+3. OSPF : le bloc A (liens accès-distribution, SVI passives) en **zone 2** ; SW1 et SW2 deviennent ABR 0/2 et n'annoncent au cœur que **172.16.10.0/23**. Tous les liens routés en point-to-point.
+4. Plus aucun HSRP ni SVI sur SW1/SW2 pour les VLAN 10/20 ; aucun port en état *BLK* sur SW3/SW4.
+5. BFD (100 ms × 3) entre accès et distribution du bloc A.
+6. **Prédictions écrites** : (a) nombre de chemins ECMP de SW3 vers 198.51.100.1 ; (b) ce que PC1 utilise désormais comme passerelle et pourquoi il n'y a plus besoin de FHRP ; (c) ce que l'on perd avec ce design (une phrase).
+7. Tests : PC1 → 198.51.100.1, PC2 → 198.51.100.1, PC1 → PC2, PC1 → PC3 ; coupure de SW3 e0/0 pendant un ping continu : perte < 1 s.
+
+**Contraintes**
+
+- C1 : aucune route statique.
+- C2 : pas de `spanning-tree mode` ni de priorité STP à changer : si STP a encore un port bloqué, le design est faux.
+- C3 : le bloc B n'est pas modifié.
+
+**Grille (10 points)** : liens routés et adressage (2) · SVI d'accès et PC2 (1) · zone 2, ABR, résumé /23 (3) · plus de HSRP, zéro port bloqué (1) · BFD (1) · prédictions (1) · tests et bascule (1).
+
+```bash
+python3 scripts/lab.py check part07-architecture/ch22-enterprise-architecture --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! SW1 (SW2 symétrique avec 10.102.x)
+no interface Vlan10
+no interface Vlan20
+interface Ethernet0/1
+ no switchport
+ ip address 10.101.102.101 255.255.255.0
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+interface Ethernet0/2
+ no switchport
+ ip address 10.101.103.101 255.255.255.0
+ ip ospf network point-to-point
+ ip ospf 1 area 2
+ bfd interval 100 min_rx 100 multiplier 3
+ ip ospf bfd
+interface Ethernet0/3
+ no switchport
+ ip address 10.101.104.101 255.255.255.0
+ ip ospf network point-to-point
+ ip ospf 1 area 2
+ bfd interval 100 min_rx 100 multiplier 3
+ ip ospf bfd
+router ospf 1
+ area 2 range 172.16.10.0 255.255.254.0
+! SW3 (SW4 : 10.101.104.104, 10.102.104.104, SVI 172.16.11.254)
+ip routing
+interface range Ethernet0/0 - 1
+ no switchport
+ ip ospf network point-to-point
+ ip ospf 1 area 2
+ bfd interval 100 min_rx 100 multiplier 3
+ ip ospf bfd
+interface Ethernet0/0
+ ip address 10.101.103.103 255.255.255.0
+interface Ethernet0/1
+ ip address 10.102.103.103 255.255.255.0
+interface Vlan10
+ ip address 172.16.10.254 255.255.255.0
+ ip ospf 1 area 2
+router ospf 1
+ router-id 10.255.255.103
+ passive-interface Vlan10
+! PC2 : ip address 172.16.11.12 255.255.255.0 / ip default-gateway 172.16.11.254
+```
+
+- **6a** : **2** chemins (via SW1 et via SW2, coûts égaux) : `show ip route 198.51.100.1` sur SW3 montre deux blocs. Le lien SW1-SW2 routé sert de secours si SW1 perd son uplink vers R1.
+- **6b** : la SVI de SW3 (172.16.10.254), locale : une seule passerelle physique, pas de redondance de premier saut à assurer ; la redondance est au niveau des uplinks (ECMP + BFD).
+- **6c** : le VLAN 10 ne peut plus s'étendre entre SW3 et SW4 : chaque switch d'accès a son sous-réseau (d'où PC2 en 172.16.11.x). Mobilité L2 impossible sans overlay (SD-Access).
+- **Résumé** : `area 2 range 172.16.10.0 255.255.254.0` sur **les deux** ABR ; R1 voit `O IA 172.16.10.0/23` par deux chemins. `show spanning-tree` sur SW3 : plus aucune instance sur les uplinks (ports routés) ; seul le port de PC1 reste en STP (Desg FWD, edge).
+- **Bascule** : BFD fait tomber l'adjacence en 300 ms, SPF recalcule, le second chemin ECMP absorbe : 0 à 1 ping perdu.
+</details>

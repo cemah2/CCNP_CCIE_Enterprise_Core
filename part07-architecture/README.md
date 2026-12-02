@@ -11,3 +11,5 @@
 **Ce que cette partie apporte à NetCorp** : un campus dessiné pour durer, une fabric d'accès et un WAN pilotés par des contrôleurs, et les outils pour savoir à tout moment comment va le réseau.
 
 > ⚠️ Nouveautés de `lab.py` utilisées ici, **expérimentales** : nuages EVE-NG (`cloud0`, `cloud1`) dans `topology.yaml`, et consoles SD-WAN (CLI Viptela et cEdge en mode contrôleur, `config-transaction` / `commit`).
+
+**Contenu v2 (chaque chapitre)** : `quiz.yaml` (20 QCM format examen : `python3 scripts/quiz.py --chapitre N`), `lab/expected-outputs.md` (sorties `show` annotées), filtres Wireshark dans la section 8, et un **lab chronométré format examen** en section 14 (`check --level 4`).
