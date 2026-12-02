@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| 📖 **Livre** | Chapitre 20 « Authenticating Wireless Clients » (p. 591-607) |
+| 📖 **Livre** | Chapitre 20 « Authenticating Wireless Clients » (p. 590-607) |
 | 🎯 **Blueprint ENCOR v1.2** | — (domaine Wireless retiré de la v1.2 ; 802.1X et RADIUS restent au programme côté filaire, chapitre 25) |
 | 🏷️ **Tags** | 📘 tout le chapitre |
 | ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 4 h (dont ≈ 1 h d'installation d'ISE) |
@@ -34,12 +34,12 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 
 | Section du livre | Page | Où la pratiquer |
 |---|---|---|
-| Open Authentication | 594-596 | §4.1 · Lab 1.1 |
-| Authenticating with Pre-Shared Key (WPA, WPA2, WPA3, SAE) | 596-598 | §4.2 · Lab 2.1 · Ex. E2, E3 · Ticket T3 |
-| Authenticating with EAP (802.1X, EAPOL, clés PMK / PTK / GTK) | 598-601 | §4.3 · Ex. E4, E5 |
-| Configuring EAP-Based Authentication with External RADIUS Servers | 601-603 | Lab 1.2, 1.3, 1.4 · Tickets T1, T2, T5, T6 |
-| Verifying EAP-Based Authentication Configuration | 603-604 | Lab 1.4 · §11 |
-| Authenticating with WebAuth (LWA, CWA) | 604-607 | §4.4 · Lab 2.2 · Ticket T4 |
+| Open Authentication | 593-595 | §4.1 · Lab 1.1 |
+| Authenticating with Pre-Shared Key (WPA, WPA2, WPA3, SAE) | 595-597 | §4.2 · Lab 2.1 · Ex. E2, E3 · Ticket T3 |
+| Authenticating with EAP (802.1X, EAPOL, clés PMK / PTK / GTK) | 597-600 | §4.3 · Ex. E4, E5 |
+| Configuring EAP-Based Authentication with External RADIUS Servers | 600-602 | Lab 1.2, 1.3, 1.4 · Tickets T1, T2, T5, T6 |
+| Verifying EAP-Based Authentication Configuration | 602-603 | Lab 1.4 · §11 |
+| Authenticating with WebAuth (LWA, CWA) | 603-606 | §4.4 · Lab 2.2 · Ticket T4 |
 
 ## 3. La topologie
 

@@ -238,6 +238,8 @@ class Console:
                 self.write("no\r")
             elif re.search(r"terminate autoinstall\?.*\[yes\]:\s*$", tail, re.S):
                 self.write("yes\r")
+            elif re.search(r"replace them\?\s*\[yes/no\]:\s*$", tail):
+                self.write("yes\r")  # crypto key generate rsa : clés déjà présentes
             elif re.search(r"Press RETURN to get started!?\s*$", tail):
                 self.write("\r")
             elif re.search(r"\[confirm\]\s*$", tail) or re.search(r"\[[\w\-./]+\]\?\s*$", tail):

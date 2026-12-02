@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| 📖 **Livre** | Chapitre 21 « Troubleshooting Wireless Connectivity » (p. 609-622) |
+| 📖 **Livre** | Chapitre 21 « Troubleshooting Wireless Connectivity » (p. 608-621) |
 | 🎯 **Blueprint ENCOR v1.2** | — (domaine Wireless retiré de la v1.2) |
 | 🏷️ **Tags** | 📘 tout le chapitre |
 | ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 3 h |
@@ -33,12 +33,12 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 
 | Section du livre | Page | Où la pratiquer |
 |---|---|---|
-| Introduction : conditions d'une association réussie | 610-611 | §4.1 |
-| Troubleshooting Client Connectivity from the WLC (Client 360) | 612-614 | §4.2, §4.3 · Lab 1.1 |
-| Checking the Client's Association and Signal Status | 614-615 | Ex. E1, E2 |
-| Checking the Client Properties · AP Properties · Client Security | 615-616 | Ex. E3 · Tickets T2, T3, T4 |
-| Troubleshooting the Client (Radioactive Trace) | 616-618 | Lab 1.2 |
-| Troubleshooting Connectivity Problems at the AP (join statistics, radios, tags) | 618-621 | Lab 2.1 · Ex. E4, E5 · Tickets T1, T5, T6 |
+| Introduction : conditions d'une association réussie | 609-610 | §4.1 |
+| Troubleshooting Client Connectivity from the WLC (Client 360) | 611-613 | §4.2, §4.3 · Lab 1.1 |
+| Checking the Client's Association and Signal Status | 613-614 | Ex. E1, E2 |
+| Checking the Client Properties · AP Properties · Client Security | 614-615 | Ex. E3 · Tickets T2, T3, T4 |
+| Troubleshooting the Client (Radioactive Trace) | 615-617 | Lab 1.2 |
+| Troubleshooting Connectivity Problems at the AP (join statistics, radios, tags) | 617-620 | Lab 2.1 · Ex. E4, E5 · Tickets T1, T5, T6 |
 
 ## 3. La topologie
 

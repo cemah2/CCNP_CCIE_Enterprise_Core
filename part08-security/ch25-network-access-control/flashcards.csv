@@ -1,0 +1,34 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Trois phases d'une défense contre les menaces ?;Avant (découvrir, appliquer, durcir), pendant (détecter, bloquer), après (délimiter, contenir, remédier).;ENCOR ch25 nac security design
+Cisco Talos ?;L'équipe de renseignement sur les menaces de Cisco, qui alimente tous ses produits de sécurité.;ENCOR ch25 nac security products
+Secure Malware Analytics (Threat Grid) ?;Un bac à sable qui exécute et analyse les fichiers suspects.;ENCOR ch25 nac security products
+Secure Endpoint (AMP) ?;Protection des terminaux avec analyse rétrospective et trajectoire des fichiers.;ENCOR ch25 nac security products
+Cisco Umbrella ?;Sécurité DNS et proxy cloud : bloque les domaines malveillants avant toute connexion.;ENCOR ch25 nac security products
+Secure Web Appliance (WSA) ?;Proxy web : filtrage d'URL, réputation, antimalware.;ENCOR ch25 nac security products
+Secure Network Analytics (Stealthwatch) ?;Analyse comportementale des flux NetFlow pour détecter les menaces internes.;ENCOR ch25 nac security products
+Que gère le Secure Firewall Management Center (FMC) ?;Les NGFW et NGIPS de façon centralisée.;ENCOR ch25 nac security products
+Qu'ajoute un NGFW à un pare-feu à états ?;Contrôle applicatif, IPS, filtrage d'URL, antimalware, identité des utilisateurs.;ENCOR ch25 nac security products
+Les trois rôles 802.1X ?;Supplicant (terminal), authenticator (switch ou AP), serveur d'authentification (RADIUS, ISE).;ENCOR ch25 nac security dot1x
+Protocole entre supplicant et authenticator ?;EAPOL (EAP over LAN), adresse 01:80:C2:00:00:03.;ENCOR ch25 nac security dot1x
+Que laisse passer un port non autorisé ?;Seulement l'EAPOL (et quelques protocoles de contrôle).;ENCOR ch25 nac security dot1x
+Défaut d'EAP-MD5 ?;Pas d'authentification mutuelle : le client ne vérifie pas le serveur.;ENCOR ch25 nac security eap
+Pourquoi EAP-TLS est-il lourd à déployer ?;Chaque client a besoin d'un certificat signé par une CA de confiance.;ENCOR ch25 nac security eap
+Principe de PEAP ?;Un tunnel TLS ouvert avec le certificat du serveur, puis une méthode interne (MSCHAPv2, GTC, TLS).;ENCOR ch25 nac security eap
+Qu'est-ce qu'EAP-FAST ?;Une méthode tunnelée qui peut s'établir avec un Protected Access Credential (PAC) au lieu de certificats.;ENCOR ch25 nac security eap
+Qu'est-ce que le chaînage EAP ?;Authentifier la machine et l'utilisateur dans la même session (EAP-FASTv2, TEAP).;ENCOR ch25 nac security eap
+MAB ?;MAC Authentication Bypass : l'adresse MAC du terminal sert d'identifiant RADIUS.;ENCOR ch25 nac security mab
+Pourquoi MAB est-il moins sûr ?;Une adresse MAC est facile à usurper.;ENCOR ch25 nac security mab
+LWA ou CWA ?;LWA : portail sur l'équipement d'accès. CWA : MAB puis redirection vers le portail d'ISE et CoA.;ENCOR ch25 nac security webauth
+authentication order ou priority ?;L'ordre fixe la séquence d'essai, la priorité décide quelle méthode reprend la main si une méthode plus prioritaire arrive ensuite.;ENCOR ch25 nac security flexauth
+Qu'est-ce qu'IBNS 2.0 ?;La configuration du contrôle d'accès par politiques (policy-map type control subscriber : événements, classes, actions).;ENCOR ch25 nac security ibns
+Convertir une configuration authentication en IBNS 2.0 ?;authentication display new-style.;ENCOR ch25 nac security ibns
+Commande qui applique les VLAN renvoyés par ISE ?;aaa authorization network default group <groupe RADIUS>.;ENCOR ch25 nac security aaa
+À quoi sert aaa server radius dynamic-author ?;Accepter les CoA d'ISE (UDP 1700) pour changer une session à chaud.;ENCOR ch25 nac security coa
+Attributs RADIUS d'un VLAN dynamique ?;Tunnel-Type 13 (VLAN), Tunnel-Medium-Type 6 (802), Tunnel-Private-Group-ID = VLAN.;ENCOR ch25 nac security radius
+Trois étapes de TrustSec ?;Classification, propagation, application.;ENCOR ch25 nac security trustsec
+Deux façons de propager un SGT ?;En ligne (SGT dans la trame, Cisco Meta Data) ou par SXP (TCP 64999).;ENCOR ch25 nac security trustsec
+Où s'appliquent les SGACL ?;À la sortie (egress), selon la matrice SGT source × SGT destination.;ENCOR ch25 nac security trustsec
+Que protège MACsec ?;La confidentialité et l'intégrité des trames Ethernet, saut par saut (802.1AE).;ENCOR ch25 nac security macsec
+Comment sont échangées les clés MACsec ?;Par MKA (802.1X-2010), en montant aussi Cisco SAP ou clés statiques.;ENCOR ch25 nac security macsec

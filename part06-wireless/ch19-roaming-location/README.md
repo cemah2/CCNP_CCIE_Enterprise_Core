@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| 📖 **Livre** | Chapitre 19 « Understanding Wireless Roaming and Location Services » (p. 573-589) |
+| 📖 **Livre** | Chapitre 19 « Understanding Wireless Roaming and Location Services » (p. 572-589) |
 | 🎯 **Blueprint ENCOR v1.2** | — (domaine Wireless retiré de la v1.2) |
 | 🏷️ **Tags** | 📘 tout le chapitre |
 | ⏱️ **Durée** | Lecture ≈ 1 h 30 · Labs ≈ 3 h |
@@ -34,13 +34,13 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 
 | Section du livre | Page | Où la pratiquer |
 |---|---|---|
-| Roaming Overview · Roaming Between Autonomous APs | 574-578 | §4.1 · Ex. E1 |
-| Intracontroller Roaming | 578-579 | §4.1 · Ex. E2 |
-| Roaming Between Centralized Controllers (CCKM, key caching, 802.11r) | 579-580 | §4.2 · Lab 2.2 · Ticket T6 |
-| Layer 2 Roaming | 580-582 | §4.3 · Ex. E3 |
-| Layer 3 Roaming (ancre, foreign, ancre statique) | 582-584 | §4.3 · Lab 1.3, 2.1 · Tickets T3, T4, T5 |
-| Scaling Mobility with Mobility Groups | 584-585 | §4.4 · Lab 1.1, 1.2 · Tickets T1, T2 |
-| Locating Devices in a Wireless Network | 585-588 | §4.5 · Ex. E6, E7 |
+| Roaming Overview · Roaming Between Autonomous APs | 574-577 | §4.1 · Ex. E1 |
+| Intracontroller Roaming | 577-578 | §4.1 · Ex. E2 |
+| Roaming Between Centralized Controllers (CCKM, key caching, 802.11r) | 578-579 | §4.2 · Lab 2.2 · Ticket T6 |
+| Layer 2 Roaming | 579-581 | §4.3 · Ex. E3 |
+| Layer 3 Roaming (ancre, foreign, ancre statique) | 581-583 | §4.3 · Lab 1.3, 2.1 · Tickets T3, T4, T5 |
+| Scaling Mobility with Mobility Groups | 583-584 | §4.4 · Lab 1.1, 1.2 · Tickets T1, T2 |
+| Locating Devices in a Wireless Network | 584-587 | §4.5 · Ex. E6, E7 |
 
 ## 3. La topologie
 

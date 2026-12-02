@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 770" width="1300" height="770" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1300" height="770" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 26 — Protéger les équipements et l&#x27;infrastructure de NetCorp</text>
+<text x="24" y="56" font-size="13" fill="#475569">ACL (RACL, PACL, VACL) · mots de passe et privilèges · vty, SSH · AAA TACACS+ · pare-feu par zones (ZBFW) · CoPP · durcissement</text>
+<rect x="30" y="110" width="700" height="620" rx="14" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb" stroke-dasharray="6,4"/>
+<text x="42" y="130" font-size="12.5" font-weight="700" fill="#334155">Zone INSIDE — VLAN 10 DATA · 30 SERVERS · 99 MGMT</text>
+<rect x="930" y="110" width="340" height="260" rx="14" fill="#fee2e2" fill-opacity="0.45" stroke="#dc2626" stroke-dasharray="6,4"/>
+<text x="942" y="130" font-size="12.5" font-weight="700" fill="#334155">Zone OUTSIDE</text>
+<rect x="930" y="430" width="340" height="260" rx="14" fill="#ffedd5" fill-opacity="0.45" stroke="#ea580c" stroke-dasharray="6,4"/>
+<text x="942" y="450" font-size="12.5" font-weight="700" fill="#334155">Zone DMZ 172.16.31.0/24</text>
+<line x1="240.0" y1="200.0" x2="400.0" y2="370.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="240.0" y1="370.0" x2="400.0" y2="370.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="240.0" y1="540.0" x2="400.0" y2="370.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="400.0" y1="650.0" x2="400.0" y2="370.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="400.0" y1="370.0" x2="625.0" y2="370.0" stroke="#2563eb" stroke-width="4.0"/>
+<line x1="625.0" y1="370.0" x2="840.0" y2="370.0" stroke="#ea580c" stroke-width="3.0"/>
+<line x1="840.0" y1="370.0" x2="1100.0" y2="240.0" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/>
+<line x1="840.0" y1="370.0" x2="1100.0" y2="560.0" stroke="#ea580c" stroke-width="3.0"/>
+<text class="halo" x="263.6" y="242.2" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="356.4" y="340.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="284.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="346.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/2</text>
+<text class="halo" x="276.7" y="518.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="369.5" y="419.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/3</text>
+<text class="halo" x="409.0" y="608.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0</text>
+<text class="halo" x="409.0" y="428.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e1/0</text>
+<rect x="370.6" y="499.5" width="58.8" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="400.0" y="514.5" font-size="11" text-anchor="middle" fill="#0f172a">VLAN 30</text>
+<text class="halo" x="454.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="573.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="479.9" y="359.5" width="65.2" height="21" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+<text x="512.5" y="374.5" font-size="11" text-anchor="middle" fill="#0f172a">10,30,99</text>
+<text class="halo" x="677.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/1</text>
+<text class="halo" x="790.0" y="383.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1</text>
+<rect x="690.3" y="359.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1"/>
+<text x="732.5" y="374.5" font-size="11" text-anchor="middle" fill="#0f172a">10.1.4.0/24</text>
+<text class="halo" x="888.7" y="359.7" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi2</text>
+<text class="halo" x="1057.5" y="275.3" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="927.8" y="294.5" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+<text x="970.0" y="309.5" font-size="11" text-anchor="middle" fill="#0f172a">10.4.5.0/24</text>
+<text class="halo" x="875.1" y="410.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi3</text>
+<text class="halo" x="1057.5" y="544.1" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<g transform="translate(240,200)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="208" y="190.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PC1</text>
+<text class="halo" x="208" y="205.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">VLAN 10 · 172.16.10.11</text>
+<text class="halo" x="208" y="219.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">PACL sur son port</text>
+<g transform="translate(240,370)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="208" y="360.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PC3</text>
+<text class="halo" x="208" y="375.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">VLAN 10 · 172.16.10.12</text>
+<text class="halo" x="208" y="389.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">filtré par la VACL</text>
+<g transform="translate(240,540)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="208" y="530.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PC2</text>
+<text class="halo" x="208" y="545.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">poste d&#x27;admin</text>
+<text class="halo" x="208" y="559.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">VLAN 99 · 172.16.99.11</text>
+<g transform="translate(400,650)"><rect x="-18" y="-24" width="36" height="48" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/><rect x="-13" y="-19" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-16" r="1.6" fill="#22c55e"/><rect x="-13" y="-9" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-6" r="1.6" fill="#22c55e"/><rect x="-13" y="1" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="4" r="1.6" fill="#22c55e"/><rect x="-13" y="11" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="14" r="1.6" fill="#22c55e"/></g>
+<text class="halo" x="428" y="640.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">ISE</text>
+<text class="halo" x="428" y="655.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">TACACS+ (facultatif)</text>
+<text class="halo" x="428" y="669.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">VLAN 30 · 172.16.30.10</text>
+<g transform="translate(400,370)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0f766e" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/></g>
+<text class="halo" x="475" y="404.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">SW1</text>
+<text class="halo" x="475" y="419.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">mgmt 172.16.99.101</text>
+<g transform="translate(625,370)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="625" y="312.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R1</text>
+<text class="halo" x="625" y="327.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.1</text>
+<text class="halo" x="625" y="340.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">SSH, AAA, CoPP, durcissement</text>
+<g transform="translate(840,370)"><rect x="-28" y="-18" width="56" height="36" rx="3" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5"/><line x1="-28" y1="-8" x2="28" y2="-8" stroke="#fecaca" stroke-width="1.2"/><line x1="-28" y1="2" x2="28" y2="2" stroke="#fecaca" stroke-width="1.2"/><line x1="-28" y1="12" x2="28" y2="12" stroke="#fecaca" stroke-width="1.2"/></g>
+<text class="halo" x="840" y="404.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R4</text>
+<text class="halo" x="840" y="419.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">ZBFW</text>
+<text class="halo" x="840" y="432.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo0 10.255.255.4</text>
+<g transform="translate(1100,240)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1100" y="277.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">R5</text>
+<text class="halo" x="1100" y="292.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">FAI / Internet</text>
+<text class="halo" x="1100" y="305.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Lo1 198.51.100.1/24</text>
+<g transform="translate(1100,560)"><rect x="-18" y="-24" width="36" height="48" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/><rect x="-13" y="-19" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-16" r="1.6" fill="#22c55e"/><rect x="-13" y="-9" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-6" r="1.6" fill="#22c55e"/><rect x="-13" y="1" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="4" r="1.6" fill="#22c55e"/><rect x="-13" y="11" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="14" r="1.6" fill="#22c55e"/></g>
+<text class="halo" x="1100" y="600.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">SRV1</text>
+<text class="halo" x="1100" y="615.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">serveur web 172.16.31.11</text>
+<text class="halo" x="1100" y="628.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">passerelle R4 Gi3 .254</text>
+<line x1="24" y1="744" x2="54" y2="744" stroke="#64748b" stroke-width="2.0"/><text x="62" y="748" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<line x1="178.39999999999998" y1="744" x2="208.39999999999998" y2="744" stroke="#2563eb" stroke-width="4.0"/><text x="216.39999999999998" y="748" font-size="11.5" fill="#334155">Trunk 802.1Q</text>
+<line x1="319.59999999999997" y1="744" x2="349.59999999999997" y2="744" stroke="#ea580c" stroke-width="3.0"/><text x="357.59999999999997" y="748" font-size="11.5" fill="#334155">Lien routé (L3)</text>
+<line x1="480.59999999999997" y1="744" x2="510.59999999999997" y2="744" stroke="#7c3aed" stroke-width="3.0" stroke-dasharray="8,5"/><text x="518.5999999999999" y="748" font-size="11.5" fill="#334155">WAN / Internet</text>
+<text x="1276" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch26</text>
+</svg>

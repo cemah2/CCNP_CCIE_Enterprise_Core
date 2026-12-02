@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 760" width="1250" height="760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<style>.halo{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="1250" height="760" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#0f172a">Chapitre 25 — Contrôle d&#x27;accès au réseau du siège NetCorp</text>
+<text x="24" y="56" font-size="13" fill="#475569">802.1X (supplicant, authenticator, ISE) · MAB · VLAN dynamique · ordre et priorité des méthodes · CoA · IBNS 2.0</text>
+<rect x="40" y="110" width="330" height="610" rx="14" fill="#fee2e2" fill-opacity="0.45" stroke="#dc2626" stroke-dasharray="6,4"/>
+<text x="52" y="130" font-size="12.5" font-weight="700" fill="#334155">Ports contrôlés (authentication port-control auto)</text>
+<rect x="820" y="110" width="400" height="610" rx="14" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a" stroke-dasharray="6,4"/>
+<text x="832" y="130" font-size="12.5" font-weight="700" fill="#334155">Réseau de confiance</text>
+<line x1="310.0" y1="170.0" x2="640.0" y2="415.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="310.0" y1="320.0" x2="640.0" y2="415.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="310.0" y1="510.0" x2="640.0" y2="415.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="310.0" y1="660.0" x2="640.0" y2="415.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="1010.0" y1="580.0" x2="640.0" y2="415.0" stroke="#64748b" stroke-width="2.0"/>
+<line x1="640.0" y1="415.0" x2="1010.0" y2="260.0" stroke="#2563eb" stroke-width="4.0"/>
+<text class="halo" x="340.0" y="207.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="591.3" y="394.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/1</text>
+<text class="halo" x="349.8" y="344.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0</text>
+<text class="halo" x="585.6" y="412.7" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/2</text>
+<text class="halo" x="354.8" y="510.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="590.6" y="442.6" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/3</text>
+<text class="halo" x="350.7" y="645.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<text class="halo" x="602.0" y="458.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/4</text>
+<text class="halo" x="971.7" y="557.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0</text>
+<text class="halo" x="693.0" y="432.8" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/5</text>
+<rect x="795.6" y="487.0" width="58.8" height="21" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+<text x="825.0" y="502.0" font-size="11" text-anchor="middle" fill="#0f172a">VLAN 30</text>
+<text class="halo" x="693.3" y="406.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">Gi1/0/8</text>
+<text class="halo" x="965.5" y="292.4" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1e293b">e0/0</text>
+<rect x="782.8" y="327.0" width="84.4" height="21" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+<text x="825.0" y="342.0" font-size="11" text-anchor="middle" fill="#0f172a">10,30,40,99</text>
+<g transform="translate(310,170)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="278" y="160.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PC1</text>
+<text class="halo" x="278" y="175.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">supplicant IOS (EAP-MD5)</text>
+<text class="halo" x="278" y="189.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">utilisateur bob → VLAN 10</text>
+<g transform="translate(310,320)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="278" y="310.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">WIN11</text>
+<text class="halo" x="278" y="325.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">supplicant Windows (PEAP)</text>
+<text class="halo" x="278" y="339.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">utilisatrice alice → VLAN 10</text>
+<g transform="translate(310,510)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="278" y="500.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">PRN1</text>
+<text class="halo" x="278" y="515.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">imprimante : MAB</text>
+<text class="halo" x="278" y="529.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">connue → VLAN 30</text>
+<g transform="translate(310,660)"><rect x="-22" y="-20" width="44" height="30" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/><rect x="-18" y="-16" width="36" height="22" fill="#e2e8f0"/><rect x="-5" y="10" width="10" height="6" fill="#475569"/><rect x="-14" y="16" width="28" height="4" rx="1" fill="#475569"/></g>
+<text class="halo" x="278" y="650.5" font-size="14" font-weight="700" text-anchor="end" fill="#0f172a">CAM1</text>
+<text class="halo" x="278" y="665.5" font-size="11" font-weight="400" text-anchor="end" fill="#334155">caméra inconnue : MAB</text>
+<text class="halo" x="278" y="679.0" font-size="11" font-weight="400" text-anchor="end" fill="#334155">→ VLAN 40 GUEST</text>
+<g transform="translate(640,415)"><rect x="-32" y="-18" width="64" height="36" rx="6" fill="#0f766e" stroke="#063b37" stroke-width="1.5"/><path d="M-18,-6 L14,-6 M9,-10 L14,-6 L9,-2" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M18,6 L-14,6 M-9,10 L-14,6 L-9,2" stroke="#ffffff" stroke-width="2.2" fill="none"/></g>
+<text class="halo" x="670" y="475.0" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">SW1</text>
+<text class="halo" x="670" y="490.0" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">authenticator (Catalyst 9000v)</text>
+<text class="halo" x="670" y="503.5" font-size="11" font-weight="400" text-anchor="middle" fill="#334155">Vlan99 172.16.99.101</text>
+<g transform="translate(1010,260)"><ellipse cx="0" cy="0" rx="30" ry="21" fill="#1d4ed8" stroke="#0b1f4d" stroke-width="1.5"/><path d="M-16,-6 L-4,-6 M-8,-10 L-4,-6 L-8,-2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M16,6 L4,6 M8,10 L4,6 L8,2" stroke="#ffffff" stroke-width="2.4" fill="none"/><path d="M4,-6 L16,-6 M12,-10 L16,-6 L12,-2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/><path d="M-4,6 L-16,6 M-12,10 L-16,6 L-12,2" stroke="#ffffff" stroke-width="2.4" fill="none" opacity=".75"/></g>
+<text class="halo" x="1050" y="250.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">R1</text>
+<text class="halo" x="1050" y="265.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">.254 des VLAN 10, 30, 40, 99</text>
+<text class="halo" x="1050" y="279.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">DHCP · NTP</text>
+<g transform="translate(1010,580)"><rect x="-18" y="-24" width="36" height="48" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.5"/><rect x="-13" y="-19" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-16" r="1.6" fill="#22c55e"/><rect x="-13" y="-9" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="-6" r="1.6" fill="#22c55e"/><rect x="-13" y="1" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="4" r="1.6" fill="#22c55e"/><rect x="-13" y="11" width="26" height="6" rx="1" fill="#cbd5e1"/><circle cx="9" cy="14" r="1.6" fill="#22c55e"/></g>
+<text class="halo" x="1038" y="570.5" font-size="14" font-weight="700" text-anchor="start" fill="#0f172a">ISE</text>
+<text class="halo" x="1038" y="585.5" font-size="11" font-weight="400" text-anchor="start" fill="#334155">serveur d&#x27;authentification</text>
+<text class="halo" x="1038" y="599.0" font-size="11" font-weight="400" text-anchor="start" fill="#334155">172.16.30.10 (VLAN 30)</text>
+<line x1="24" y1="734" x2="54" y2="734" stroke="#64748b" stroke-width="2.0"/><text x="62" y="738" font-size="11.5" fill="#334155">Accès (1 VLAN)</text>
+<line x1="178.39999999999998" y1="734" x2="208.39999999999998" y2="734" stroke="#2563eb" stroke-width="4.0"/><text x="216.39999999999998" y="738" font-size="11.5" fill="#334155">Trunk 802.1Q</text>
+<text x="1226" y="34" font-size="10.5" text-anchor="end" fill="#94a3b8">CCNP_CCIE_Enterprise_Core · ch25</text>
+</svg>

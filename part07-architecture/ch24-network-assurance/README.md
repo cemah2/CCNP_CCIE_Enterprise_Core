@@ -411,4 +411,4 @@ python3 scripts/lab.py check part07-architecture/ch24-network-assurance
 ## 13. Pour aller plus loin
 
 - ⬅️ [Chapitre 23 — Fabric Technologies](../ch23-fabric/README.md)
-- ➡️ Partie VIII — Security (chapitre 25) *(à venir)*
+- ➡️ [Chapitre 25 — Secure Network Access Control](../../part08-security/ch25-network-access-control/README.md)

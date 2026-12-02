@@ -49,8 +49,8 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | **VII — Architecture** | [22. Enterprise Network Architecture](part07-architecture/ch22-enterprise-architecture/README.md) | 🎯 1.1 | ✅ |
 | | [23. Fabric Technologies (SD-Access, SD-WAN)](part07-architecture/ch23-fabric/README.md) | 🎯 1.2-1.3 | ✅ |
 | | [24. Network Assurance](part07-architecture/ch24-network-assurance/README.md) | 🎯 4.1-4.5 | ✅ |
-| **VIII — Security** | 25. Secure Network Access Control | 🎯 5.4 · 📘 | 🚧 |
-| | 26. Device Access Control & Infrastructure Security | 🎯 5.1-5.2 | 🚧 |
+| **VIII — Security** | [25. Secure Network Access Control](part08-security/ch25-network-access-control/README.md) | 🎯 5.4 · 📘 | ✅ |
+| | [26. Device Access Control & Infrastructure Security](part08-security/ch26-device-security/README.md) | 🎯 5.1-5.2 | ✅ |
 | **IX — SDN** | 27. Virtualization | 🎯 2.1 | 🚧 |
 | | 28. Foundational Network Programmability | 🎯 4.6 · 5.3 · 6.1-6.5 | 🚧 |
 | | 29. Introduction to Automation Tools | 🎯 6.6-6.7 | 🚧 |

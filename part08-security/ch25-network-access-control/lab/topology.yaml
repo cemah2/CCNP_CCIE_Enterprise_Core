@@ -1,0 +1,32 @@
+# Topologie du lab — Chapitre 25 : Secure Network Access Control
+# Lab LOURD (≈ 40 Go avec WIN11) : ISE 3.4 + Catalyst 9000v + Windows 11. À faire seul.
+# 802.1X (EAP-MD5 depuis un IOL, PEAP depuis Windows), MAB, VLAN dynamiques renvoyés par ISE.
+title: "Chapitre 25 — Contrôle d'accès au réseau du siège NetCorp"
+subtitle: "802.1X (supplicant, authenticator, ISE) · MAB · VLAN dynamique · ordre et priorité des méthodes · CoA · IBNS 2.0"
+footer: "CCNP_CCIE_Enterprise_Core · ch25"
+canvas: {width: 1250, height: 760}
+
+eve:
+  lab: ch25-network-access-control
+  description: "Workbook ENCOR ch25 — 802.1X, MAB, VLAN dynamique avec ISE"
+
+zones:
+  - {label: "Ports contrôlés (authentication port-control auto)", x: 40, y: 110, w: 330, h: 610, color: "#fee2e2", stroke: "#dc2626"}
+  - {label: "Réseau de confiance", x: 820, y: 110, w: 400, h: 610, color: "#dcfce7", stroke: "#16a34a"}
+
+nodes:
+  PC1: {kind: iol-host, role: host, x: 310, y: 170, label: left, info: ["supplicant IOS (EAP-MD5)", "utilisateur bob → VLAN 10"]}
+  WIN11: {kind: win11, role: host, x: 310, y: 320, label: left, info: ["supplicant Windows (PEAP)", "utilisatrice alice → VLAN 10"]}
+  PRN1: {kind: iol-host, role: host, x: 310, y: 510, label: left, info: ["imprimante : MAB", "connue → VLAN 30"]}
+  CAM1: {kind: iol-host, role: host, x: 310, y: 660, label: left, info: ["caméra inconnue : MAB", "→ VLAN 40 GUEST"]}
+  SW1: {kind: cat9kv, role: switch, x: 640, y: 415, label: below, label_dy: 26, label_dx: 30, info: ["authenticator (Catalyst 9000v)", "Vlan99 172.16.99.101"]}
+  R1: {kind: iol-l3, role: router, x: 1010, y: 260, label: right, info: [".254 des VLAN 10, 30, 40, 99", "DHCP · NTP"]}
+  ISE: {kind: ise, role: server, x: 1010, y: 580, label: right, info: ["serveur d'authentification", "172.16.30.10 (VLAN 30)"]}
+
+links:
+  - {a: PC1, ai: e0/0, b: SW1, bi: Gi1/0/1, style: access}
+  - {a: WIN11, ai: e0, b: SW1, bi: Gi1/0/2, style: access}
+  - {a: PRN1, ai: e0/0, b: SW1, bi: Gi1/0/3, style: access}
+  - {a: CAM1, ai: e0/0, b: SW1, bi: Gi1/0/4, style: access}
+  - {a: ISE, ai: e0, b: SW1, bi: Gi1/0/5, style: access, label: "VLAN 30"}
+  - {a: SW1, ai: Gi1/0/8, b: R1, bi: e0/0, style: trunk, label: "10,30,40,99"}

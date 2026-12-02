@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| 📖 **Livre** | Chapitre 18 « Wireless Infrastructure » (p. 543-571) |
+| 📖 **Livre** | Chapitre 18 « Wireless Infrastructure » (p. 542-571) |
 | 🎯 **Blueprint ENCOR v1.2** | — (domaine Wireless retiré de la v1.2) |
 | 🏷️ **Tags** | 📘 tout le chapitre |
 | ⏱️ **Durée** | Lecture ≈ 2 h 30 · Labs ≈ 4 h (dont ≈ 30 min de premier démarrage des vWLC) |
@@ -37,15 +37,15 @@ Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flas
 
 | Section du livre | Page | Où la pratiquer |
 |---|---|---|
-| Wireless Deployment Models · Autonomous Deployment | 546-548 | §4.1 · Ex. E1 |
-| Cisco AP Operation · Centralized WLC · Cloud · Distributed · Embedded | 548-553 | §4.1, §4.2 · Ex. E2 |
-| Pairing Lightweight APs and WLCs (états d'un AP) | 553-554 | §4.3 · Ex. E3 |
-| WLC Discovery | 554-556 | Lab 1.2, 1.3 · Tickets T1, T2 |
-| Selecting a WLC · Maintaining WLC Availability | 556-557 | Lab 2.2 · Ex. E4 |
-| Cisco AP Modes | 557-558 | §4.4 · Ex. E5 |
-| Segmenting Wireless Configurations (profils et tags) | 558-560 | §4.5 · Lab 2.1, 2.3 · Ticket T6 |
-| Leveraging Antennas: Radiation Patterns · Gain · Beamwidth · Polarization | 560-565 | §4.6 · Ex. E6, E7 |
-| Omnidirectional Antennas · Directional Antennas | 565-570 | §4.6 · Défi D3 |
+| Wireless Deployment Models · Autonomous Deployment | 545-547 | §4.1 · Ex. E1 |
+| Cisco AP Operation · Centralized WLC · Cloud · Distributed · Embedded | 547-552 | §4.1, §4.2 · Ex. E2 |
+| Pairing Lightweight APs and WLCs (états d'un AP) | 552-553 | §4.3 · Ex. E3 |
+| WLC Discovery | 553-555 | Lab 1.2, 1.3 · Tickets T1, T2 |
+| Selecting a WLC · Maintaining WLC Availability | 555-556 | Lab 2.2 · Ex. E4 |
+| Cisco AP Modes | 556-557 | §4.4 · Ex. E5 |
+| Segmenting Wireless Configurations (profils et tags) | 557-559 | §4.5 · Lab 2.1, 2.3 · Ticket T6 |
+| Leveraging Antennas: Radiation Patterns · Gain · Beamwidth · Polarization | 559-564 | §4.6 · Ex. E6, E7 |
+| Omnidirectional Antennas · Directional Antennas | 564-569 | §4.6 · Défi D3 |
 
 ## 3. La topologie
 
