@@ -119,6 +119,7 @@ ise:
   ethernet: 1
   if_offset: 0
   icon: Server.png
+  no_startup_config: true
 
 ubuntu:
   type: qemu
@@ -179,6 +180,7 @@ vwlc:
   ethernet: 2
   if_offset: 0
   icon: Wireless LAN Controller.png
+  no_startup_config: true
 
 # Contrôleurs SD-WAN (chapitre 23)
 vtmgmt:

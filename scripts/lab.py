@@ -140,6 +140,10 @@ class Eve:
 # =========================================================================== #
 IAC, DONT, DO, WONT, WILL, SB, SE = 255, 254, 253, 252, 251, 250, 240
 PROMPT_RE = re.compile(r"(?:^|\n)[ \t]*(?P<host>[A-Za-z0-9_.\-]+)(?P<mode>\([^)\n]*\))?(?P<lvl>[#>]) ?$")
+# Prompt d'un WLC AireOS : « (Cisco Controller) > » ou « (WLC1) > » (éventuellement « (config) »)
+WLC_PROMPT_RE = re.compile(r"(?:^|\n)[ \t]*\([^)\n]+\)[ \t]*(?:\([^)\n]*\)[ \t]*)?>[ \t]*$")
+WLC_USER = os.environ.get("WLC_USER", "admin")
+WLC_PASS = os.environ.get("WLC_PASS", "NetCorp123")
 
 
 class Console:
@@ -151,6 +155,7 @@ class Console:
             raise EveError(f"{name} : console {host}:{port} injoignable ({e}). Le nœud est-il démarré ?") from None
         self.sock.setblocking(False)
         self.buf = ""
+        self.wlc = False
 
     def close(self):
         try:
@@ -204,8 +209,20 @@ class Console:
             if "--More--" in tail:
                 data = data.replace("--More--", "")
                 self.write(" ")
+            if WLC_PROMPT_RE.search(data):
+                self.wlc = True
+                return data
             if PROMPT_RE.search(data):
                 return data
+            if re.search(r"(?:^|\n)User:\s*$", tail):
+                self.write(WLC_USER + "\r")
+                continue
+            if self.wlc_login_pending(tail):
+                self.write(WLC_PASS + "\r")
+                continue
+            if re.search(r"\(y/n\)\s*$", tail, re.I):
+                self.write("y\r")
+                continue
             if re.search(r"initial configuration dialog\?.*\[yes/no\]:\s*$", tail, re.S):
                 self.write("no\r")
             elif re.search(r"terminate autoinstall\?.*\[yes\]:\s*$", tail, re.S):
@@ -216,6 +233,11 @@ class Console:
                 self.write("\r")
         raise EveError(f"{self.name} : pas de prompt après {timeout}s (dernier texte : {data[-120:]!r})")
 
+    @staticmethod
+    def wlc_login_pending(tail: str) -> bool:
+        """« Password: » juste après une saisie d'utilisateur WLC (les IOL du workbook n'ont pas de mot de passe)."""
+        return bool(re.search(r"User:[^\n]*\n\s*Password:\s*$", tail))
+
     def sync(self):
         """Ramène la console au mode privilégié et désactive la pagination."""
         for _ in range(6):
@@ -224,6 +246,9 @@ class Console:
                 out = self.read_until_prompt(8)
             except EveError:
                 continue
+            if self.wlc:
+                self.cmd("config paging disable")
+                return
             m = PROMPT_RE.search(out)
             if m and m.group("mode"):
                 self.write("end\r")
@@ -248,12 +273,19 @@ class Console:
         # retire l'écho de la commande et le prompt final
         if lines and command.strip() and command.strip()[:20] in lines[0]:
             lines = lines[1:]
-        if lines and PROMPT_RE.search("\n" + lines[-1]):
+        if lines and (PROMPT_RE.search("\n" + lines[-1]) or WLC_PROMPT_RE.search("\n" + lines[-1])):
             lines = lines[:-1]
         return "\n".join(lines).strip("\n")
 
     def configure(self, lines: list[str]) -> list[str]:
         errors = []
+        if self.wlc:
+            # AireOS : pas de mode configuration, chaque ligne « config … » est une commande
+            for line in lines:
+                out = self.cmd(line.strip(), timeout=30)
+                if re.search(r"Incorrect (usage|input)|Invalid|Error|not allowed|Request failed", out, re.I):
+                    errors.append(f"{line.strip()}  →  {out.strip().splitlines()[-1] if out.strip() else '?'}")
+            return errors
         self.cmd("configure terminal")
         for line in lines:
             out = self.cmd(line, timeout=30)
@@ -318,6 +350,25 @@ def config_lines(text: str) -> list[str]:
     return out
 
 
+TOKEN_RE = re.compile(r"\{\{mac:([A-Za-z0-9_\-]+)\}\}")
+
+
+def resolve_tokens(eve: "Eve", lab: str, lines: list[str]) -> list[str]:
+    """Remplace {{mac:NŒUD}} par l'adresse MAC de mobilité d'un WLC (1re ligne de show mobility summary)."""
+    wanted = sorted({m for line in lines for m in TOKEN_RE.findall(line)})
+    if not wanted:
+        return lines
+    macs = {}
+    for node, con in consoles_for(eve, lab, wanted).items():
+        out = con.cmd("show mobility summary")
+        con.close()
+        m = re.search(r"^\s*([0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5})\s+\d+\.\d+\.\d+\.\d+", out, re.M)
+        if not m:
+            raise EveError(f"{node} : MAC de mobilité introuvable dans « show mobility summary »")
+        macs[node] = m.group(1)
+    return [TOKEN_RE.sub(lambda mm: macs[mm.group(1)], line) for line in lines]
+
+
 def consoles_for(eve: Eve, lab: str, names: list[str]) -> dict[str, Console]:
     nodes = eve.nodes(lab)
     res = {}
@@ -380,6 +431,9 @@ def cmd_build(args):
     for name, n in topo["nodes"].items():
         kind = KINDS[n["kind"]]
         cfg_file = cfg_dir / f"{name}.cfg"
+        if kind.get("no_startup_config"):
+            # vWLC, ISE… : pas d'injection de configuration (assistant au 1er démarrage) ; utiliser « push » ensuite
+            cfg_file = cfg_dir / f"{name}.__none__"
         payload = {
             "type": kind["type"],
             "template": kind["template"],
@@ -449,7 +503,7 @@ def cmd_push(args):
     cons = consoles_for(eve, lab, list(files))
     total_err = 0
     for name, path in files.items():
-        lines = config_lines(path.read_text(encoding="utf-8"))
+        lines = resolve_tokens(eve, lab, config_lines(path.read_text(encoding="utf-8")))
         print(f"→ {name} : {len(lines)} lignes…", end="", flush=True)
         errors = cons[name].configure(lines)
         if args.save:
@@ -478,7 +532,7 @@ def cmd_break(args):
     eve = Eve()
     cons = consoles_for(eve, lab, list(sections))
     for name, lines in sections.items():
-        cons[name].configure(lines)
+        cons[name].configure(resolve_tokens(eve, lab, lines))
         cons[name].close()
     print(f"{YELLOW}Panne {args.ticket.upper()} injectée.{RESET} Lis l'énoncé du ticket dans le README et dépanne !")
 

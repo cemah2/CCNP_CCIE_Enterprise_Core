@@ -1,0 +1,27 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Que vérifie l'authentification ouverte ?;Rien : tout client peut s'associer, sans chiffrement.;ENCOR ch20 wireless auth open
+Avec quoi combine-t-on souvent un WLAN ouvert ?;Une WebAuth (charte ou identifiants) et un isolement des invités.;ENCOR ch20 wireless auth open
+Deux modes de toutes les versions de WPA ?;Personnel (clé prépartagée) et entreprise (802.1X).;ENCOR ch20 wireless auth wpa
+La clé PSK est-elle transmise sur l'air ?;Non : elle sert à dériver les clés lors de la poignée de main en 4 temps.;ENCOR ch20 wireless auth wpa
+Attaque possible contre WPA2-PSK ?;Capturer la poignée de main puis deviner la clé par dictionnaire hors ligne.;ENCOR ch20 wireless auth wpa
+Qu'apporte SAE (WPA3-Personnel) ?;Un échange de clé résistant aux attaques par dictionnaire hors ligne, et la confidentialité persistante.;ENCOR ch20 wireless auth wpa3
+Chiffrement de WPA, WPA2 ?;WPA : TKIP. WPA2 : AES-CCMP.;ENCOR ch20 wireless auth wpa
+Pourquoi éviter les modes mixtes WPA+WPA2 ?;Le WLAN n'est jamais plus sûr que la suite la plus faible activée.;ENCOR ch20 wireless auth wpa
+Les trois rôles 802.1X ?;Supplicant (client), authenticator (AP + WLC), serveur d'authentification (RADIUS, ISE).;ENCOR ch20 wireless auth dot1x
+Avant la fin de l'authentification 802.1X, que laisse passer l'AP ?;Uniquement les trames EAPOL.;ENCOR ch20 wireless auth dot1x
+Où configure-t-on la méthode EAP (PEAP, EAP-TLS) ?;Sur le serveur RADIUS et dans le supplicant, le WLC ne fait que relayer.;ENCOR ch20 wireless auth eap
+Méthodes EAP citées dans le livre ?;LEAP, EAP-FAST, PEAP, EAP-TLS, EAP-TTLS, EAP-SIM.;ENCOR ch20 wireless auth eap
+PTK et GTK ?;PTK : clés unicast dérivées de la PMK. GTK : clés broadcast et multicast dérivées de la GMK.;ENCOR ch20 wireless auth keys
+Quel message de la poignée de main transporte la GTK ?;Le message 3 (EAPOL-Key avec GTK et MIC).;ENCOR ch20 wireless auth keys
+Déclarer un serveur RADIUS sur AireOS ?;config radius auth add <index> <IP> 1812 ascii <secret>.;ENCOR ch20 wireless auth aireos
+Associer un serveur RADIUS à un WLAN sur AireOS ?;config wlan radius_server auth add <wlan> <index> (WLAN désactivé).;ENCOR ch20 wireless auth aireos
+Passer un WLAN AireOS en WPA2-PSK ?;config wlan security wpa akm 802.1x disable <id>, psk enable <id>, psk set-key ascii <clé> <id>.;ENCOR ch20 wireless auth aireos
+Tester RADIUS depuis un WLC AireOS sans client ?;test aaa radius username <u> password <p> wlan-id <id>, puis test aaa show radius.;ENCOR ch20 wireless auth aireos
+Équivalent 9800 de config wlan radius_server ?;Une AAA method list dot1x pointant vers un groupe de serveurs, choisie dans la sécurité AAA du WLAN.;ENCOR ch20 wireless auth 9800
+Quatre variantes de LWA ?;Base interne, base externe (RADIUS ou LDAP), redirection externe, passthrough.;ENCOR ch20 wireless auth webauth
+Qu'est-ce que la CWA ?;Central Web Authentication : portail et comptes invités sur ISE.;ENCOR ch20 wireless auth webauth
+WebAuth passthrough ?;L'utilisateur accepte une charte, sans identifiant.;ENCOR ch20 wireless auth webauth
+Où se fait la WebAuth avec une ancre invités ?;Sur l'ancre, la sécurité du WLAN doit être identique sur l'ancre et le foreign.;ENCOR ch20 wireless auth webauth
+Créer un compte invité local sur AireOS ?;config netuser add <user> <mdp> wlan <id> userType guest lifetime <s> description <txt>.;ENCOR ch20 wireless auth aireos webauth

@@ -1,0 +1,26 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Association Request ou Reassociation Request ?;Association : nouvelle association. Réassociation : passage d'un AP à un autre en conservant l'état du client.;ENCOR ch19 wireless roaming
+Qui garde l'état des clients entre AP autonomes ?;Chaque AP, dans sa propre table d'associations.;ENCOR ch19 wireless roaming
+Que fait le WLC lors d'une itinérance intracontrôleur ?;Il associe le client au tunnel CAPWAP du nouvel AP, VLAN et adresse inchangés.;ENCOR ch19 wireless roaming
+Quand une itinérance intercontrôleur est-elle de niveau 2 ?;Quand le WLAN est dans le même VLAN / sous-réseau sur les deux WLC.;ENCOR ch19 wireless roaming l2
+Itinérance de niveau 3 : ancre et foreign ?;Ancre : WLC d'origine qui garde le sous-réseau du client. Foreign : WLC où le client est associé, qui tunnelle son trafic vers l'ancre.;ENCOR ch19 wireless roaming l3
+Le client change-t-il d'adresse IP lors d'une itinérance de niveau 3 ?;Non : son trafic revient à l'ancre par un tunnel entre contrôleurs.;ENCOR ch19 wireless roaming l3
+Pourquoi une ancre statique pour les invités ?;Pour faire sortir tout le trafic invité par un WLC choisi (souvent en DMZ), quel que soit le WLC d'association.;ENCOR ch19 wireless roaming anchor
+Condition pour qu'une ancre accepte les clients d'un foreign ?;Même WLAN avec exactement la même sécurité des deux côtés, et mobilité Up.;ENCOR ch19 wireless roaming anchor
+CCKM ?;Cisco Centralized Key Management : un contrôleur garde les clés des clients et les distribue aux AP (clients CCX).;ENCOR ch19 wireless roaming fast
+Key caching ?;Le client garde les clés de ses associations précédentes et les réutilise en revenant vers un AP déjà utilisé.;ENCOR ch19 wireless roaming fast
+802.11r ?;Fast BSS Transition : le client négocie les clés pour l'AP cible avant de quitter l'AP actuel.;ENCOR ch19 wireless roaming fast
+Taille maximale d'un groupe de mobilité ?;24 contrôleurs.;ENCOR ch19 wireless roaming mobility
+Taille maximale d'une liste de mobilité ?;72 contrôleurs.;ENCOR ch19 wireless roaming mobility
+Deux WLC dans des groupes différents mais dans la liste l'un de l'autre ?;Itinérance possible mais sans partage des clés : authentification complète.;ENCOR ch19 wireless roaming mobility
+Deux WLC absents de la liste l'un de l'autre ?;Ils s'ignorent : pas d'itinérance, le client recommence associate et authentification.;ENCOR ch19 wireless roaming mobility
+Ajouter un pair de mobilité sur AireOS ?;config mobility group member add <MAC> <IP> <groupe>, des deux côtés.;ENCOR ch19 wireless roaming aireos
+mping ou eping sur AireOS ?;mping teste le chemin de contrôle de mobilité, eping le chemin de données (EoIP).;ENCOR ch19 wireless roaming aireos
+Port du contrôle de mobilité sur AireOS ?;UDP 16666 (données en EoIP, protocole IP 97, par défaut).;ENCOR ch19 wireless roaming aireos
+Paramètre qui sert à estimer la distance d'un client à un AP ?;La puissance reçue (RSS).;ENCOR ch19 wireless roaming location
+Combien d'AP pour situer un client par trilatération ?;Au moins trois.;ENCOR ch19 wireless roaming location
+Qu'est-ce que l'empreinte RF ?;Une calibration de la carte (mesures réelles ou modèles de bâtiment) qui tient compte de l'atténuation réelle.;ENCOR ch19 wireless roaming location
+Pourquoi plusieurs AP entendent-ils un même client ?;Le client envoie des probe requests sur tous les canaux pour découvrir les AP.;ENCOR ch19 wireless roaming location
+Où est calculée la position des clients ?;Sur un serveur de localisation : Cisco Spaces, MSE ou CMX.;ENCOR ch19 wireless roaming location

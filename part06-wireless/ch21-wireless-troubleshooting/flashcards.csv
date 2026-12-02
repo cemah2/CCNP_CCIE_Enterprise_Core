@@ -1,0 +1,22 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Trois conditions d'une connexion sans-fil réussie ?;Être à portée et associé à un AP, s'authentifier, obtenir une adresse IP.;ENCOR ch21 wireless troubleshooting
+Pourquoi dépanner dans l'ordre RF, authentification, IP ?;Chaque étape dépend de la précédente : inutile de chercher le DHCP d'un client non associé.;ENCOR ch21 wireless troubleshooting
+Vue d'un client sur un 9800 ?;Client 360 : AP, canal, signal, SNR, capacités, propriétés, sécurité.;ENCOR ch21 wireless troubleshooting 9800
+Équivalent AireOS de Client 360 ?;show client detail <mac>.;ENCOR ch21 wireless troubleshooting aireos
+À quoi sert la Radioactive Trace ?;Collecter le détail du traitement d'un client précis (par sa MAC) quand la cause n'est pas évidente.;ENCOR ch21 wireless troubleshooting 9800
+Équivalent AireOS de la Radioactive Trace ?;debug client <mac>, puis debug disable-all.;ENCOR ch21 wireless troubleshooting aireos
+Client avec RSSI −79 dBm et SNR 9 dB ?;Signal faible et proche du bruit : client trop loin ou mal couvert, débit minimal.;ENCOR ch21 wireless troubleshooting rf
+Client avec RSSI −48 dBm mais SNR 12 dB ?;Signal fort mais bruit élevé : interférence sur le canal.;ENCOR ch21 wireless troubleshooting rf
+Seuils indicatifs pour un bon client ?;Signal de −67 dBm ou mieux, SNR d'au moins 20-25 dB.;ENCOR ch21 wireless troubleshooting rf
+États d'un client AireOS jusqu'à RUN ?;START, 8021X_REQD, L2AUTHCOMPLETE, DHCP_REQD, WEBAUTH_REQD (si WebAuth), RUN.;ENCOR ch21 wireless troubleshooting aireos
+Client bloqué en DHCP_REQD ?;Problème d'adresse : interface / VLAN, trunk, serveur DHCP, plages libres (ou chemin vers l'ancre).;ENCOR ch21 wireless troubleshooting
+Client bloqué en 8021X_REQD ?;Problème d'authentification : RADIUS activé et joignable, secret, politique, supplicant.;ENCOR ch21 wireless troubleshooting
+Statistiques de join d'un AP ?;Les dernières tentatives de join et de déconnexion avec leur cause.;ENCOR ch21 wireless troubleshooting ap
+Commande AireOS des statistiques de join ?;show ap join stats summary all, puis show ap join stats detailed <mac>.;ENCOR ch21 wireless troubleshooting ap aireos
+Join en échec DTLS : causes possibles ?;Horloge ou certificats (WLC ou AP), filtrage UDP 5246, MTU.;ENCOR ch21 wireless troubleshooting ap
+Déconnexion par expiration du heartbeat ?;L'AP n'a plus reçu de réponse du WLC : lien, routage, VLAN, WLC redémarré.;ENCOR ch21 wireless troubleshooting ap
+Utilisation de canal élevée ?;Canal saturé (clients, AP voisins sur le même canal, interférences) : performances dégradées.;ENCOR ch21 wireless troubleshooting ap rf
+Pourquoi vérifier les tags ou le groupe d'AP ?;Ils fixent les WLAN publiés, le VLAN des clients et les paramètres RF de l'AP.;ENCOR ch21 wireless troubleshooting ap
+Désactiver toute la bande 5 GHz d'un WLC AireOS ?;config 802.11a disable network (vérifier avec show 802.11a).;ENCOR ch21 wireless troubleshooting aireos

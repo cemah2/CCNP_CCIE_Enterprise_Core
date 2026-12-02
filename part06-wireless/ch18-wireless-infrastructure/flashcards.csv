@@ -1,0 +1,36 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Cinq modèles de déploiement sans-fil ?;Autonome, centralisé (WLC), cloud, distribué / EWC, FlexConnect.;ENCOR ch18 wireless infra deploy
+Où sort le trafic des clients en mode centralisé ?;Au WLC : il arrive par le tunnel CAPWAP puis sort dans le VLAN de l'interface dynamique.;ENCOR ch18 wireless infra deploy
+Qu'est-ce que l'EWC ?;Embedded Wireless Controller : un contrôleur logiciel intégré à un AP (ou un switch Catalyst 9000), pour les petits sites.;ENCOR ch18 wireless infra deploy
+Intérêt de FlexConnect ?;AP d'agence gérés par un WLC central, avec commutation locale du trafic et survie si le lien vers le WLC tombe.;ENCOR ch18 wireless infra deploy
+Ports CAPWAP ?;UDP 5246 pour le contrôle (chiffré DTLS) et UDP 5247 pour les données (DTLS en option).;ENCOR ch18 wireless infra capwap
+Qu'est-ce que le split-MAC ?;Le partage des fonctions 802.11 : l'AP traite le temps réel (beacons, ACK), le WLC le reste (association, authentification, RF, itinérance).;ENCOR ch18 wireless infra capwap
+États d'un AP léger, dans l'ordre ?;Boot, Discovery, DTLS, Join, téléchargement d'image (si besoin, puis reset), Config, Run.;ENCOR ch18 wireless infra join
+Méthodes de découverte d'un WLC par un AP ?;WLC primed ou déjà connus, broadcast local, DHCP option 43, DNS CISCO-CAPWAP-CONTROLLER.<domaine>.;ENCOR ch18 wireless infra join
+Comment relayer le broadcast de découverte CAPWAP ?;ip helper-address <WLC> sur l'interface côté AP et ip forward-protocol udp 5246.;ENCOR ch18 wireless infra join
+Option 43 pour 172.16.99.21 et 172.16.99.22 ?;f108ac106315ac106316 (type f1, longueur 08, puis les adresses).;ENCOR ch18 wireless infra join
+Nom DNS utilisé par un AP pour trouver un WLC ?;CISCO-CAPWAP-CONTROLLER suivi du domaine reçu en DHCP.;ENCOR ch18 wireless infra join
+Ordre de choix d'un WLC ?;Primed primary, secondary, tertiary, puis contrôleur maître, puis le moins chargé.;ENCOR ch18 wireless infra join
+Intervalle des heartbeats CAPWAP ?;Réglable de 1 à 10 secondes (fast heartbeat pour détecter plus vite la perte).;ENCOR ch18 wireless infra ha
+N+1 ou SSO ?;N+1 : WLC de secours que les AP rejoignent après la perte du principal. SSO : paire active / standby qui partage l'état, sans nouveau join des AP.;ENCOR ch18 wireless infra ha
+Mode d'AP par défaut ?;Local.;ENCOR ch18 wireless infra modes
+Mode d'AP qui envoie les trames d'un canal vers un analyseur ?;Sniffer.;ENCOR ch18 wireless infra modes
+Mode d'AP qui ne sert aucun client et surveille l'air ?;Monitor.;ENCOR ch18 wireless infra modes
+Mode d'AP qui cherche les AP pirates sur le réseau filaire ?;Rogue detector.;ENCOR ch18 wireless infra modes
+Mode d'AP pour un pont ou un maillage ?;Bridge (ou Flex+Bridge en agence).;ENCOR ch18 wireless infra modes
+Mode SE-Connect ?;Analyse de spectre (Spectrum Expert) depuis l'AP.;ENCOR ch18 wireless infra modes
+Les trois tags d'un Catalyst 9800 ?;Policy tag, site tag, RF tag.;ENCOR ch18 wireless infra tags
+Contenu d'un policy tag ?;Des associations WLAN profile ↔ policy profile.;ENCOR ch18 wireless infra tags
+Contenu d'un site tag ?;Un AP join profile et, pour FlexConnect, un Flex profile (mode local ou distant).;ENCOR ch18 wireless infra tags
+Contenu d'un RF tag ?;Les RF profiles 2,4, 5 (et 6) GHz.;ENCOR ch18 wireless infra tags
+Équivalent AireOS d'un policy tag ?;Un AP group qui associe chaque WLAN à une interface dynamique (VLAN).;ENCOR ch18 wireless infra tags aireos
+Créer une interface dynamique sur AireOS ?;config interface create <nom> <vlan>, puis address dynamic-interface, port et dhcp.;ENCOR ch18 wireless infra aireos
+Pourquoi désactiver un WLAN avant de le modifier sur AireOS ?;La plupart des paramètres d'un WLAN (interface, sécurité, ancre) ne se changent que WLAN désactivé.;ENCOR ch18 wireless infra aireos
+Plans d'un diagramme de rayonnement ?;Plan E (élévation, vue de côté) et plan H (azimut, vue de dessus).;ENCOR ch18 wireless infra antenna
+Qu'est-ce que l'ouverture d'une antenne ?;L'angle entre les points à −3 dB du lobe principal.;ENCOR ch18 wireless infra antenna
+Gain plus élevé = ouverture ?;Plus étroite.;ENCOR ch18 wireless infra antenna
+Polarisations différentes entre émetteur et récepteur ?;Forte perte de signal.;ENCOR ch18 wireless infra antenna
+Antennes directionnelles courantes ?;Patch, Yagi, parabole.;ENCOR ch18 wireless infra antenna
+Forme de rayonnement d'une omnidirectionnelle ?;Un « beignet » autour de l'antenne, faible gain (2-6 dBi).;ENCOR ch18 wireless infra antenna

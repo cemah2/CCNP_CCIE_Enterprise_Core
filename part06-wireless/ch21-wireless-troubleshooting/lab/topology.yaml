@@ -1,0 +1,27 @@
+# Topologie du lab sans-fil — PARTAGÉE par les chapitres 18 à 21 (lab EVE-NG « wireless-netcorp »)
+# Aucun AP ne peut rejoindre un vWLC dans EVE-NG : on configure et on vérifie les contrôleurs, le DHCP/DNS et RADIUS.
+# vWLC : 1re carte = port de service (non câblé), 2e carte (e1) = port de distribution (trunk).
+title: "Partie VI — Lab sans-fil NetCorp (chapitres 18 à 21)"
+subtitle: "2 vWLC AireOS 8.7 · découverte (DHCP option 43, DNS) · interfaces et WLAN · groupe de mobilité · ancre invités · RADIUS (ISE)"
+footer: "CCNP_CCIE_Enterprise_Core · ch21 (lab partagé ch18-21)"
+canvas: {width: 1180, height: 740}
+
+eve:
+  lab: wireless-netcorp
+  description: "Workbook ENCOR ch18-21 — vWLC AireOS, mobilité, RADIUS ISE"
+
+zones:
+  - {label: "VLAN 99 MGMT 172.16.99.0/24 · VLAN 50 WIFI-CORP 172.16.50.0/24 · VLAN 40 GUEST 172.16.40.0/24 · VLAN 30 SERVERS 172.16.30.0/24", x: 30, y: 110, w: 1120, h: 590, color: "#f8fafc", stroke: "#94a3b8"}
+
+nodes:
+  R1: {kind: iol-l3, role: router, x: 590, y: 220, label: right, info: [".254 de chaque VLAN", "DHCP (option 43) · DNS · NTP"]}
+  SW1: {kind: iol-l2, role: switch, x: 590, y: 420, label: left, info: ["trunks 30,40,50,99"]}
+  WLC1: {kind: vwlc, role: wlc, x: 230, y: 560, label: below, info: ["mgmt 172.16.99.21", "corp 172.16.50.21"]}
+  WLC2: {kind: vwlc, role: wlc, x: 590, y: 590, label: below, info: ["mgmt 172.16.99.22", "corp .50.22 · guest .40.22", "ancre invités"]}
+  ISE: {kind: ise, role: server, x: 950, y: 560, label: below, info: ["RADIUS 172.16.30.10", "(chapitre 20)"]}
+
+links:
+  - {a: R1, ai: e0/0, b: SW1, bi: e0/0, style: trunk, label: "trunk"}
+  - {a: WLC1, ai: e1, b: SW1, bi: e0/1, style: trunk, label: "trunk"}
+  - {a: WLC2, ai: e1, b: SW1, bi: e0/2, style: trunk, label: "trunk"}
+  - {a: ISE, ai: e0, b: SW1, bi: e0/3, style: access, label: "VLAN 30"}

@@ -1,0 +1,37 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Qu'est-ce qu'un hertz ?;Un cycle par seconde.;ENCOR ch17 wireless rf
+Plage de la bande 2,4 GHz ?;2,400 à 2,4835 GHz.;ENCOR ch17 wireless rf band
+Plage de la bande 5 GHz et ses sous-bandes ?;5,150 à 5,825 GHz : U-NII-1, U-NII-2, U-NII-2 étendu, U-NII-3 (trou 5,350-5,470).;ENCOR ch17 wireless rf band
+Plage de la bande 6 GHz ?;5,925 à 7,125 GHz (U-NII-5 à 8), Wi-Fi 6E.;ENCOR ch17 wireless rf band
+Canaux 2,4 GHz sans chevauchement ?;1, 6 et 11 (canaux espacés de 5 MHz, signal de 22 MHz).;ENCOR ch17 wireless rf channel
+Pourquoi les canaux 5 GHz ne se chevauchent-ils pas ?;Ils sont espacés de 20 MHz pour des signaux d'environ 20 MHz.;ENCOR ch17 wireless rf channel
+Signaux déphasés de 180° ?;Ils s'annulent (en phase, ils s'additionnent).;ENCOR ch17 wireless rf
+Longueur d'onde à 2,4 et à 5 GHz ?;Environ 12,5 cm et 6 cm.;ENCOR ch17 wireless rf
+Formule du dB ?;dB = 10 log10(P2 / P1).;ENCOR ch17 wireless rf db
+Loi des 3 dB ?;+3 dB = puissance doublée, −3 dB = puissance divisée par deux.;ENCOR ch17 wireless rf db
+Loi des 10 dB ?;+10 dB = ×10, −10 dB = ÷10.;ENCOR ch17 wireless rf db
+De 5 mW à 200 mW, combien de dB ?;5 ×2 ×2 ×10 = 200 → +3 +3 +10 = +16 dB.;ENCOR ch17 wireless rf db
+100 mW en dBm ?;20 dBm (1 mW = 0 dBm).;ENCOR ch17 wireless rf db
+Que mesure le dBi ?;Le gain d'une antenne par rapport à une antenne isotrope idéale.;ENCOR ch17 wireless rf db
+Formule de l'EIRP ?;EIRP = puissance d'émission (dBm) − perte de câble (dB) + gain d'antenne (dBi).;ENCOR ch17 wireless rf eirp
+Tx 20 dBm, câble 2 dB, antenne 5 dBi : EIRP ?;23 dBm.;ENCOR ch17 wireless rf eirp
+Bilan de liaison ?;Reçu = Tx − câble Tx + antenne Tx − perte de trajet + antenne Rx − câble Rx.;ENCOR ch17 wireless rf budget
+Principale cause de la perte en espace libre ?;L'étalement de l'onde dans toutes les directions avec la distance.;ENCOR ch17 wireless rf fspl
+Formule de la FSPL ?;20 log10(d) + 20 log10(f) + 32,44 (d en km, f en MHz).;ENCOR ch17 wireless rf fspl
+Quelle bande porte le plus loin à EIRP égale ?;2,4 GHz (la perte augmente avec la fréquence).;ENCOR ch17 wireless rf fspl
+Qu'est-ce que le RSSI ?;Un indicateur de la puissance reçue, propre au constructeur, souvent converti en dBm.;ENCOR ch17 wireless rf rx
+Sensibilité d'un récepteur ?;Le plus faible signal qu'il peut encore décoder (ex. −82 dBm).;ENCOR ch17 wireless rf rx
+Calcul du SNR ?;Signal (dBm) − bruit (dBm). Plus grand = meilleur.;ENCOR ch17 wireless rf rx
+Meilleure qualité : SNR 30 dB / RSSI −55 dBm ou SNR 10 dB / RSSI −55 dBm ?;SNR 30 dB, RSSI −55 dBm (signal fort et bien au-dessus du bruit).;ENCOR ch17 wireless rf rx
+DSSS ou OFDM ?;DSSS : étalement de spectre (2,4 GHz, 802.11b). OFDM : données en parallèle sur de nombreuses sous-porteuses (2,4, 5, 6 GHz).;ENCOR ch17 wireless rf modulation
+Que fait varier la QAM ?;La phase et l'amplitude du signal.;ENCOR ch17 wireless rf modulation
+Que fait un équipement quand le signal baisse ?;Il passe à une modulation moins complexe (débit plus bas, plus robuste).;ENCOR ch17 wireless rf modulation
+802.11ac : bandes et largeurs ?;5 GHz seulement, jusqu'à 160 MHz, ~866 Mb/s par flux.;ENCOR ch17 wireless rf std
+Nouveautés de 802.11ax (Wi-Fi 6) ?;OFDMA, modulations plus complexes (1024-QAM), jusqu'à 8 flux, BSS coloring. Wi-Fi 6E = 6 GHz.;ENCOR ch17 wireless rf std
+Que signifie 3×3:2 ?;3 émetteurs, 3 récepteurs, 2 flux spatiaux.;ENCOR ch17 wireless rf mimo
+Multiplexage spatial ?;Plusieurs flux de données indépendants sur le même canal grâce à plusieurs chaînes radio.;ENCOR ch17 wireless rf mimo
+Beamforming ?;Émettre le même signal sur plusieurs antennes avec des phases ajustées pour qu'il se renforce chez le client.;ENCOR ch17 wireless rf mimo
+MRC ?;Maximal-Ratio Combining : le récepteur combine les signaux de plusieurs antennes pour améliorer le SNR.;ENCOR ch17 wireless rf mimo
+Flux utilisés entre un AP 4×4:4 et un client 2×2:2 ?;2 (le plus petit commun).;ENCOR ch17 wireless rf mimo

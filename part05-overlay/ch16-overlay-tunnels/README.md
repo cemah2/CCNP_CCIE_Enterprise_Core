@@ -380,4 +380,4 @@ python3 scripts/lab.py check part05-overlay/ch16-overlay-tunnels
 
 - La partie VII (chapitre 23) remet LISP et VXLAN en scène dans SD-Access.
 - Le chapitre 17 ouvre la partie Wireless (📘 hors v1.2).
-- ➡️ Chapitre 17 — Wireless Signals and Modulation *(à venir)*
+- ➡️ [Chapitre 17 — Wireless Signals and Modulation](../../part06-wireless/ch17-wireless-signals/README.md)
