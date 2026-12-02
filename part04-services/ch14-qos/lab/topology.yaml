@@ -1,0 +1,29 @@
+# Topologie du lab — Chapitre 14 : QoS
+# OSPF FOURNI PRÊT. Le lien WAN R1-R2 est un contrat FAI à 1 Mb/s (R1 doit lisser, R2 « FAI » police).
+# Générer du trafic marqué : ping <cible> repeat N size S timeout 0 tos <ToS> (ToS = DSCP × 4 : EF 184, AF21 72, CS1 32).
+title: "Chapitre 14 — QoS (agence 1 → WAN 1 Mb/s → siège)"
+subtitle: "Classification · marquage · frontière de confiance · policers 1R2C/srTCM/trTCM · lissage · LLQ/CBWFQ · WRED"
+footer: "CCNP_CCIE_Enterprise_Core · ch14"
+canvas: {width: 1160, height: 600}
+
+eve:
+  lab: ch14-qos
+  description: "Workbook ENCOR ch14 — MQC, marquage, policing, shaping, LLQ/CBWFQ"
+
+zones:
+  - {label: "Agence 1", x: 30, y: 110, w: 400, h: 450, color: "#fef3c7", stroke: "#d97706"}
+  - {label: "FAI — contrat 1 Mb/s", x: 520, y: 180, w: 230, h: 300, color: "#fce7f3", stroke: "#db2777"}
+  - {label: "Siège", x: 840, y: 110, w: 290, h: 450, color: "#dbeafe", stroke: "#2563eb"}
+
+nodes:
+  PC1: {kind: iol-host, role: host, x: 110, y: 210, label: below, info: ["Téléphone IP", "172.17.20.11 (VOICE)"]}
+  PC2: {kind: iol-host, role: host, x: 110, y: 450, label: below, info: ["Poste utilisateur", "172.17.10.11 (DATA)"]}
+  R1: {kind: iol-l3, role: router, x: 340, y: 330, label: below, info: ["Bordure WAN agence", "marquage + lissage + files"]}
+  R2: {kind: iol-l3, role: router, x: 635, y: 330, label: below, info: ["Policer du FAI"]}
+  R3: {kind: iol-l3, role: router, x: 980, y: 330, label: below, info: ["Lo1 172.16.30.1/24 (serveurs)", "Lo2 172.16.99.1/24 (streaming)", "compteurs DSCP en entrée"]}
+
+links:
+  - {a: PC1, ai: e0/0, b: R1, bi: e0/0, style: access, label: "172.17.20.0/24"}
+  - {a: PC2, ai: e0/0, b: R1, bi: e0/1, style: access, label: "172.17.10.0/24"}
+  - {a: R1, ai: e0/2, b: R2, bi: e0/0, style: wan, label: "10.1.2.0/24"}
+  - {a: R2, ai: e0/1, b: R3, bi: e0/0, style: routed, label: "10.2.3.0/24"}

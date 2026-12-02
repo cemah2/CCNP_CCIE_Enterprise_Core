@@ -1,0 +1,43 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Trois causes principales de problèmes de qualité ?;Manque de bande passante, latence et gigue, pertes de paquets.;ENCOR ch14 qos
+Les composantes de la latence ?;Propagation, sérialisation, traitement (fixes) et variation de délai (variable).;ENCOR ch14 qos delay
+Formule et exemple du délai de sérialisation ?;Taille en bits / débit. 1 500 octets à 1 Gb/s = 12 µs.;ENCOR ch14 qos delay
+Recommandation G.114 pour la latence ?;Moins de 150 ms pour le temps réel (dégradation réelle au-delà de 200 ms), jamais plus de 400 ms.;ENCOR ch14 qos delay
+Qu'est-ce que la gigue ?;La variation de latence entre paquets d'un même flux (surtout due aux files d'attente).;ENCOR ch14 qos delay
+Les trois modèles de QoS ?;Best effort, IntServ (réservation RSVP par flux), DiffServ (classes et traitement par saut).;ENCOR ch14 qos models
+Défaut principal d'IntServ ?;L'état RSVP par flux sur chaque nœud ne passe pas à l'échelle.;ENCOR ch14 qos models
+Les trois composants de MQC ?;class-map (classification), policy-map (actions), service-policy (application à l'interface).;ENCOR ch14 qos mqc
+Que reçoit class-default ?;Tout le trafic qui ne correspond à aucune classe définie.;ENCOR ch14 qos mqc
+class-map : comportement par défaut ?;match-all (ET entre les match). match-any = OU.;ENCOR ch14 qos mqc
+Politique hiérarchique ?;Une politique parent (souvent un shape) contient une politique enfant via <code>service-policy</code> sous une classe.;ENCOR ch14 qos mqc
+Deux modes de NBAR2 ?;Protocol Discovery (statistiques) et classification MQC (<code>match protocol</code>).;ENCOR ch14 qos classification
+Champs de l'étiquette 802.1Q (TCI) ?;PCP 3 bits (CoS), DEI 1 bit, VLAN ID 12 bits.;ENCOR ch14 qos marking
+CoS de la voix et de la vidéo ?;Voix 5, vidéo 4.;ENCOR ch14 qos marking
+Composition du champ DS ?;6 bits DSCP (64 valeurs) + 2 bits ECN. Remplace le ToS (IPv4) et le Traffic Class (IPv6).;ENCOR ch14 qos marking
+Les 4 PHB DiffServ ?;Class Selector (CS), Default Forwarding (DF), Assured Forwarding (AF), Expedited Forwarding (EF).;ENCOR ch14 qos phb
+Formule AF ?;AFxy = 8x + 2y (x = classe, y = probabilité de rejet). AF41 = 34.;ENCOR ch14 qos phb
+Valeur d'EF ?;46 (101110), IP Precedence 5.;ENCOR ch14 qos phb
+AF4 est-il prioritaire sur AF1 ?;Non : les classes AF sont indépendantes (files séparées), seul y indique la probabilité de rejet.;ENCOR ch14 qos phb
+Marquage du scavenger ?;CS1 (8), moins que best effort.;ENCOR ch14 qos phb
+Où placer la frontière de confiance ?;Au plus près de la source (téléphone ou port d'accès). Au-delà, les marquages sont réécrits.;ENCOR ch14 qos trust
+Que fait un téléphone Cisco du marquage du PC branché derrière lui ?;Il le remet à CoS 0 / DSCP 0.;ENCOR ch14 qos trust
+Catégories QoS Wi-Fi ?;Platinum (voix, EF/5), Gold (vidéo, AF41/4), Silver (best effort, défaut), Bronze (arrière-plan, AF11/1).;ENCOR ch14 qos wireless
+Policer vs lisseur ?;Policer : jette ou remarque (entrée/sortie). Lisseur : met en file et retarde (sortie seulement).;ENCOR ch14 qos police
+Où placer les lisseurs ?;En sortie vers le fournisseur, pour respecter le débit du contrat (avant le policer du FAI).;ENCOR ch14 qos shape
+Formules Tc et Bc ?;Tc = Bc / CIR × 1 000 (ms) · Bc = CIR × Tc / 1 000.;ENCOR ch14 qos bucket
+Bc par défaut d'un policer IOS ?;max(1 500 octets, CIR/32).;ENCOR ch14 qos bucket
+Pourquoi Bc ≥ taille maximale d'un paquet ?;Sinon un gros paquet ne trouve jamais assez de jetons et est toujours en dépassement.;ENCOR ch14 qos bucket
+srTCM : principe ?;Un débit (CIR), deux seaux : le surplus de Bc remplit Be. Conform, exceed, violate.;ENCOR ch14 qos police
+trTCM : principe ?;Deux débits (CIR et PIR), deux seaux indépendants. Violate testé en premier (> PIR), puis exceed (> CIR).;ENCOR ch14 qos police
+Remarque descendante typique ?;AFx1 → AFx2 (→ AFx3 avec un policer à deux débits), puis WRED jette d'abord AFx3.;ENCOR ch14 qos police
+Files historiques ?;FIFO, round robin, WRR, CQ, PQ, WFQ.;ENCOR ch14 qos queue
+CBWFQ ?;Jusqu'à 256 classes, bande passante minimale garantie par classe en congestion. Pas de garantie de latence.;ENCOR ch14 qos queue
+LLQ ?;CBWFQ + file prioritaire stricte, policée en congestion pour ne pas affamer les autres files.;ENCOR ch14 qos queue
+<code>priority percent 30</code> sous un shape à 1 Mb/s ?;300 kb/s garantis en priorité, policés seulement en cas de congestion.;ENCOR ch14 qos queue
+Commandes incompatibles avec <code>priority</code> dans une classe ?;random-detect, shape, fair-queue, bandwidth.;ENCOR ch14 qos queue
+Quel type de bandwidth peut cohabiter avec une priority non policée ?;<code>bandwidth remaining percent</code>.;ENCOR ch14 qos queue
+Problème du tail drop ?;Synchronisation globale de TCP : toutes les sessions ralentissent puis accélèrent ensemble.;ENCOR ch14 qos wred
+WRED ?;Rejets aléatoires avant saturation, plus agressifs pour les marquages à forte probabilité de rejet (AFx3 > AFx2 > AFx1).;ENCOR ch14 qos wred
+Rôle d'ECN avec WRED ?;Signaler la congestion aux extrémités compatibles (au lieu de jeter) pour qu'elles ralentissent.;ENCOR ch14 qos wred

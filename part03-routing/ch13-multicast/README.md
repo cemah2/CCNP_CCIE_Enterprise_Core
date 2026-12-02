@@ -350,4 +350,4 @@ python3 scripts/lab.py check part03-routing/ch13-multicast
 ## 13. Pour aller plus loin
 
 - La v1.2 du blueprint ajoute **Bidir-PIM** et **MSDP** (non traités dans le livre) : ils seront couverts par le module Δ (chapitre 31).
-- Fin de la partie III. ➡️ Partie IV — Chapitre 14, Quality of Service *(à venir)*
+- Fin de la partie III. ➡️ [Chapitre 14 — Quality of Service](../../part04-services/ch14-qos/README.md)

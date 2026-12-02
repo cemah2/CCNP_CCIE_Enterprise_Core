@@ -1,0 +1,43 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Pourquoi synchroniser l'heure du réseau ?;Mots de passe et clés à durée de vie, validité des certificats, corrélation des événements et des journaux.;ENCOR ch15 services ntp
+Port et transport de NTP ?;UDP 123.;ENCOR ch15 services ntp
+Que mesure la strate NTP ?;La distance à la référence : strate 1 = reliée à l'horloge de référence. Un client = strate du serveur + 1.;ENCOR ch15 services ntp
+Configurer un client NTP ?;<code>ntp server IP [prefer] [source interface]</code>.;ENCOR ch15 services ntp
+Faire d'un routeur une source NTP sans horloge externe ?;<code>ntp master [strate]</code>.;ENCOR ch15 services ntp
+Plusieurs serveurs NTP : lequel est utilisé ?;Celui de plus petite strate (prefer pour départager).;ENCOR ch15 services ntp
+Serveur NTP vs pair NTP ?;Le client s'aligne sur le serveur. Deux pairs se rapprochent l'un de l'autre (secours mutuel).;ENCOR ch15 services ntp
+Vérifier NTP ?;<code>show ntp status</code> et <code>show ntp associations</code>.;ENCOR ch15 services ntp
+Dans <code>show ntp associations</code>, que signifie * ?;Le pair système (serveur retenu pour la synchronisation).;ENCOR ch15 services ntp
+PTPv2 est-il compatible avec PTPv1 ?;Non.;ENCOR ch15 services ptp
+Types d'horloges PTP ?;Grand maître, ordinaire, frontière (boundary), transparente.;ENCOR ch15 services ptp
+Messages Event de PTP ?;Sync, Delay_Request, Pdelay_Request, Pdelay_Response (horodatés).;ENCOR ch15 services ptp
+Rôle du message Announce en PTP ?;Élire le meilleur maître (grand maître) et bâtir la hiérarchie.;ENCOR ch15 services ptp
+Mode PTP requis pour le PTP port par port ?;Boundary.;ENCOR ch15 services ptp
+Suivre l'état d'une interface ?;<code>track N interface X line-protocol</code>.;ENCOR ch15 services track
+Suivre la présence d'une route ?;<code>track N ip route préfixe/longueur reachability</code>.;ENCOR ch15 services track
+Problème résolu par un FHRP ?;Fournir une passerelle par défaut virtuelle et redondante aux hôtes qui n'en acceptent qu'une.;ENCOR ch15 services fhrp
+Élection HSRP ?;Priorité la plus haute (défaut 100, 0-255), puis adresse IP la plus haute.;ENCOR ch15 services hsrp
+HSRP préempte-t-il par défaut ?;Non : <code>standby N preempt</code>.;ENCOR ch15 services hsrp
+Multicast et MAC d'HSRPv1 ?;224.0.0.2 · 0000.0C07.ACxx (xx = groupe en hexa).;ENCOR ch15 services hsrp
+Multicast et MAC d'HSRPv2 ?;224.0.0.102 · 0000.0C9F.F000 à FFFF. Timers en millisecondes possibles.;ENCOR ch15 services hsrp
+Lier HSRP à un objet suivi ?;<code>standby N track OBJ decrement D</code> (D assez grand pour passer sous le pair).;ENCOR ch15 services hsrp
+Vérifier HSRP ?;<code>show standby [brief]</code>.;ENCOR ch15 services hsrp
+Vocabulaire VRRP ?;Master et backup.;ENCOR ch15 services vrrp
+VRRP préempte-t-il par défaut ?;Oui.;ENCOR ch15 services vrrp
+Multicast et MAC de VRRP ?;224.0.0.18 · 0000.5E00.01xx.;ENCOR ch15 services vrrp
+Activer VRRPv3 sur IOS XE ?;<code>fhrp version vrrp v3</code>, puis <code>vrrp N address-family ipv4</code> et <code>address X primary</code>.;ENCOR ch15 services vrrp
+VRRPv2 et VRRPv3 sont-ils compatibles ?;Non (sauf le mode de compatibilité <code>vrrpv2</code>).;ENCOR ch15 services vrrp
+Rôles GLBP ?;AVG (répond aux ARP avec la MAC d'un AVF) et jusqu'à 4 AVF (transmettent le trafic).;ENCOR ch15 services glbp
+Méthodes de partage de charge GLBP ?;Round-robin (défaut), weighted, host-dependent.;ENCOR ch15 services glbp
+Les 4 adresses NAT ?;Inside local, inside global, outside local, outside global.;ENCOR ch15 services nat
+Inside local ?;L'adresse réelle (privée) d'un hôte interne.;ENCOR ch15 services nat
+Inside global ?;L'adresse publique qui représente l'hôte interne à l'extérieur.;ENCOR ch15 services nat
+NAT statique inside ?;<code>ip nat inside source static LOCAL GLOBAL</code>.;ENCOR ch15 services nat
+NAT statique outside ?;<code>ip nat outside source static OUTSIDE-GLOBAL OUTSIDE-LOCAL [add-route]</code>, surtout pour des plans d'adressage qui se chevauchent.;ENCOR ch15 services nat
+NAT dynamique par pool ?;<code>ip nat pool P début fin prefix-length L</code> + <code>ip nat inside source list ACL pool P</code>.;ENCOR ch15 services nat
+PAT ?;<code>ip nat inside source list ACL interface X overload</code> (ou pool … overload) : plusieurs hôtes, une adresse, ports distincts.;ENCOR ch15 services nat
+Délai par défaut des traductions NAT dynamiques ?;24 heures (<code>ip nat translation timeout</code>).;ENCOR ch15 services nat
+Afficher et vider les traductions NAT ?;<code>show ip nat translations</code> · <code>clear ip nat translation *</code>.;ENCOR ch15 services nat
+Que se passe-t-il quand le pool NAT dynamique est épuisé ?;Les nouvelles traductions échouent et les paquets sont jetés.;ENCOR ch15 services nat
