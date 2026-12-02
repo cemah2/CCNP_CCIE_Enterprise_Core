@@ -1,0 +1,33 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Priorités configurées par root primary / root secondary ?;24576 / 28672 (la macro descend plus bas si un switch est déjà en 24576 ou moins).;ch03 root
+Pourquoi préférer « priority 0 » et « priority 4096 » à la macro ?;La macro calcule une valeur une seule fois. Les valeurs explicites minimales rendent le placement imprenable.;ch03 root
+À quoi sert le mot-clé diameter de root primary ?;À ajuster les temporisateurs STP selon le nombre maximal de sauts L2 jusqu'au root.;ch03 root
+Où configurer un coût de port pour changer un root port ?;Sur le switch qui reçoit les BPDU : le coût s'ajoute à la réception.;ch03 coût
+Où configurer la priorité de port pour choisir entre deux liens parallèles ?;Sur le switch amont (émetteur des BPDU) : on compare le Port ID de l'émetteur.;ch03 priorité
+Plage et pas de la priorité de port ?;0 à 240, par pas de 16 (128 par défaut).;ch03 priorité
+Commande de coût pour un seul VLAN ?;spanning-tree vlan N cost C (sur l'interface).;ch03 coût
+Symptômes d'une boucle L2 ?;CPU élevé, mémoire libre en baisse, MAC flapping, débit effondré, tempêtes de broadcast.;ch03 boucle
+Que signale %SW_MATM-4-MACFLAP_NOTIF ?;Une MAC qui alterne entre deux ports : boucle probable.;ch03 boucle
+Deux bénéfices de PortFast ?;Passage immédiat en forwarding, et aucun TCN quand le port change d'état.;ch03 portfast
+Commande PortFast globale ?;spanning-tree portfast default (portfast edge default sur IOS récent) : ports d'accès seulement.;ch03 portfast
+Type RSTP d'un port PortFast ?;Edge (P2p Edge).;ch03 portfast
+Port PortFast qui reçoit un BPDU (sans garde) ?;Il perd PortFast et suit le traitement STP normal.;ch03 portfast
+Effet de BPDU Guard ?;Port en err-disabled dès la réception d'un BPDU.;ch03 bpduguard
+Commande BPDU Guard globale ?;spanning-tree portfast bpduguard default (s'applique aux ports PortFast).;ch03 bpduguard
+Réactiver automatiquement un port err-disabled par BPDU Guard ?;errdisable recovery cause bpduguard (+ errdisable recovery interval S).;ch03 bpduguard
+Intervalle par défaut et plage d'errdisable recovery ?;300 s par défaut, de 30 à 86 400 s.;ch03 bpduguard
+BPDU Filter global : comportement ?;10 à 12 BPDU envoyés au démarrage du port. Si un BPDU est reçu, le port perd PortFast et le filtre.;ch03 bpdufilter
+BPDU Filter d'interface : comportement ?;Aucun BPDU envoyé ni traité : STP est aveugle sur ce port (dangereux).;ch03 bpdufilter
+Effet de Root Guard ?;Un BPDU supérieur reçu met le port en root inconsistent (*ROOT_Inc), avec récupération automatique.;ch03 rootguard
+Où placer Root Guard ?;Sur les designated ports vers les switchs qui ne doivent jamais devenir root (vers l'accès).;ch03 rootguard
+Root Guard sur un root port : conséquence ?;Les BPDU du vrai root sont rejetés : le switch perd son chemin optimal (isolement).;ch03 rootguard
+Effet de Loop Guard ?;Un root/alternate port qui ne reçoit plus de BPDU passe en *LOOP_Inc au lieu de devenir designated.;ch03 loopguard
+Commandes Loop Guard ?;spanning-tree loopguard default (global) ou spanning-tree guard loop (interface).;ch03 loopguard
+Pourquoi pas de Loop Guard sur un port PortFast ?;Un port hôte ne reçoit pas de BPDU : Loop Guard le bloquerait.;ch03 loopguard
+Comment un lien unidirectionnel crée-t-il une boucle ?;Le port aval ne reçoit plus de BPDU, devient designated et transmet sur le brin encore valide.;ch03 udld
+Principe d'UDLD ?;Chaque côté envoie son Device ID et son Port ID, que l'autre renvoie en écho : on vérifie la bidirectionnalité.;ch03 udld
+UDLD normal vs aggressive ?;Normal : lien indéterminé, port actif (log). Aggressive : 8 trames à 1 s, puis err-disabled.;ch03 udld
+Commande pour voir les ports bloqués par une garde ?;show spanning-tree inconsistentports;ch03 vérif
+Root Guard et Loop Guard sur le même port ?;Impossible : spanning-tree guard n'accepte qu'une seule valeur.;ch03 piège

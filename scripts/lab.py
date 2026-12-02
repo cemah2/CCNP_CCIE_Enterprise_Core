@@ -367,6 +367,7 @@ def cmd_build(args):
     )
     base = "/api/labs" + eve.lab_path(lab)
     # nombre de groupes d'interfaces IOL nécessaires par nœud
+    topo["links"] = [lk for lk in topo["links"] if lk.get("eve") is not False]
     need_slots: dict[str, int] = {}
     for link in topo["links"]:
         for end, iface in (("a", "ai"), ("b", "bi")):

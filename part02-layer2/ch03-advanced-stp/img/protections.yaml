@@ -1,0 +1,149 @@
+canvas:
+  height: 830
+  width: 1120
+footer: ch03
+links:
+- a: SW1
+  ai: e0/0
+  b: SW2
+  bi: e0/0
+  style: trunk
+- a: SW1
+  ai: e0/1
+  b: SW3
+  bi: e0/0
+  style: trunk
+- a: SW2
+  ai: e0/1
+  b: SW3
+  bi: e0/1
+  style: trunk
+- a: SW2
+  ai: e0/2
+  b: SW4
+  bi: e0/0
+  style: trunk
+  label: Root Guard côté distribution
+  color: '#dc2626'
+- a: SW3
+  ai: e0/2
+  b: SW5
+  bi: e0/0
+  style: trunk
+  label: Root Guard côté distribution
+  color: '#dc2626'
+- a: SW4
+  ai: e0/1
+  b: SW5
+  bi: e0/1
+  style: trunk
+- a: SW4
+  ai: e0/2
+  b: SW5
+  bi: e0/2
+  style: trunk
+- a: SW4
+  ai: e0/3
+  b: PC1
+  bi: e0/0
+  style: access
+  label: Edge
+- a: SW4
+  ai: e1/0
+  b: PC3
+  bi: e0/0
+  style: access
+  label: Edge
+- a: SW5
+  ai: e0/3
+  b: PC2
+  bi: e0/0
+  style: access
+  label: Edge
+- a: SW5
+  ai: e1/0
+  b: PC4
+  bi: e0/0
+  style: access
+  label: Edge
+nodes:
+  PC1:
+    info:
+    - VLAN 10
+    - 172.16.10.11
+    kind: iol-host
+    role: host
+    x: 190
+    y: 690
+  PC2:
+    info:
+    - VLAN 10
+    - 172.16.10.12
+    kind: iol-host
+    role: host
+    x: 700
+    y: 690
+  PC3:
+    info:
+    - VLAN 20
+    - 172.16.20.13
+    kind: iol-host
+    role: host
+    x: 420
+    y: 690
+  PC4:
+    info:
+    - VLAN 20
+    - 172.16.20.14
+    kind: iol-host
+    role: host
+    x: 930
+    y: 690
+  SW1:
+    info:
+    - priorité 0 (VLAN 1,10,20)
+    kind: iol-l2
+    label: right
+    role: switch
+    x: 560
+    y: 140
+  SW2:
+    info:
+    - priorité 4096
+    - Root Guard sur e0/2
+    kind: iol-l2
+    label: left
+    role: switch
+    x: 330
+    y: 330
+  SW3:
+    info:
+    - Root Guard sur e0/2
+    kind: iol-l2
+    label: right
+    role: switch
+    x: 790
+    y: 330
+  SW4:
+    info:
+    - PortFast + BPDU Guard (défaut)
+    - Loop Guard (défaut)
+    - errdisable recovery 30 s
+    kind: iol-l2
+    label: left
+    role: switch
+    x: 330
+    y: 530
+  SW5:
+    info:
+    - PortFast + BPDU Guard (défaut)
+    - Loop Guard (défaut)
+    - errdisable recovery 30 s
+    kind: iol-l2
+    label: right
+    role: switch
+    x: 790
+    y: 530
+subtitle: 'Root : priorité 0 · secondaire : 4096 · Root Guard vers l''accès · PortFast
+  + BPDU Guard sur les ports hôtes · Loop Guard sur les uplinks d''accès'
+title: Où placer chaque protection (corrigé du Défi D1)

@@ -180,6 +180,8 @@ def link_geometry(data: dict):
     nodes = data["nodes"]
     pairs: dict[tuple, list] = {}
     for link in data.get("links") or []:
+        if link.get("draw") is False:
+            continue
         key = tuple(sorted((link["a"], link["b"])))
         pairs.setdefault(key, []).append(link)
     geo = []
@@ -192,7 +194,7 @@ def link_geometry(data: dict):
             length = math.hypot(dx, dy) or 1
             ux, uy = dx / length, dy / length
             px, py = -uy, ux  # perpendiculaire
-            off = (idx - (n - 1) / 2) * 34
+            off = (idx - (n - 1) / 2) * (34 if n == 2 else 14)
             geo.append((link, x1 + px * off, y1 + py * off, x2 + px * off, y2 + py * off, ux, uy, px, py, length))
     return geo
 
@@ -325,6 +327,8 @@ def render_svg(data: dict) -> str:
     # Légende
     used = []
     for link in data.get("links") or []:
+        if link.get("draw") is False:
+            continue
         if link["style"] not in used:
             used.append(link["style"])
     if any(link.get("blocked_at") for link in data.get("links") or []):
@@ -390,6 +394,8 @@ def render_drawio(data: dict) -> str:
         ids[name] = cid
         cid += 1
     for link in data.get("links") or []:
+        if link.get("draw") is False:
+            continue
         color, w, dash, _ = LINK_STYLES[link["style"]]
         style = f"endArrow=none;html=1;strokeColor={color};strokeWidth={w};" + ("dashed=1;" if dash else "")
         label = link.get("label", "")

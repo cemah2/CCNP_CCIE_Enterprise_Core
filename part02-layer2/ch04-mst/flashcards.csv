@@ -1,0 +1,30 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+CST : définition et limite ?;Un seul arbre pour tous les VLAN (802.1D) : pas de partage de charge entre VLAN.;ch04
+Problème de PVST+ à grande échelle ?;Un arbre et un flux de BPDU par VLAN : forte charge CPU et longs recalculs en cas de panne.;ch04
+Principe de MST ?;Regrouper plusieurs VLAN dans une même instance (MSTI), avec un arbre par instance.;ch04
+Qu'est-ce que l'IST ?;L'instance 0 : elle tourne sur tous les ports de la région et transporte l'information de toutes les MSTI.;ch04 IST
+Combien d'instances au minimum selon le livre ?;16 (l'IST 0 + les MSTI 1 à 15).;ch04
+Trois paramètres d'une région MST ?;Le nom (sensible à la casse), la révision, le mapping VLAN → instance.;ch04 région
+Le mapping est-il annoncé aux autres switchs ?;Non, seul un digest est comparé : il faut configurer chaque switch.;ch04 région
+La révision MST est-elle locale ?;Non, elle doit être identique sur tous les switchs de la région.;ch04 région
+Où va un VLAN non mappé ?;Dans l'instance 0 (IST).;ch04 mapping
+Quand les changements du sous-mode mst configuration s'appliquent-ils ?;En sortant du sous-mode. show pending pour vérifier, abort pour annuler.;ch04 config
+Commande pour passer en MST ?;spanning-tree mode mst;ch04 config
+Priorité affichée pour MST2 configuré en 4096 ?;4098 (priorité + n° d'instance).;ch04 vérif
+Commande montrant les VLAN mappés à côté de chaque instance ?;show spanning-tree mst;ch04 vérif
+Coût de port pour une seule instance ?;spanning-tree mst N cost C (interface).;ch04 tuning
+Priorité de port pour une seule instance ?;spanning-tree mst N port-priority P (interface).;ch04 tuning
+Piège de l'IST ?;Elle tourne sur tous les ports : elle peut bloquer le seul lien qui porte un VLAN de l'IST (ports d'accès inter-switchs).;ch04 piège
+Deux corrections du piège de l'IST ?;Mettre le VLAN dans une MSTI, ou porter les VLAN de l'IST sur tous les liens inter-switchs.;ch04 piège
+Piège de l'élagage en MST ?;Retirer un VLAN d'un trunk utilisé par son instance l'isole : l'arbre de l'instance ne change pas.;ch04 piège
+Qu'est-ce qu'une frontière de région ?;Un port relié à une autre région, ou à un pont 802.1D, RSTP ou PVST+.;ch04 frontière
+Les MSTI dépassent-elles la région ?;Non : seule la CIST (dérivée de l'IST) se propage au-delà.;ch04 frontière
+Qu'est-ce que la PVST simulation ?;L'envoi aux voisins PVST+ d'un BPDU par VLAN, construit à partir de l'IST.;ch04 frontière
+Quel BPDU PVST+ la frontière associe-t-elle à l'IST ?;Celui du VLAN 1.;ch04 frontière
+Deux designs valides de frontière avec PVST+ ?;La région est root de tous les VLAN, ou elle n'est root d'aucun VLAN.;ch04 frontière
+Région root d'aucun VLAN : conséquence ?;La frontière bloque ou transmet pour tous les VLAN à la fois : aucun partage de charge.;ch04 frontière
+Que provoque un PVST+ meilleur pour certains VLAN seulement ?;Un échec de la PVST simulation check : port de frontière en *PVST_Inc (root inconsistent).;ch04 frontière
+Version de protocole d'un BPDU MST ?;3.;ch04 BPDU
+Combien de BPDU MST par port et par Hello, quel que soit le nombre de VLAN ?;Un seul (avec un M-record par MSTI).;ch04 BPDU

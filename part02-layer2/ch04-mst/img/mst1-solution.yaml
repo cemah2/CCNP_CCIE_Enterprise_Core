@@ -1,0 +1,143 @@
+title: Corrigé — arbre MST1 (VLAN 10,30) — root SW2
+subtitle: Ports bloqués (Altn) à l'intérieur de la région ; la frontière avec SW6
+  suit le rôle de l'IST
+footer: ch04
+canvas:
+  width: 1180
+  height: 860
+zones:
+- label: Région MST « NETCORP » (rév. 1)
+  x: 150
+  y: 90
+  w: 880
+  h: 520
+  color: '#dbeafe'
+  stroke: '#2563eb'
+nodes:
+  SW1:
+    kind: iol-l2
+    role: switch
+    x: 590
+    y: 160
+    label: right
+    info: []
+  SW2:
+    kind: iol-l2
+    role: switch
+    x: 330
+    y: 330
+    label: left
+    info:
+    - ROOT MST1
+  SW3:
+    kind: iol-l2
+    role: switch
+    x: 850
+    y: 330
+    label: right
+    info: []
+  SW4:
+    kind: iol-l2
+    role: switch
+    x: 330
+    y: 520
+    label: left
+    info: []
+  SW5:
+    kind: iol-l2
+    role: switch
+    x: 850
+    y: 520
+    label: right
+    info: []
+  PC1:
+    kind: iol-host
+    role: host
+    x: 120
+    y: 690
+    info:
+    - VLAN 10
+    - 172.16.10.11
+  PC3:
+    kind: iol-host
+    role: host
+    x: 290
+    y: 760
+    info:
+    - VLAN 20
+    - 172.16.20.13
+  PC2:
+    kind: iol-host
+    role: host
+    x: 1060
+    y: 690
+    info:
+    - VLAN 10
+    - 172.16.10.12
+  PC4:
+    kind: iol-host
+    role: host
+    x: 890
+    y: 760
+    info:
+    - VLAN 20
+    - 172.16.20.14
+links:
+- a: SW1
+  ai: e0/0
+  b: SW2
+  bi: e0/0
+  style: trunk
+- a: SW1
+  ai: e0/1
+  b: SW3
+  bi: e0/0
+  style: trunk
+  blocked_at: SW1
+- a: SW2
+  ai: e0/1
+  b: SW3
+  bi: e0/1
+  style: trunk
+- a: SW2
+  ai: e0/2
+  b: SW4
+  bi: e0/0
+  style: trunk
+- a: SW3
+  ai: e0/2
+  b: SW5
+  bi: e0/0
+  style: trunk
+- a: SW4
+  ai: e0/1
+  b: SW5
+  bi: e0/1
+  style: trunk
+  blocked_at: SW5
+- a: SW4
+  ai: e0/2
+  b: SW5
+  bi: e0/2
+  style: trunk
+  blocked_at: SW5
+- a: SW4
+  ai: e0/3
+  b: PC1
+  bi: e0/0
+  style: access
+- a: SW4
+  ai: e1/0
+  b: PC3
+  bi: e0/0
+  style: access
+- a: SW5
+  ai: e0/3
+  b: PC2
+  bi: e0/0
+  style: access
+- a: SW5
+  ai: e1/0
+  b: PC4
+  bi: e0/0
+  style: access

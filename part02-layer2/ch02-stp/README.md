@@ -448,6 +448,6 @@ Le contrôle de l'arbre ne suppose **pas** quel switch est root. Il lit les Brid
 
 ## 13. Pour aller plus loin
 
-- Le **chapitre 3** (Advanced STP Tuning) reprend **la même topologie** : placement du root (priorité, `root primary/secondary`), coûts et priorités de port, PortFast, BPDU Guard, Root Guard, Loop Guard, UDLD. Garde ton lab !
+- Le **chapitre 3** (Advanced STP Tuning) reprend **la même topologie**, avec un lab dédié qui part de la solution de ce chapitre : placement du root, coûts et priorités de port, PortFast, BPDU Guard, Root Guard, Loop Guard, UDLD.
 - 📚 IEEE 802.1D-2004 (qui intègre RSTP) et 802.1Q-2018 (qui intègre MST) sont les normes de référence.
-- ➡️ Chapitre 3 — Advanced STP Tuning *(à venir)*
+- ➡️ [Chapitre 3 — Advanced STP Tuning](../ch03-advanced-stp/README.md)

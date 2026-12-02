@@ -1,0 +1,38 @@
+#separator:Semicolon
+#html:true
+#tags column:3
+Les 4 rôles VTP ?;Server (crée et propage), client (applique, ne crée rien), transparent (relaie sans appliquer, VLAN locaux), off (ni appliquer ni relayer).;ch05 VTP
+Version VTP par défaut ? Plage de VLAN de v1/v2 ?;Version 1. Les VLAN 1 à 1005 seulement.;ch05 VTP
+Apports de VTP v3 ?;Serveur primaire seul autorisé à modifier, VLAN étendus jusqu'à 4094, propagation MST, mot de passe caché.;ch05 VTP
+Commande pour devenir serveur primaire (v3) ?;vtp primary (en mode exec, avec confirmation). Ce statut n'est pas stocké dans la configuration.;ch05 VTP
+Les 3 types d'annonces VTP ?;Summary (toutes les 300 s et après un changement), subset (après un changement), client request.;ch05 VTP
+Quelle annonce VTP gagne ?;Celle qui a le numéro de révision le plus élevé dans le domaine.;ch05 VTP
+Danger de VTP v1/v2 ?;Un switch (serveur, voire client) à révision plus élevée peut écraser, voire supprimer, les VLAN de tout le domaine.;ch05 VTP
+Comment remettre la révision VTP à 0 ?;Changer le domaine VTP, ou passer en transparent puis revenir.;ch05 VTP
+Un switch transparent apprend-il les VLAN du serveur ?;Non. Il relaie les annonces, mais ses VLAN sont configurés localement.;ch05 VTP
+Commande de vérification VTP ?;show vtp status;ch05 VTP
+Les 3 modes DTP de trunk ?;Trunk, dynamic desirable, dynamic auto.;ch05 DTP
+Mode DTP par défaut selon le livre ?;Dynamic auto.;ch05 DTP
+Quelle combinaison ne forme jamais de trunk ?;Dynamic auto des deux côtés.;ch05 DTP
+Fréquence des DTP et condition ?;Toutes les 30 s, et le domaine VTP doit être identique des deux côtés.;ch05 DTP
+Effet de switchport nonegotiate ?;Plus aucun DTP envoyé : le port ne forme plus de trunk avec un voisin en mode dynamique.;ch05 DTP
+Bonne pratique pour les types de ports ?;Fixer access ou trunk des deux côtés, et désactiver DTP.;ch05 DTP
+Avantage principal d'un EtherChannel pour STP ?;STP voit un seul lien logique : pas de blocage, et pas de recalcul si un membre tombe.;ch05 EC
+Norme de LACP ?;IEEE 802.3ad (agrégation de liens).;ch05 EC
+Modes LACP et PAgP ?;LACP : active, passive. PAgP : desirable, auto. Statique : on.;ch05 EC
+MAC de destination LACP ? PAgP ?;LACP 01:80:C2:00:00:02. PAgP 01:00:0C:CC:CC:CC.;ch05 EC
+Faiblesse du mode on ?;Aucun contrôle : une panne derrière un équipement intermédiaire reste invisible et cause des pertes partielles.;ch05 EC
+À quoi sert non-silent en PAgP ?;Il exige de recevoir des PAgP avant d'agréger : recommandé entre switchs PAgP, et plus rapide.;ch05 EC
+Ordre de configuration d'un Po L3 ?;no switchport sur les membres, puis channel-group, puis Port-channel : no switchport + ip address.;ch05 EC
+Flags du Po : SU, RU, SM ?;SU : couche 2 en service. RU : couche 3 en service. SM : min-links non atteint.;ch05 vérif
+Flags des membres : P, H, s, I ?;P : agrégé. H : hot-standby (max-bundle). s : suspendu. I : individuel (sans partenaire).;ch05 vérif
+LACP rate fast ?;LACPDU toutes les 1 s au lieu de 30 s : panne détectée en 3 s au lieu de 90 s. Même réglage des deux côtés.;ch05 LACP
+Que fait port-channel min-links ?;Le Po tombe si le nombre de membres actifs passe sous le minimum.;ch05 LACP
+Que fait lacp max-bundle ?;Il limite les membres actifs : les autres passent en hot-standby (H).;ch05 LACP
+Qui décide des membres actifs ?;Le switch au plus petit system-id LACP : system-priority, puis MAC.;ch05 LACP
+Critère de choix des ports actifs ?;La plus petite lacp port-priority, puis le plus petit numéro de port, sur le switch maître.;ch05 LACP
+Paramètres à aligner entre membres d'un bundle ?;Type L2/L3, mode accès/trunk, VLAN natif, VLAN autorisés, vitesse, duplex, MTU, load-interval, storm-control.;ch05 dépannage
+Comment l'EtherChannel répartit-il le trafic ?;Par hachage sur des champs d'en-tête : un flux suit toujours le même membre, pas de round-robin par paquet.;ch05 hachage
+Pourquoi des membres en puissance de 2 ?;Le hachage répartit des « seaux » binaires : avec 3 liens, la répartition est inégale.;ch05 hachage
+Pourquoi éviter un hachage MAC vers un routeur ?;La MAC du routeur est toujours la même : tout le trafic irait sur un seul membre.;ch05 hachage
+Commande pour voir la méthode de hachage ?;show etherchannel load-balance;ch05 hachage

@@ -1,0 +1,140 @@
+# Topologie du lab — Chapitre 3 (identique au chapitre 2)
+title: Chapitre 3 — Advanced STP Tuning (même campus que le ch. 2)
+subtitle: Placement du root · coûts et priorités de port · PortFast · BPDU Guard/Filter
+  · Root Guard · Loop Guard · UDLD
+footer: CCNP_CCIE_Enterprise_Core · ch03
+canvas:
+  width: 1120
+  height: 830
+eve:
+  lab: ch03-advanced-stp
+  description: Workbook ENCOR ch03 — STP tuning et protections
+nodes:
+  SW1:
+    kind: iol-l2
+    role: switch
+    x: 560
+    y: 140
+    label: right
+    info:
+    - 'Cœur : futur root'
+  SW2:
+    kind: iol-l2
+    role: switch
+    x: 330
+    y: 330
+    label: left
+    info:
+    - 'Distribution : root secondaire'
+  SW3:
+    kind: iol-l2
+    role: switch
+    x: 790
+    y: 330
+    label: right
+    info:
+    - Distribution
+  SW4:
+    kind: iol-l2
+    role: switch
+    x: 330
+    y: 530
+    label: left
+    info:
+    - Accès
+  SW5:
+    kind: iol-l2
+    role: switch
+    x: 790
+    y: 530
+    label: right
+    info:
+    - Accès
+  PC1:
+    kind: iol-host
+    role: host
+    x: 190
+    y: 690
+    info:
+    - VLAN 10
+    - 172.16.10.11
+  PC3:
+    kind: iol-host
+    role: host
+    x: 420
+    y: 690
+    info:
+    - VLAN 20
+    - 172.16.20.13
+  PC2:
+    kind: iol-host
+    role: host
+    x: 700
+    y: 690
+    info:
+    - VLAN 10
+    - 172.16.10.12
+  PC4:
+    kind: iol-host
+    role: host
+    x: 930
+    y: 690
+    info:
+    - VLAN 20
+    - 172.16.20.14
+links:
+- a: SW1
+  ai: e0/0
+  b: SW2
+  bi: e0/0
+  style: trunk
+- a: SW1
+  ai: e0/1
+  b: SW3
+  bi: e0/0
+  style: trunk
+- a: SW2
+  ai: e0/1
+  b: SW3
+  bi: e0/1
+  style: trunk
+- a: SW2
+  ai: e0/2
+  b: SW4
+  bi: e0/0
+  style: trunk
+- a: SW3
+  ai: e0/2
+  b: SW5
+  bi: e0/0
+  style: trunk
+- a: SW4
+  ai: e0/1
+  b: SW5
+  bi: e0/1
+  style: trunk
+- a: SW4
+  ai: e0/2
+  b: SW5
+  bi: e0/2
+  style: trunk
+- a: SW4
+  ai: e0/3
+  b: PC1
+  bi: e0/0
+  style: access
+- a: SW4
+  ai: e1/0
+  b: PC3
+  bi: e0/0
+  style: access
+- a: SW5
+  ai: e0/3
+  b: PC2
+  bi: e0/0
+  style: access
+- a: SW5
+  ai: e1/0
+  b: PC4
+  bi: e0/0
+  style: access

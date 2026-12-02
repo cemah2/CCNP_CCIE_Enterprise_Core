@@ -31,9 +31,9 @@ python3 scripts/lab.py build part01-forwarding/ch01-packet-forwarding --start
 | **0 — Plateforme** | [Proxmox & EVE-NG](00-setup/01-proxmox-eve-ng.md) · [Images & ressources](00-setup/02-images-ressources.md) · [Toolbox & scripts](00-setup/03-toolbox-ubuntu.md) · [NetCorp](00-setup/04-netcorp.md) · [Méthode](00-setup/05-methode.md) · [Blueprint](00-setup/06-blueprint-v1.2.md) | — | ✅ |
 | **I — Forwarding** | [1. Packet Forwarding](part01-forwarding/ch01-packet-forwarding/README.md) | 🎯 3.1.a · 📘 | ✅ |
 | **II — Layer 2** | [2. Spanning Tree Protocol](part02-layer2/ch02-stp/README.md) | 🎯 3.1.c | ✅ |
-| | 3. Advanced STP Tuning | 🎯 3.1.c | 🚧 |
-| | 4. Multiple Spanning Tree Protocol | 🎯 3.1.c | 🚧 |
-| | 5. VLAN Trunks and EtherChannel Bundles | 🎯 3.1.a-b | 🚧 |
+| | [3. Advanced STP Tuning](part02-layer2/ch03-advanced-stp/README.md) | 🎯 3.1.c | ✅ |
+| | [4. Multiple Spanning Tree Protocol](part02-layer2/ch04-mst/README.md) | 🎯 3.1.c | ✅ |
+| | [5. VLAN Trunks and EtherChannel Bundles](part02-layer2/ch05-trunks-etherchannel/README.md) | 🎯 3.1.a-b | ✅ |
 | **III — Routing** | 6. IP Routing Essentials (statique, PBR, VRF) | 🎯 2.2 · 3.2.d | 🚧 |
 | | 7. EIGRP | 🎯 3.2.a | 🚧 |
 | | 8. OSPF | 🎯 3.2.a-b | 🚧 |
