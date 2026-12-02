@@ -54,10 +54,38 @@ def l2_vrf(ctx):
            "VRF MGMT : 10.1.2.0/24 connecté sur e0/2, alors que le même réseau existe dans la table globale")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : PBR étendu, PBR local, VRF GUEST."""
+    data113 = ctx.trace("R1", "203.0.113.1", source="Loopback1")
+    data100 = ctx.trace("R1", "198.51.100.1", source="Loopback1")
+    voice = ctx.trace("R1", "198.51.100.1", source="Loopback2")
+    ctx.ok("10.2.3.3" in data113, f"Ex. 1 : DATA → 203.0.113.1 passe par R3 {data113}", "séquence 20 de PBR-VOICE : ACL source 172.16.10.0/24 ET destination 203.0.113.0/24")
+    ctx.ok("10.2.3.3" not in data100 and "10.2.4.4" in data100, f"Ex. 1 : DATA → 198.51.100.1 suit la RIB (R4) {data100}", "l'ACL ne doit pas être « any » en destination")
+    ctx.ok("10.2.3.3" in voice, f"Ex. 1 : la voix passe toujours par R3 {voice}")
+    pol = ctx.run("R2", "show ip policy")
+    ctx.ok(len(re.findall(r"^Ethernet0/0\s+\S+", pol, re.M)) == 1, "C1 : une seule route-map sur R2 e0/0")
+    ctx.ok(re.search(r"^local\s+\S+", pol, re.M), "Ex. 2 : une politique locale est appliquée (ip local policy route-map)")
+    loc100 = ctx.trace("R2", "198.51.100.1", source="Loopback0")
+    loc113 = ctx.trace("R2", "203.0.113.1", source="Loopback0")
+    ctx.ok(loc100 and loc100[0] == "10.2.3.3", f"Ex. 2 : R2 Lo0 → 198.51.100.1 part vers R3 {loc100}")
+    ctx.ok(loc113 and loc113[0] == "10.2.4.4", f"Ex. 2 : R2 Lo0 → 203.0.113.1 suit la RIB {loc113}")
+    for r, sub in (("R2", "Ethernet1/0.40"), ("R4", "Ethernet0/0.40")):
+        vrf = ctx.run(r, "show vrf")
+        ctx.ok(re.search(r"^\s*GUEST\s", vrf, re.M), f"Ex. 3 : VRF GUEST définie sur {r}")
+        ipi = ctx.run(r, f"show ip interface {sub} | include VPN|Internet address")
+        ctx.ok("192.168.24." in ipi and "GUEST" in ctx.run(r, f"show ip vrf interfaces GUEST"), f"Ex. 3 : {r} {sub} adressée dans GUEST")
+        glob = ctx.run(r, "show ip route | include 192.168")
+        ctx.ok(not glob.strip(), f"Ex. 3 / C3 : aucun 192.168.x dans la table globale de {r}", "vrf forwarding AVANT ip address")
+    ctx.ok(ctx.ping("R2", "192.168.40.4", vrf="GUEST", source="Loopback40"), "Ex. 3 : ping vrf GUEST Lo40 → Lo40")
+    ctx.ok(ctx.ping("R2", "10.255.255.4"), "Table globale intacte : R2 → R4 Lo0")
+    ctx.ok("ip route 1" not in ctx.run("R2", "show running-config | include ^ip route 192"), "C2 : pas de statique 192.168.x globale")
+
+
 CHECKS = [
     (1, "Connectivité IPv4 / IPv6", l1_reach),
     (1, "Types de routes statiques", l1_static_types),
     (2, "ECMP et distance administrative", l2_ecmp_ad),
     (2, "Policy-based routing", l2_pbr),
     (2, "VRF", l2_vrf),
+    (4, "Lab chronométré : PBR étendu, PBR local, VRF GUEST", l4_exam),
 ]

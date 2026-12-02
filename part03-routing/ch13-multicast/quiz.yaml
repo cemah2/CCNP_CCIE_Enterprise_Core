@@ -1,0 +1,210 @@
+# QCM — Chapitre 13 : Multicast
+version: 1
+chapitre: 13
+domaine: 3
+questions:
+- id: C13Q01
+  question: "Quelle plage d'adresses IPv4 est réservée au multicast, et laquelle est réservée à SSM ?"
+  choix:
+  - 224.0.0.0/4 ; 232.0.0.0/8
+  - 239.0.0.0/8 ; 224.0.0.0/24
+  - 224.0.0.0/8 ; 233.0.0.0/8
+  - 240.0.0.0/4 ; 232.0.0.0/8
+  reponses: [0]
+  explication: "224.0.0.0/24 = link-local (jamais routé), 232/8 = SSM, 233/8 = GLOP, 239/8 = portée administrative (privée)."
+  livre: Multicast Addressing, p. 340-342
+- id: C13Q02
+  question: "Quelle adresse MAC correspond au groupe 239.1.1.1, et combien d'adresses IP partagent cette MAC ?"
+  choix:
+  - 01:00:5e:01:01:01 ; 32
+  - 01:00:5e:ef:01:01 ; 1
+  - 01:00:5e:81:01:01 ; 32
+  - 00:00:5e:01:01:01 ; 16
+  reponses: [0]
+  explication: "Les 23 bits bas de l'adresse IP sont copiés après 01:00:5e ; 5 bits (dont le bit 128 du 2e octet) sont perdus : 2⁵ = 32 groupes par MAC."
+  livre: Layer 2 Multicast Addresses, p. 342-343
+- id: C13Q03
+  question: "Quelle amélioration IGMPv2 apporte-t-il par rapport à IGMPv1 ?"
+  choix:
+  - Le filtrage par source
+  - Le message Leave et la requête spécifique au groupe, qui accélèrent l'arrêt d'un flux sans récepteur
+  - Le chiffrement des rapports
+  - L'élection du DR PIM
+  reponses: [1]
+  explication: "IGMPv2 ajoute aussi l'élection du querier (plus basse adresse) et le Max Response Time. IGMPv3 ajoute les listes de sources (SSM)."
+  livre: IGMPv2 / IGMPv3, p. 344-346
+- id: C13Q04
+  question: "Sur un LAN avec deux routeurs PIM, qui est querier IGMP et qui est DR PIM, par défaut ?"
+  choix:
+  - Le même routeur, la plus haute adresse
+  - Querier IGMP = plus basse adresse IP ; DR PIM = plus haute priorité DR puis plus haute adresse IP
+  - Querier = plus haute adresse ; DR = plus basse adresse
+  - Les deux rôles sont élus par le RP
+  reponses: [1]
+  explication: "Deux élections distinctes avec des critères inverses : d'où l'intérêt de « ip pim dr-priority » pour les aligner (Lab 2.2)."
+  livre: Designated Routers / IGMPv2, p. 344, 359-360
+- id: C13Q05
+  question: "Que fait IGMP snooping sur un switch ?"
+  choix:
+  - Il route le multicast entre VLAN
+  - Il écoute les rapports IGMP pour n'envoyer un groupe que sur les ports où des récepteurs (et les routeurs) se trouvent, au lieu d'inonder le VLAN
+  - Il bloque tout le trafic multicast
+  - Il élit le DR
+  reponses: [1]
+  explication: "Sans snooping, un flux multicast est traité comme un broadcast dans le VLAN (PC3 le recevrait, Lab 1.5)."
+  livre: IGMP Snooping, p. 346-349
+- id: C13Q06
+  question: "Quelle est la différence entre un arbre de source (SPT) et un arbre partagé (RPT) ?"
+  choix:
+  - Le SPT est enraciné au RP, le RPT à la source
+  - Le SPT (S,G) est enraciné à la source et donne le chemin le plus court ; le RPT (*,G) est enraciné au RP et sert à découvrir les sources en PIM-SM
+  - Le RPT est utilisé en dense, le SPT en sparse
+  - Il n'y a pas de différence
+  reponses: [1]
+  explication: "En PIM-SM, les récepteurs joignent d'abord le RPT puis basculent généralement sur le SPT (SPT switchover)."
+  livre: PIM Distribution Trees, p. 349-352
+- id: C13Q07
+  question: "Comment PIM dense mode construit-il son arbre ?"
+  choix:
+  - Par des Join explicites vers le RP
+  - Par inondation vers tous les voisins PIM, puis élagage (Prune) des branches sans récepteur ; les prunes expirent et l'inondation reprend périodiquement
+  - Par IGMPv3
+  - Par BSR
+  reponses: [1]
+  explication: "« Flood and prune » : simple mais coûteux ; déconseillé en production (défi D4)."
+  livre: PIM Dense Mode, p. 354-357
+- id: C13Q08
+  question: "Que fait le premier routeur (FHR) quand une source commence à émettre en PIM-SM ?"
+  choix:
+  - Il inonde le flux vers tous ses voisins
+  - Il encapsule les paquets dans des messages Register unicast vers le RP, qui les décapsule, puis joint (S,G) vers la source et renvoie un Register-Stop
+  - Il attend un Join du RP
+  - Il envoie un IGMP Report
+  reponses: [1]
+  explication: "Le tunnel de Register se voit avec « show ip pim tunnel » (Lab 1.4). Le flux natif arrive ensuite au RP par le SPT."
+  livre: Source Registration, p. 358
+- id: C13Q09
+  question: "Pourquoi le dernier routeur (LHR) bascule-t-il de l'arbre partagé vers l'arbre de source ?"
+  choix:
+  - Parce que le RP l'exige
+  - Parce que le chemin via le RP n'est pas forcément optimal ; dès le premier paquet reçu, il joint (S,G) vers la source et élague (S,G) RP-bit vers le RP (seuil SPT à 0 par défaut)
+  - Parce que l'arbre partagé expire après 3 minutes
+  - Pour économiser la bande passante du LHR
+  reponses: [1]
+  explication: "« ip pim spt-threshold infinity » garde l'arbre partagé (Lab 2.6)."
+  livre: PIM SPT Switchover, p. 358-359
+- id: C13Q10
+  question: "Qu'est-ce que la vérification RPF ?"
+  choix:
+  - Un contrôle d'authentification des sources
+  - Le routeur n'accepte un paquet multicast que s'il arrive par l'interface qu'il utiliserait pour joindre la source en unicast ; sinon il le jette
+  - Une vérification du TTL
+  - Un contrôle IGMP
+  reponses: [1]
+  explication: "RPF évite les boucles et dépend donc de la table unicast : changer un coût OSPF change l'interface RPF (Lab 2.1)."
+  livre: Reverse Path Forwarding, p. 360-361
+- id: C13Q11
+  question: "Deux routeurs reçoivent le même flux et peuvent le transmettre sur un même LAN. Comment PIM choisit-il le transmetteur ?"
+  choix:
+  - "Par le mécanisme d'assert : meilleure AD, puis meilleure métrique vers la source, puis plus haute adresse IP"
+  - Par le querier IGMP
+  - Par le RP
+  - Les deux transmettent
+  reponses: [0]
+  explication: "Le perdant élague son interface ; le flag « A » marque le gagnant dans « show ip mroute » (Lab 1.2)."
+  livre: PIM Forwarder, p. 361-363
+- id: C13Q12
+  question: "Quelle est la différence entre Auto-RP et BSR ?"
+  choix:
+  - Aucune, BSR est le nom IETF d'Auto-RP
+  - Auto-RP (Cisco) utilise les groupes 224.0.1.39/40 et un mapping agent ; BSR (PIMv2 standard) propage l'information saut par saut en PIM et élit un BSR qui diffuse les RP candidats
+  - BSR exige un RP statique
+  - Auto-RP ne fonctionne qu'en dense
+  reponses: [1]
+  explication: "En sparse pur, Auto-RP a besoin de « ip pim autorp listener » pour transporter ses deux groupes ; BSR non (Labs 2.3, 2.4)."
+  livre: Auto-RP / PIM Bootstrap Router, p. 364-367
+- id: C13Q13
+  question: "Que signifie « Info source: 10.255.255.1, via bootstrap » dans « show ip pim rp mapping » ?"
+  choix:
+  - 10.255.255.1 est le RP
+  - 10.255.255.1 est le BSR qui a diffusé la correspondance groupe → RP
+  - 10.255.255.1 est la source multicast
+  - La correspondance est statique
+  reponses: [1]
+  explication: "Le RP est sur la ligne « RP x.x.x.x » ; l'Info source est l'émetteur de l'information (BSR ou mapping agent Auto-RP)."
+  livre: PIM Bootstrap Router, p. 366-367
+- id: C13Q14
+  question: "Examinez l'extrait. Que signifient les flags et l'interface entrante de l'entrée (S,G) ?"
+  extrait: |
+    (*, 239.1.1.1), 00:10:33/stopped, RP 10.255.255.2, flags: SJC
+      Incoming interface: Ethernet0/1, RPF nbr 10.2.3.2
+    (172.16.30.50, 239.1.1.1), 00:00:41/00:02:18, flags: JT
+      Incoming interface: Ethernet0/0, RPF nbr 10.1.3.1
+  choix:
+  - Le flux arrive encore par le RP (e0/1)
+  - "Le routeur a basculé sur l'arbre de source (T) : le flux arrive par e0/0, chemin le plus court vers la source, différent du chemin vers le RP"
+  - L'entrée (S,G) est élaguée
+  - Le routeur est le RP
+  reponses: [1]
+  explication: "S = sparse, J = join SPT, C = récepteur connecté, T = SPT-bit. L'interface RPF de (S,G) suit la table unicast vers la source."
+  livre: PIM SPT Switchover, p. 358-359
+- id: C13Q15
+  question: "Que requiert SSM par rapport à ASM ? (Choisir deux réponses.)"
+  choix:
+  - Un RP
+  - IGMPv3 sur les récepteurs et le LHR, pour indiquer la source
+  - La plage 232/8 activée par « ip pim ssm default » (ou une ACL)
+  - Le mode dense
+  reponses: [1, 2]
+  explication: "SSM construit directement un (S,G) : pas de RP, pas de Register, pas de bascule, pas d'ambiguïté de source (Lab 2.5)."
+  livre: IGMPv3 / PIM Sparse Mode, p. 346, 357
+- id: C13Q16
+  question: "Quel est l'effet de « ip pim spt-threshold infinity » sur un LHR ?"
+  choix:
+  - Il désactive PIM
+  - Le routeur ne bascule jamais sur l'arbre de source et reste sur l'arbre partagé via le RP
+  - Il force la bascule immédiate
+  - Il augmente le TTL
+  reponses: [1]
+  explication: "Utile pour limiter le nombre d'états (S,G) ; le trafic emprunte alors toujours le chemin du RP, même s'il est plus long."
+  livre: PIM SPT Switchover, p. 358-359
+- id: C13Q17
+  question: "Quelle adresse de destination et quel protocole IP les messages PIM (Hello, Join/Prune) utilisent-ils ?"
+  choix:
+  - 224.0.0.13, protocole IP 103
+  - 224.0.0.22, UDP 103
+  - 224.0.1.40, protocole IP 2
+  - 224.0.0.5, protocole IP 89
+  reponses: [0]
+  explication: "224.0.0.22 est la destination des rapports IGMPv3 ; le protocole IP 2 est IGMP ; 224.0.1.39/40 sont les groupes Auto-RP."
+  livre: PIM Terminology / Protocol Independent Multicast, p. 349-354
+- id: C13Q18
+  question: "Pourquoi un récepteur non abonné (PC3) ne répond-il pas au ping multicast, et le reçoit-il ?"
+  choix:
+  - Il ne le reçoit pas si le snooping fonctionne ; s'il le recevait (sans snooping), sa pile IP l'ignorerait faute d'abonnement
+  - Il le reçoit toujours mais le TTL est expiré
+  - Il répond mais le routeur bloque la réponse
+  - Il ne le reçoit jamais car le routeur filtre par MAC
+  reponses: [0]
+  explication: "Deux niveaux de filtrage : le switch (snooping, par port) et l'hôte (abonnement IGMP de sa pile)."
+  livre: IGMP Snooping, p. 346-349
+- id: C13Q19
+  question: "Dans « show ip mroute », que signifie le flag « P » sur une entrée (S,G) ?"
+  choix:
+  - Le routeur est le PIM DR
+  - "L'entrée est élaguée : aucune interface de sortie active, le routeur ne transmet pas ce flux"
+  - Le flux provient du RP
+  - L'entrée est permanente (statique)
+  reponses: [1]
+  explication: "Typique en dense après un Prune, ou sur le RP après que le LHR a basculé sur le SPT (RP-bit prune)."
+  livre: PIM Dense Mode / Shared and Source Path Trees, p. 354-358
+- id: C13Q20
+  question: "Un flux multicast arrive sur R4 par Ethernet0/1 alors que « show ip rpf <source> » indique Ethernet0/0. Que se passe-t-il ?"
+  choix:
+  - R4 transmet le flux normalement
+  - R4 jette les paquets (échec RPF) ; le compteur « RPF failed » de « show ip mroute count » augmente
+  - R4 envoie un Prune à la source
+  - R4 change sa table de routage
+  reponses: [1]
+  explication: "La correction passe par le routage unicast (métriques) ou une route multicast statique (« ip mroute »), jamais par PIM lui-même."
+  livre: Reverse Path Forwarding, p. 360-361

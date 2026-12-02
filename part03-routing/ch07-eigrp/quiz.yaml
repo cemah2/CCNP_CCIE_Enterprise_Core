@@ -1,0 +1,209 @@
+# QCM — Chapitre 7 : EIGRP
+version: 1
+chapitre: 7
+domaine: 3
+questions:
+- id: C07Q01
+  question: "Quels paramètres doivent correspondre entre deux routeurs pour qu'une adjacence EIGRP se forme ? (Choisir deux réponses.)"
+  choix:
+  - Le numéro de système autonome
+  - Les valeurs K
+  - Les intervalles Hello
+  - Les identifiants de routeur
+  reponses: [0, 1]
+  explication: "AS et K-values (et l'authentification, et un sous-réseau commun). Les Hello peuvent différer : chaque routeur annonce son hold-time. Des RID identiques posent problème aux routes externes, pas à l'adjacence."
+  livre: EIGRP Neighbors / Autonomous Systems, p. 157-160
+- id: C07Q02
+  question: "Quelle adresse multicast et quel protocole IP EIGRP utilise-t-il ?"
+  choix:
+  - 224.0.0.9, UDP 520
+  - 224.0.0.10, protocole IP 88
+  - 224.0.0.5, protocole IP 89
+  - 224.0.0.10, TCP 179
+  reponses: [1]
+  explication: "RIP = 224.0.0.9/UDP 520, OSPF = 224.0.0.5/IP 89, BGP = TCP 179. EIGRP utilise son propre transport fiable (RTP) sur IP 88."
+  livre: EIGRP Neighbors, p. 160
+- id: C07Q03
+  question: "Dans la terminologie EIGRP, qu'est-ce que la distance rapportée (RD) ?"
+  choix:
+  - La métrique totale du meilleur chemin depuis le routeur local
+  - La métrique vers la destination telle qu'annoncée par le voisin, depuis ce voisin
+  - La distance administrative de la route
+  - Le nombre de sauts
+  reponses: [1]
+  explication: "La FD est la plus petite métrique connue depuis le routeur local ; la RD (ou AD, advertised distance) est le coût depuis le voisin."
+  livre: EIGRP Terminology, p. 157-158
+- id: C07Q04
+  question: "Un chemin a une métrique totale de 3840 et une RD de 2816. La FD de la destination est 3328. Ce chemin est-il un successeur faisable ?"
+  choix:
+  - Non, car 3840 est supérieur à la FD
+  - Oui, car la RD 2816 est strictement inférieure à la FD 3328
+  - Non, car la RD doit être supérieure à la FD
+  - Oui, car tout chemin alternatif est un successeur faisable
+  reponses: [1]
+  explication: "Condition de faisabilité : RD < FD. Elle garantit l'absence de boucle. La métrique totale (3840) n'intervient pas dans ce test."
+  livre: EIGRP Terminology, p. 157-158
+- id: C07Q05
+  question: "Avec les valeurs K par défaut, quelle est la formule de la métrique EIGRP classique ?"
+  choix:
+  - 256 × (10⁷ / bande passante minimale en kbit/s + somme des délais en dizaines de µs)
+  - bande passante minimale + délai total
+  - 10⁷ / bande passante + nombre de sauts
+  - 256 × (délai / bande passante)
+  reponses: [0]
+  explication: "K1 = K3 = 1, K2 = K4 = K5 = 0 : seuls la bande passante minimale et le délai cumulé comptent (délai en unités de 10 µs)."
+  livre: Path Metric Calculation, p. 160-162
+- id: C07Q06
+  question: "Pourquoi recommande-t-on de modifier le délai plutôt que la bande passante pour influencer le chemin EIGRP ?"
+  choix:
+  - Le délai est le seul paramètre pris en compte
+  - La bande passante configurée influence d'autres fonctions (QoS, autres protocoles) et seule la valeur minimale du chemin compte ; le délai est cumulatif et n'a d'effet que sur EIGRP
+  - Le délai se configure en global, pas par interface
+  - La bande passante ne peut pas être modifiée sur Ethernet
+  reponses: [1]
+  explication: "Changer la bande passante d'un lien non minimal ne change rien à la métrique ; le délai, additionné à chaque saut, agit toujours."
+  livre: Path Metric Calculation, p. 160-162
+- id: C07Q07
+  question: "Que se passe-t-il quand le successeur d'une route disparaît et qu'un successeur faisable existe ?"
+  choix:
+  - La route passe à l'état Active et des requêtes sont envoyées
+  - Le successeur faisable est promu immédiatement, la route reste Passive
+  - Le routeur attend l'expiration du hold-time
+  - La route est supprimée pendant 3 minutes
+  reponses: [1]
+  explication: "C'est l'intérêt de DUAL : convergence locale, quasi instantanée, sans interroger les voisins."
+  livre: Convergence, p. 164-166
+- id: C07Q08
+  question: "Que signifie l'état « Active » d'une route EIGRP ?"
+  choix:
+  - La route est utilisée pour transmettre le trafic
+  - Le routeur a perdu son successeur sans successeur faisable et interroge ses voisins
+  - La route est active dans la RIB
+  - Le voisin vient de redémarrer
+  reponses: [1]
+  explication: "Active = en recherche (mauvais signe) ; Passive = stable. Une route Active trop longtemps devient SIA (stuck in active)."
+  livre: Convergence, p. 164-166
+- id: C07Q09
+  question: "Quel effet la variance a-t-elle, et quelle limite conserve-t-elle ?"
+  choix:
+  - Elle installe tous les chemins dont la métrique est inférieure à variance × FD, à condition qu'ils soient des successeurs faisables
+  - Elle installe tous les chemins alternatifs sans condition
+  - Elle modifie la FD
+  - Elle ne s'applique qu'aux routes externes
+  reponses: [0]
+  explication: "Un chemin non faisable (RD ≥ FD) n'est jamais installé, quelle que soit la variance. Le partage est proportionnel à l'inverse de la métrique."
+  livre: Load Balancing, p. 163-164
+- id: C07Q10
+  question: "Examinez l'extrait de « show ip eigrp topology 172.16.30.0/24 ». Quelle variance minimale installe le second chemin ?"
+  extrait: |
+    P 172.16.30.0/24, 1 successors, FD is 3328
+        via 10.1.2.2 (3328/3072), Ethernet0/0
+        via 10.1.4.4 (3840/2816), Ethernet0/2
+  choix:
+  - 1
+  - 2
+  - 3
+  - Impossible, le second chemin n'est pas faisable
+  reponses: [1]
+  explication: "3840 / 3328 = 1,15 → variance 2 (entier supérieur). Le chemin est faisable (2816 < 3328), il sera donc installé."
+  livre: Load Balancing, p. 163-164
+- id: C07Q11
+  question: "Quels sont les temporisateurs Hello et Hold par défaut d'EIGRP sur une interface Ethernet ?"
+  choix:
+  - 10 s et 40 s
+  - 5 s et 15 s
+  - 30 s et 180 s
+  - 1 s et 3 s
+  reponses: [1]
+  explication: "5/15 s sur les liens rapides, 60/180 s sur les liens lents (< 1,544 Mb/s historiques). Le hold-time est annoncé au voisin, qui l'applique."
+  livre: Failure Detection and Timers, p. 164
+- id: C07Q12
+  question: "Un administrateur règle un hold-time de 3 s sur R1 sans changer le Hello (5 s). Conséquence ?"
+  choix:
+  - Aucune, R1 ne s'applique pas son propre hold-time
+  - "Le voisin de R1 déclare R1 perdu toutes les quelques secondes, car il n'a reçu aucun Hello dans les 3 s annoncés : flapping"
+  - R1 refuse la commande
+  - Le Hello passe automatiquement à 1 s
+  reponses: [1]
+  explication: "Le hold-time annoncé doit être supérieur au Hello (3 × Hello par convention). Sinon l'adjacence oscille (%DUAL-5-NBRCHANGE holding time expired)."
+  livre: Failure Detection and Timers, p. 164
+- id: C07Q13
+  question: "Quelle différence apportent les « wide metrics » du mode nommé ?"
+  choix:
+  - Elles n'utilisent que le nombre de sauts
+  - "Métrique sur 64 bits, délai en picosecondes, facteur 65536 : capacité à distinguer des liens au-delà de 10 Gb/s ; la RIB reçoit la métrique divisée par rib-scale (128)"
+  - Elles suppriment la condition de faisabilité
+  - Elles ne fonctionnent qu'avec IPv6
+  reponses: [1]
+  explication: "En classique, tout lien ≥ 10 Gb/s a la même composante de bande passante. Les wide metrics corrigent cela et restent compatibles avec les voisins classiques."
+  livre: Wide Metrics / Metric Backward Compatibility, p. 162-163
+- id: C07Q14
+  question: "Un routeur en mode nommé (wide metrics) et un routeur en mode classique peuvent-ils être voisins ?"
+  choix:
+  - Non, les versions sont incompatibles
+  - "Oui, si l'AS est identique : le routeur en mode nommé convertit les métriques dans ses mises à jour vers le voisin classique"
+  - Oui, mais seulement en IPv6
+  - Oui, si rib-scale vaut 1
+  reponses: [1]
+  explication: "La compatibilité est assurée (TLV classiques vers le voisin classique), au prix d'une perte de précision."
+  livre: Metric Backward Compatibility, p. 163
+- id: C07Q15
+  question: "Où se configure un résumé de routes EIGRP en mode nommé ?"
+  choix:
+  - Sous « router eigrp » avec « summary-address »
+  - Sous « af-interface <interface> » avec « summary-address », car le résumé est propre à une interface de sortie
+  - Sous « topology base » avec « auto-summary »
+  - Sur l'interface avec « ip summary-address eigrp » (uniquement en mode nommé)
+  reponses: [1]
+  explication: "En mode classique : « ip summary-address eigrp <AS> » sur l'interface. En mode nommé : af-interface. Dans les deux cas, le résumé sort par cette interface seulement."
+  livre: Route Summarization, p. 166-167
+- id: C07Q16
+  question: "Quelle route apparaît localement sur le routeur qui annonce un résumé EIGRP, et avec quelle distance administrative ?"
+  choix:
+  - Une route vers Null0 avec l'AD 5
+  - Une route vers Null0 avec l'AD 90
+  - Une route connectée avec l'AD 0
+  - Aucune route locale
+  reponses: [0]
+  explication: "La route de rejet (discard) vers Null0, AD 5, empêche les boucles pour les destinations du résumé sans route plus précise."
+  livre: Route Summarization, p. 166-167
+- id: C07Q17
+  question: "Quel avantage le résumé apporte-t-il à la convergence, au-delà de la taille des tables ?"
+  choix:
+  - Il supprime le besoin de Hello
+  - "Il crée une frontière de requêtes : un voisin qui ne connaît que le résumé répond immédiatement aux requêtes et ne les propage pas"
+  - Il réduit le hold-time
+  - Il transforme les routes en externes
+  reponses: [1]
+  explication: "Limiter la portée des requêtes réduit le risque de SIA. Les routeurs stub (hors programme) ont le même effet."
+  livre: Convergence / Route Summarization, p. 164-167
+- id: C07Q18
+  question: "Quel message apparaît quand deux voisins EIGRP ont des valeurs K différentes ?"
+  choix:
+  - "Aucun : les Hello sont ignorés silencieusement"
+  - "%DUAL-5-NBRCHANGE … K-value mismatch"
+  - "%EIGRP-4-AS_MISMATCH"
+  - "%DUAL-3-SIA"
+  reponses: [1]
+  explication: "Un AS différent, lui, ne produit aucun message (les Hello d'un autre AS sont ignorés). Le K-value mismatch est explicite."
+  livre: EIGRP Neighbors / Path Metric Calculation, p. 160-162
+- id: C07Q19
+  question: "Que montre « show ip eigrp topology all-links » que « show ip eigrp topology » ne montre pas ?"
+  choix:
+  - Les routes externes
+  - Les chemins qui ne satisfont pas la condition de faisabilité
+  - Les interfaces passives
+  - Les routes résumées
+  reponses: [1]
+  explication: "La vue par défaut ne montre que le successeur et les successeurs faisables ; all-links affiche tous les chemins connus, faisables ou non."
+  livre: Topology Table, p. 159-160
+- id: C07Q20
+  question: "Quelle est la métrique d'un résumé EIGRP ?"
+  choix:
+  - La somme des métriques des composants
+  - La métrique du composant le plus petit (meilleur)
+  - Une valeur fixe de 1
+  - La métrique du composant le plus grand (pire)
+  reponses: [1]
+  explication: "Le résumé hérite de la plus petite métrique parmi ses composants ; elle peut donc changer quand ce composant disparaît (défi D3 du chapitre 9 pour OSPF)."
+  livre: Route Summarization, p. 166-167

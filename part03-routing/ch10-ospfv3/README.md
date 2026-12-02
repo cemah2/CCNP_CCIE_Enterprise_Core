@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 10 « OSPFv3 » (p. 230-243) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.2.b « Configure and verify simple **OSPFv2/v3** environments … » |
 | 🏷️ **Tags** | 🎯 tout le chapitre |
-| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 3 h |
+| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 3 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 4 routeurs + 1 PC IOL ≈ 2,5 Go de RAM |
 | ✅ **Prérequis** | Chapitres 8 et 9 · adressage IPv6 (link-local, /64, notation hexadécimale) |
 
@@ -13,9 +13,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -199,11 +199,15 @@ Validation : `python3 scripts/lab.py check part03-routing/ch10-ospfv3 --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R1 e0/0 | Hello OSPFv3 : IPv6 source FE80::1, destination FF02::5, *Next Header* 89, router-id, *Instance ID* 0, Interface ID, pas de masque |
-| W2 | même lien, après le Lab 2.3 | second flux de Hello : toujours en IPv6 link-local, mais *Instance ID* 64 (famille IPv4) |
-| W3 | R3 e0/0 pendant `shutdown`/`no shutdown` de R4 Lo2 | LSU contenant un *Intra-Area-Prefix LSA* (et non un Router LSA) |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R1 e0/0 | `ospf && ipv6` puis `ospf.msg.hello == 1` | attendre 10 s | Hello OSPFv3 : IPv6 source FE80::1, destination FF02::5, *Next Header* 89, *OSPF Version 3*, router-id, *Instance ID* 0, *Interface ID*, options (V6, E, R), **pas de masque** |
+| W2 | même lien, après le Lab 2.3 | `ospf.instance_id == 64` | — | Second flux de Hello : toujours en IPv6 link-local, mais *Instance ID* 64 (famille IPv4) et bit d'option **AF** positionné |
+| W3 | R3 e0/0 pendant `shutdown`/`no shutdown` de R4 Lo2 | `ospf.msg.lsupdate == 1` ; déplier *LSA-type 0x2009* | — | LSU contenant un *Intra-Area-Prefix LSA* (type 9, 0x2009) de R4 (et non un Router LSA 0x2001) : seul le préfixe a changé |
+| W4 | R2 e0/1 (link-local seul) | `ospf` | — | Adjacence complète (DBD, LSR, LSU) entre FE80::2 et FE80::3 sans qu'aucune adresse globale n'apparaisse : la preuve que la link-local suffit |
+| W5 | R3 e0/0 | `ospf.msg.lsupdate == 1` ; *LSA-type 0x2008* | `clear ospfv3 process` sur R4 | Le *Link LSA* (type 8) de R4 : sa link-local et les préfixes du lien, envoyé en FF02::5 mais jamais relayé au-delà du lien |
+
+> **Procédure.** Les types de LSA OSPFv3 s'affichent en hexadécimal dans Wireshark : 0x2001 Router, 0x2002 Network, 0x2003 Inter-Area Prefix, 0x2004 Inter-Area Router, 0x4005 AS-External, 0x0008 Link, 0x2009 Intra-Area Prefix. Le chiffre de poids fort code la **portée** (0 = lien, 2 = zone, 4 = AS).
 
 ## 9. Exercices papier
 
@@ -264,6 +268,8 @@ python3 scripts/lab.py check part03-routing/ch10-ospfv3
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 10` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Cinq différences entre OSPFv2 et OSPFv3 ?
 2. Quelles adresses source et destination utilise un Hello OSPFv3 ?
 3. Que se passe-t-il sans router-id sur un routeur sans IPv4 ?
@@ -302,3 +308,78 @@ python3 scripts/lab.py check part03-routing/ch10-ospfv3
 
 - Le chapitre 11 aborde BGP, y compris MP-BGP pour IPv6.
 - ➡️ [Chapitre 11 — BGP](../ch11-bgp/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. L'item 3.2.b cite « OSPFv2/v3 » : les mêmes exigences qu'au chapitre 9, en IPv6, avec la famille IPv4 en prime. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch10-ospfv3 initial` (adressage IPv6 en place, R4 sans IPv4).
+
+**Contexte.** NetCorp migre le routage vers OSPFv3 pour les deux familles. L'agence 1 (R4) doit d'abord fonctionner en IPv6 seul, puis recevoir IPv4 **sans ajouter de processus OSPFv2**.
+
+**Exigences**
+
+1. OSPFv3 processus 1, router-id 10.255.255.n partout, zones : R1, R2 et les interfaces de R3 vers R2 en zone 0 ; R3 e0/0 et tout R4 en zone 1. Les LAN de R4 (Lo1, Lo2) annoncés en /64 ; le LAN de PC1 (R1 e0/1) sans Hello mais annoncé.
+2. Le lien R2 ↔ R3 reste **sans adresse globale** et doit être en **point-to-point**.
+3. Sur le lien R3 ↔ R4 : Hello **5 s**, Dead **20 s**.
+4. Le siège ne doit voir l'agence 1 que sous le **plus petit préfixe IPv6** couvrant 2001:db8:17:10::/64 et 2001:db8:17:20::/64.
+5. Ajouter IPv4 à R4 (Lo0 10.255.255.4/32, Lo1 172.17.10.1/24, Lo2 172.17.20.1/24, e0/0 10.3.4.4/24) et transporter IPv4 dans le **même** processus OSPFv3 sur tous les routeurs, dans les mêmes zones. Le siège ne doit voir l'agence 1 en IPv4 que sous le **plus petit préfixe** couvrant 172.17.10.0/24 et 172.17.20.0/24.
+6. **Prédiction écrite** : le next-hop que R1 affichera pour les routes IPv6 de l'agence, et le code (O / OI) de chacune.
+7. PC1 doit joindre 2001:db8:17:10::1 et 172.17.10.1.
+
+**Contraintes**
+
+- C1 : aucune instruction `network`, aucun processus `router ospf` (OSPFv2).
+- C2 : résumés **uniquement** sur l'ABR, sous la famille concernée.
+- C3 : une seule commande par temporisateur et par interface (pas de réglage par famille).
+
+**Grille (10 points)** : zones, RID, passives, /64 (2) · p2p R2-R3 sans adresse globale (1) · temporisateurs (1) · résumé IPv6 exact (2) · famille IPv4 + résumé IPv4 exact (3) · prédiction et tests (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch10-ospfv3 --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! Tous : router ospfv3 1 / router-id 10.255.255.n
+! R1
+router ospfv3 1
+ router-id 10.255.255.1
+ passive-interface Ethernet0/1
+interface Loopback0
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+interface Ethernet0/0
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+interface Ethernet0/1
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+! R2 e0/1 et R3 e0/1 (link-local seulement)
+interface Ethernet0/1
+ ospfv3 network point-to-point
+ ospfv3 1 ipv6 area 0
+ ospfv3 1 ipv4 area 0
+! R3 e0/0 et R4 e0/0
+interface Ethernet0/0
+ ospfv3 hello-interval 5
+ ospfv3 dead-interval 20
+ ospfv3 1 ipv6 area 1
+ ospfv3 1 ipv4 area 1
+! R4 Lo1/Lo2 : ospfv3 network point-to-point + les deux familles en zone 1
+! R3 (ABR) — exigences 4 et 5
+router ospfv3 1
+ address-family ipv6 unicast
+  area 1 range 2001:DB8:17::/58
+ address-family ipv4 unicast
+  area 1 range 172.17.0.0 255.255.224.0
+```
+
+- **Exigence 4** : 0x0010 et 0x0020 partagent 10 bits → /48 + 10 = **/58** (2001:db8:17::/58 couvre 2001:db8:17:0:: à 2001:db8:17:3f::). Le /48 du plan NetCorp est acceptable en production mais la grille demande le plus petit : c'est l'exercice d'hexadécimal du Lab 2.2.
+- **Exigence 5** : 10 = 0000**1**010, 20 = 000**1**0100 → 3 bits communs → **/19** (172.17.0.0 – 172.17.31.255). Le piège est de répondre /23 ou /20 de tête.
+- **C3** : `ospfv3 hello-interval` (sans `ipv6`/`ipv4`) s'applique aux deux familles ; la variante par famille existe mais l'énoncé l'interdit. Vérification : `show ospfv3 interface Ethernet0/0 | include Hello` sur R3 et R4, les deux familles affichent `Hello 5, Dead 20`.
+- **Prédiction** : next-hop `FE80::2, Ethernet0/0` pour tout ; code `OI` pour les préfixes de l'agence (zone 1, résumés par R3), `O` pour les liens de la zone 0.
+- **Exigence 1, R4 sans IPv4 au départ** : le `router-id` manuel est obligatoire avant que quoi que ce soit ne démarre. Et sur R4, `ospfv3 1 ipv4 area 1` n'a d'effet qu'une fois les adresses IPv4 posées (exigence 5) ; la famille attend sans erreur.
+</details>

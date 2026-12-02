@@ -14,3 +14,5 @@
 **Ce que cette partie apporte à NetCorp** : le routage du siège, des agences et de la sortie Internet.
 
 > Rappel : les étiquettes 🎯 désignent le programme ENCOR v1.2, et 📘 ce qui ne relève que du livre (par exemple la configuration EIGRP du chapitre 7).
+
+**Contenu v2 (chaque chapitre)** : `quiz.yaml` (20 QCM format examen : `python3 scripts/quiz.py --chapitre N`), `lab/expected-outputs.md` (sorties `show` annotées), filtres Wireshark dans la section 8, et un **lab chronométré format examen** en section 14 (`check --level 4`).

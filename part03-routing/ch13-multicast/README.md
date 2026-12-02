@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 13 « Multicast » (p. 334-369) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.3.d « Describe multicast protocols, such as **RPF check, PIM SM, IGMP v2/v3, SSM, Bidir, and MSDP** » |
 | 🏷️ **Tags** | 🎯 IGMP, PIM-SM, RPF, SSM · 📘 PIM-DM, Auto-RP · 🔁 Bidir et MSDP : ajoutés par la v1.2, hors livre → module Δ (chapitre 31) |
-| ⏱️ **Durée** | Lecture ≈ 2 h 30 · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h 30 · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 4 routeurs + 1 switch + 4 hôtes IOL ≈ 4 Go de RAM |
 | ✅ **Prérequis** | Chapitres 2 (switching) et 8 (OSPF) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -231,12 +231,16 @@ Validation : `python3 scripts/lab.py check part03-routing/ch13-multicast --level
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | SW1 e0/2 (PC1) | IGMPv2 Membership Report (type 0x16) vers 239.1.1.1, TTL 1, option Router Alert ; General Query (0x11) vers 224.0.0.1, *Max Resp Time* 10 s |
-| W2 | SW1 e0/3 (PC2), après le Lab 2.5 | IGMPv3 Membership Report (type 0x22) vers 224.0.0.22, enregistrement *include* 232.1.1.1 / source 172.16.30.50 |
-| W3 | R1 e0/0 au début d'un ping de SRC1 | PIM (proto 103) : Hello vers 224.0.0.13 ; Register unicast vers 10.255.255.2 contenant le paquet ICMP d'origine ; Register-Stop en retour |
-| W4 | R3 e0/0 et e0/1 pendant le basculement | Join (S,G) vers R1 ; Prune (S,G) vers R2 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | SW1 e0/2 (PC1) | `igmp` ; colonnes `igmp.type`, `igmp.maddr` | attendre 60 s | IGMPv2 Membership Report (type 0x16) vers 239.1.1.1, **TTL 1**, option IP *Router Alert* ; General Query (0x11) vers 224.0.0.1, *Max Resp Time* 10 s, émise par le querier (plus basse adresse) |
+| W2 | SW1 e0/3 (PC2), après le Lab 2.5 | `igmp.version == 3` | `clear ip igmp group` sur R3 puis attendre la requête | IGMPv3 Membership Report (type 0x22) vers **224.0.0.22**, enregistrement de type *MODE_IS_INCLUDE* / *ALLOW_NEW_SOURCES* pour 232.1.1.1 avec la source 172.16.30.50 |
+| W3 | R1 e0/0 au début d'un ping de SRC1 | `pim` ; puis `pim.type == 1` (Register) et `pim.type == 2` (Register-Stop) | `ping 239.1.1.1 repeat 20` sur SRC1 | PIM (proto 103) : Hello vers 224.0.0.13 toutes les 30 s ; **Register unicast** vers 10.255.255.2 contenant le paquet ICMP d'origine (déplie-le !) ; Register-Stop en retour du RP |
+| W4 | R3 e0/0 et e0/1 pendant le basculement | `pim.type == 3` (Join/Prune) | nouveau flux après `clear ip mroute *` sur R3 | Join (S,G) vers R1 sur e0/0 ; Prune (S,G) avec le **bit RP** (RPT-bit) vers R2 sur e0/1 : les deux messages du SPT switchover |
+| W5 | R1 e0/0 | `pim.type == 4` (Bootstrap) ; `pim.type == 8` (Candidate-RP-Adv) | Lab 2.4 | Bootstrap de R1 vers 224.0.0.13 (TTL 1, relayé saut par saut), Candidate-RP-Advertisement unicast de R2 vers le BSR |
+| W6 | SW1 e0/0 (R3) en mode dense, Lab 1.2 | `pim.type == 5` (Assert) | `ping 239.1.1.1` | Assert de R3 et R4 sur le LAN : métrique et préférence (AD) vers la source ; le gagnant continue, le perdant élague |
+
+> **Procédure.** Le trafic multicast de contrôle est périodique (Hello 30 s, Query 60 s) : capture au moins 70 s pour W1. Pour W3, lance la capture **avant** le premier ping : le Register n'existe qu'au démarrage d'un flux (ensuite le RP a joint le SPT).
 
 ## 9. Exercices papier
 
@@ -303,6 +307,8 @@ python3 scripts/lab.py check part03-routing/ch13-multicast
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 13` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Pourquoi le multicast plutôt que l'unicast ou le broadcast pour un flux vidéo ?
 2. Plage multicast IPv4 ? Plage SSM ? Plage « privée » ?
 3. Comment une adresse de groupe devient-elle une adresse MAC ? Combien de groupes par MAC ?
@@ -351,3 +357,59 @@ python3 scripts/lab.py check part03-routing/ch13-multicast
 
 - La v1.2 du blueprint ajoute **Bidir-PIM** et **MSDP** (non traités dans le livre) : ils seront couverts par le module Δ (chapitre 31).
 - Fin de la partie III. ➡️ [Chapitre 14 — Quality of Service](../../part04-services/ch14-qos/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. L'item 3.3.d (étendu en v1.2) demande de **décrire** RPF, PIM-SM, IGMPv2/v3, SSM. L'énoncé ci-dessous ressemble aux questions « Refer to the exhibit » : chaque exigence a une sortie `show` à produire. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch13-multicast initial` (OSPF, PC abonnés, aucun multicast).
+
+**Contexte.** Diffusion vidéo interne chez NetCorp. Politique : PIM-SM, RP **statique** limité aux groupes privés, SSM pour les flux « premium », et le routeur **R4** comme point d'entrée du LAN des récepteurs (R3 est réservé à la voix).
+
+**Exigences**
+
+1. Routage multicast et PIM-SM sur toutes les interfaces de R1 à R4 (loopbacks comprises).
+2. RP = Loopback0 de R2, configuré statiquement sur les quatre routeurs, **uniquement** pour 239.0.0.0/8.
+3. R4 est DR du LAN des récepteurs. **Prédiction écrite** : qui est querier IGMP sur ce LAN après ce changement, et pourquoi ne peux-tu pas le modifier avec la même commande ?
+4. Le LAN doit recevoir 239.1.1.1 **par l'arbre partagé** (via le RP), jamais par l'arbre de source : configure R4 en conséquence. Prédiction : interface entrante et voisin RPF de l'entrée (*, 239.1.1.1) sur R4.
+5. SSM : plage par défaut 232/8 sur les quatre routeurs, IGMPv3 sur les interfaces LAN de R3 et R4. PC2 doit recevoir 232.1.1.1 depuis 172.16.30.50 ; R4 ne doit avoir **aucune** entrée (*, 232.1.1.1).
+6. Tests : `ping 239.1.1.1 repeat 5` depuis SRC1 → PC1 et PC2 répondent, PC3 non ; `ping 232.1.1.1 repeat 5` → PC2 seul.
+7. Sorties à présenter : `show ip pim rp mapping` (R4), `show ip igmp interface e0/1` (R4), `show ip mroute 239.1.1.1` (R4), `show ip igmp groups 232.1.1.1 detail` (R4).
+
+**Contraintes**
+
+- C1 : aucun mode dense, aucun Auto-RP, aucun BSR.
+- C2 : aucune modification d'OSPF ni de `ip mroute` statique.
+- C3 : la priorité DR est la seule commande autorisée pour l'exigence 3.
+
+**Grille (10 points)** : PIM-SM complet (1) · RP statique limité à 239/8 (2) · DR R4 et prédiction querier (2) · arbre partagé forcé et prédiction RPF (2) · SSM fonctionnel sans (*,G) (2) · tests et sorties (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch13-multicast --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1 à R4
+ip multicast-routing
+ip pim ssm default
+access-list 10 permit 239.0.0.0 0.255.255.255
+ip pim rp-address 10.255.255.2 10
+interface <chacune>
+ ip pim sparse-mode
+! R3 e0/2 et R4 e0/1
+ ip igmp version 3
+! R4 e0/1
+ ip pim dr-priority 200
+! R4
+ip pim spt-threshold infinity
+```
+
+- **Exigence 3** : querier IGMP = **R3** (172.16.10.3, plus **basse** adresse). La priorité DR est un paramètre PIM ; l'élection du querier IGMP n'a pas de priorité : seule une adresse plus basse (ou `ip igmp querier-timeout` / retrait de R3) la changerait. `show ip igmp interface e0/1` sur R4 : `Multicast designated router (DR) is 172.16.10.4 (this system)` et `IGMP querying router is 172.16.10.3`.
+- **Exigence 4** : `spt-threshold infinity` sur le LHR (R4, qui envoie les Join car il est DR). (*, 239.1.1.1) sur R4 : `Incoming interface: Ethernet0/0, RPF nbr 10.2.4.2` (vers le RP), OIL `Ethernet0/1`. Aucune entrée (S,G) avec le flag `T`. Le flux fait SRC1 → R1 → R2 (RP) → R4 → LAN. Si tu avais mis la commande sur R3 (non-DR), rien ne changerait.
+- **Exigence 2** : `show ip pim rp mapping` → `Group(s): 239.0.0.0/8, Static / RP: 10.255.255.2 (?)`. Un ping vers 238.1.1.1 ne trouverait aucun RP (« no RP ») : voulu.
+- **Exigence 5** : `show ip mroute 232.1.1.1` sur R4 → une seule entrée `(172.16.30.50, 232.1.1.1), flags: sTI`, incoming `Ethernet0/0` (RPF vers la **source**, via R2 : 10.2.4.2). Pas de (*,G), pas de RP, et `spt-threshold infinity` ne s'applique pas à SSM (il n'y a pas d'arbre partagé à quitter).
+- **Piège** : oublier `sparse-mode` sur les loopbacks (le RP 10.255.255.2 doit être une interface PIM) ; RP sans ACL (le `check` exige 239/8) ; IGMPv3 sur R3 seulement (R4, DR, doit comprendre le rapport INCLUDE de PC2).
+</details>

@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 7 « EIGRP » (p. 154-169) |
 | 🎯 **Blueprint ENCOR v1.2** | 3.2.a « Compare routing concepts of **EIGRP and OSPF** (advanced distance vector vs. link state, load balancing, path selection, path operations, metrics, and area types) » |
 | 🏷️ **Tags** | 🎯 DUAL, métriques, partage de charge, opérations · 📘 configuration (hors livre, fournie pour pratiquer) |
-| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 4 h 30 |
+| ⏱️ **Durée** | Lecture ≈ 1 h · Labs ≈ 4 h 30 · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 5 nœuds IOL ≈ 4 Go de RAM |
 | ✅ **Prérequis** | Chapitre 6 |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé-mode-classique-) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé-mode-classique-) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -254,12 +254,15 @@ Validation : `python3 scripts/lab.py check part03-routing/ch07-eigrp --level 2`
 
 ## 8. Wireshark
 
-| # | Où capturer | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | R1 e0/0 | Hello vers **224.0.0.10**, protocole IP **88**, toutes les 5 s. TLV *Parameters* (K1-K5, Hold Time), *Software Version* |
-| W2 | R1 e0/0 au démarrage de l'adjacence | Updates en **unicast** (flag Init) avec accusés (ACK = Hello vide avec un numéro d'acquittement), puis passage en multicast |
-| W3 | R1 e0/1 pendant le Lab 1.5 | **Query** avec délai = 0xFFFFFFFF (infini), puis **Reply** |
-| W4 | R4 e0/3 (vers R5 classique) puis e0/0 (vers R2 nommé) après le Lab 2.3 | TLV de métrique classique vers R5, TLV *Wide Metric* vers R2 |
+| # | Où capturer | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | R1 e0/0 | `eigrp && eigrp.opcode == 5` | attendre 10 s | Hello vers **224.0.0.10**, protocole IP **88**, toutes les 5 s. TLV *Parameters* (K1-K5, Hold Time 15), *Software Version* (IOS et TLV version : 2.0 classique, 3.0 wide) |
+| W2 | R1 e0/0 au démarrage de l'adjacence | `eigrp && !(eigrp.opcode == 5)` | `clear ip eigrp neighbors` | Updates en **unicast** (flag Init = 1) avec accusés (ACK = Hello vide avec un numéro d'acquittement ≠ 0), puis passage en multicast. Suis les numéros de séquence |
+| W3 | R1 e0/1 pendant le Lab 1.5 | `eigrp.opcode == 3 \|\| eigrp.opcode == 4` | couper R1-R2 et R1-R4 | **Query** (opcode 3) de R1 avec délai = 0xFFFFFFFF (infini), puis **Reply** (opcode 4) de R3 avec sa métrique |
+| W4 | R4 e0/3 (vers R5 classique) puis e0/0 (vers R2 nommé) après le Lab 2.3 | `eigrp.opcode == 1` ; comparer `eigrp.tlv_type` | `clear ip eigrp neighbors` sur R4 | TLV *IPv4 Internal Route* (0x0102, métrique classique) vers R5, TLV *Multi-Protocol Internal* (0x0602, wide metric, délai en ps) vers R2 : le même routeur parle deux dialectes |
+| W5 | R4 e0/0 après le résumé (Lab 2.4) | `eigrp.opcode == 1 && ip.dst == 224.0.0.10` | `clear ip eigrp neighbors` | Une seule entrée 172.17.0.0/16 dans l'Update, plus aucun /24 de l'agence |
+
+> **Procédure.** Les paquets de contrôle EIGRP sont petits ; capture 30 s. Pour W2, `clear ip eigrp neighbors` provoque un redémarrage propre de l'adjacence ; pour W3, déclenche la panne **après** avoir lancé la capture sur le lien R1-R3 (le seul qui reste).
 
 ## 9. Exercices papier
 
@@ -323,6 +326,8 @@ python3 scripts/lab.py check part03-routing/ch07-eigrp
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 7` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Protocole IP et adresse multicast d'EIGRP ?
 2. Les 5 types de paquets EIGRP ?
 3. Définis successeur, FD, RD et successeur faisable.
@@ -362,3 +367,75 @@ python3 scripts/lab.py check part03-routing/ch07-eigrp
 
 - Le chapitre 8 aborde OSPF, l'autre moitié de l'item 3.2.a. Garde sous la main la comparaison des temporisateurs, des métriques et du partage de charge.
 - ➡️ [Chapitre 8 — OSPF](../ch08-ospf/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. EIGRP est « describe/compare » en v1.2, mais la lecture d'une table topologique et la prédiction d'un changement de métrique restent des questions classiques : ce lab les entraîne à la vitesse de l'examen. Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part03-routing/ch07-eigrp solutions` (mode nommé sur R1-R4, R5 classique, variance 2, résumé 172.17.0.0/16).
+
+**Contexte.** NetCorp finalise le routage interne : l'agence 1 passe en mode nommé, le cœur doit répartir le trafic vers les serveurs à parts **égales** entre R2 et R3, et l'agence ne doit recevoir que des résumés.
+
+**Exigences**
+
+1. R5 en mode nommé `NETCORP` (AS 100), sans perte d'adjacence durable avec R4.
+2. R1 → 172.16.30.0/24 : **deux** chemins à coût **égal**, via R2 et via R3, et **aucun** autre. Une seule modification de délai est autorisée, et ni le lien R1-R2 ni le lien R1-R3 ne doivent être touchés. La variance doit revenir à 1.
+3. **Prédiction écrite** avant l'exigence 2 : nouvelles FD et RD de chaque chemin (en métrique **classique**, comme le livre, puis en wide), et statut (successeur / FS / non faisable) du lien direct R1-R4 après le changement.
+4. Sur le lien R4 ↔ R5 : Hello 10 s, Hold 30 s des deux côtés.
+5. R5 ne doit recevoir de R4 que **deux** préfixes au-delà de ses connectés : `10.0.0.0/8` et `172.16.0.0/16`. Le cœur continue de ne voir que `172.17.0.0/16` pour l'agence.
+6. Vérifications à noter : `show ip eigrp topology 172.16.30.0/24` sur R1 (les deux successeurs, FD), `show ip route eigrp` sur R5.
+
+**Contraintes**
+
+- C1 : aucune commande `bandwidth`.
+- C2 : aucune route statique.
+- C3 : pas de `metric weights`.
+
+**Grille (10 points)** : R5 nommé (1) · ECMP exact R2/R3 sans le lien direct, variance 1 (3) · prédiction juste (2) · temporisateurs (1) · résumés vers R5 et vers le cœur (2) · vérifications présentées (1).
+
+```bash
+python3 scripts/lab.py check part03-routing/ch07-eigrp --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R5
+no router eigrp 100
+router eigrp NETCORP
+ address-family ipv4 unicast autonomous-system 100
+  af-interface default
+   passive-interface
+  exit-af-interface
+  af-interface Ethernet0/0
+   no passive-interface
+   hello-interval 10
+   hold-time 30
+  exit-af-interface
+  network 10.0.0.0
+  network 172.17.0.0
+  eigrp router-id 10.255.255.5
+ exit-address-family
+! R3 (ou R4) — exigence 2 : le lien R3-R4 passe de delay 10 à delay 1
+interface Ethernet0/1      ! R3 e0/1 ↔ R4 e0/1
+ delay 1
+! R1 — variance
+router eigrp NETCORP
+ address-family ipv4 unicast autonomous-system 100
+  topology base
+   no variance
+! R4 — exigences 4 et 5
+router eigrp NETCORP
+ address-family ipv4 unicast autonomous-system 100
+  af-interface Ethernet0/3
+   hello-interval 10
+   hold-time 30
+   summary-address 10.0.0.0 255.0.0.0
+   summary-address 172.16.0.0 255.255.0.0
+```
+
+- **Prédiction (classique)** : via R2 = 256 × (10 + 1 + 1 + 1) = **3328** ; via R3 avec R3-R4 à `delay 1` = 256 × (10 + 1 + 1 + 1) = **3328** (RD de R3 = 256 × (10 + 2) = 3072) ; direct = 256 × (10 + 4 + 1) = **3840**, RD 2816 < FD 3328 : le lien direct **reste successeur faisable** (installé seulement si variance ≥ 2, d'où `no variance`). En wide : 65536 × (10 + 30) = 2 621 440 pour les deux successeurs, 65536 × (10 + 50) = 3 932 160 pour le direct. Pourquoi R3-R4 et pas un autre lien ? Baisser R1-R3 est interdit ; baisser R3-R4 à 1 donne exactement l'égalité ; `delay 2` donnerait 3584 > 3328, pas d'ECMP.
+- **Exigence 5** : les deux `summary-address` sur l'af-interface **vers R5** ; le résumé 172.17.0.0/16 reste sur les af-interface vers le cœur. R4 installe deux routes Null0 supplémentaires (AD 5). Sur R5 : `D 10.0.0.0/8` et `D 172.16.0.0/16`, plus aucun /24 ni /32 du cœur.
+- **Piège** : `10.0.0.0/8` englobe le lien R4-R5 lui-même (10.4.5.0/24) et la Lo0 de R5 ; R5 garde ses connectés (plus long préfixe), tout fonctionne. Mais si un jour R4 perd toutes ses routes 10.x sauf ce lien, le résumé reste annoncé (un seul composant suffit) : c'est le sens du défi D3.
+</details>

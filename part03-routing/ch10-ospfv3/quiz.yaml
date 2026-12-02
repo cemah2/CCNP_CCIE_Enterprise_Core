@@ -1,0 +1,210 @@
+# QCM — Chapitre 10 : OSPFv3
+version: 1
+chapitre: 10
+domaine: 3
+questions:
+- id: C10Q01
+  question: "Quelles adresses multicast OSPFv3 utilise-t-il ?"
+  choix:
+  - FF02::5 (tous les routeurs OSPFv3) et FF02::6 (DR/BDR)
+  - FF02::9 et FF02::A
+  - FF02::1 et FF02::2
+  - 224.0.0.5 et 224.0.0.6 encapsulées en IPv6
+  reponses: [0]
+  explication: "Équivalents directs de 224.0.0.5/6, toujours avec le Next Header 89. La source est la link-local de l'interface."
+  livre: OSPFv3 Communication, p. 232-233
+- id: C10Q02
+  question: "Quelle adresse source OSPFv3 utilise-t-il pour ses paquets, et quelle conséquence sur les routes apprises ?"
+  choix:
+  - L'adresse globale ; le next-hop des routes est global
+  - L'adresse link-local de l'interface ; le next-hop des routes OSPFv3 est une link-local associée à une interface
+  - L'adresse de loopback
+  - Le router-id converti en IPv6
+  reponses: [1]
+  explication: "Une adjacence peut se former sur un lien sans aucune adresse globale (Lab 1.3) ; la RIB affiche « via FE80::x, Ethernet0/0 »."
+  livre: OSPFv3 Communication / Verification, p. 232-237
+- id: C10Q03
+  question: "Un routeur purement IPv6 refuse de démarrer OSPFv3 avec le message « could not pick a router-id ». Que faire ?"
+  choix:
+  - Configurer une adresse IPv6 de loopback
+  - Configurer manuellement « router-id A.B.C.D » sous router ospfv3
+  - Activer ipv6 unicast-routing
+  - Attendre la découverte d'un voisin
+  reponses: [1]
+  explication: "Le RID reste une valeur 32 bits au format IPv4 ; sans adresse IPv4 il faut le fixer à la main."
+  livre: OSPFv3 Configuration, p. 233-235
+- id: C10Q04
+  question: "Comment active-t-on OSPFv3 sur une interface ?"
+  choix:
+  - network 2001:db8:1:2::/64 area 0 sous router ospfv3
+  - ospfv3 <pid> ipv6 area <n> sur l'interface
+  - ipv6 ospf enable
+  - router ospfv3 puis passive-interface default
+  reponses: [1]
+  explication: "OSPFv3 n'a pas d'instruction network ; tout se fait par interface (ou l'ancienne syntaxe « ipv6 ospf <pid> area »)."
+  livre: OSPFv3 Configuration, p. 233-235
+- id: C10Q05
+  question: "Que contient le Router LSA (type 1) en OSPFv3 par rapport à OSPFv2 ?"
+  choix:
+  - Les mêmes informations, en IPv6
+  - Uniquement la topologie (liens et voisins) ; les préfixes sont déplacés dans les LSA de type 8 (Link) et 9 (Intra-Area Prefix)
+  - Les préfixes seulement
+  - Rien, il est remplacé par le type 9
+  reponses: [1]
+  explication: "Séparer topologie et préfixes permet un SPF partiel : un changement d'adresse ne régénère que le type 9 (Lab 1.6)."
+  livre: OSPFv3 Link-State Advertisement, p. 232
+- id: C10Q06
+  question: "Quel est le rôle du LSA de type 8 (Link LSA) ?"
+  choix:
+  - Annoncer les routes externes
+  - Informer les voisins du lien de la link-local du routeur et des préfixes du lien ; sa portée est limitée au lien
+  - Remplacer le Network LSA
+  - Transporter le router-id
+  reponses: [1]
+  explication: "Il n'est jamais inondé au-delà du lien. Le type 9 porte les préfixes intra-zone et référence un Router ou Network LSA."
+  livre: OSPFv3 Link-State Advertisement, p. 232
+- id: C10Q07
+  question: "Où se configure « passive-interface » en OSPFv3, et quelle en est la conséquence ?"
+  choix:
+  - Sous la famille d'adresses ; elle ne touche que cette famille
+  - Au niveau du processus (router ospfv3) ; elle s'applique à toutes les familles d'adresses de ce processus
+  - Sur l'interface
+  - En configuration globale
+  reponses: [1]
+  explication: "Ticket T2 : une interface passive au niveau du processus perd ses voisins IPv6 et IPv4."
+  livre: Passive Interface, p. 237-238
+- id: C10Q08
+  question: "Où se configure le résumé inter-zones « area 1 range » en OSPFv3 ?"
+  choix:
+  - Sous router ospfv3, hors de toute famille
+  - "Sous address-family ipv6 unicast (ou ipv4 unicast) : le résumé est propre à une famille"
+  - Sur l'interface de l'ABR
+  - Sous l'interface Null0
+  reponses: [1]
+  explication: "Chaque famille a ses propres préfixes ; le résumé IPv6 et le résumé IPv4 se configurent séparément (Labs 2.2 et 2.3)."
+  livre: Summarization, p. 238-239
+- id: C10Q09
+  question: "Quel est le plus petit préfixe couvrant 2001:db8:17:10::/64 et 2001:db8:17:20::/64 ?"
+  choix:
+  - 2001:db8:17::/48
+  - 2001:db8:17::/58
+  - 2001:db8:17:10::/60
+  - 2001:db8:17::/50
+  reponses: [1]
+  explication: "0x0010 = 0000 0000 0001 0000, 0x0020 = 0000 0000 0010 0000 : 10 bits communs dans le 4e hextet → 48 + 10 = /58. Piège classique : raisonner en décimal (Lab 2.2)."
+  livre: Summarization, p. 238-239
+- id: C10Q10
+  question: "Comment OSPFv3 transporte-t-il des routes IPv4 ?"
+  choix:
+  - Il ne le peut pas, OSPFv2 reste nécessaire
+  - "Avec une famille d'adresses ipv4 (RFC 5838) : « ospfv3 <pid> ipv4 area » sur l'interface ; les paquets restent en IPv6 avec l'Instance ID 64"
+  - En encapsulant IPv4 dans des tunnels
+  - Avec « ipv6 ospf 1 area 0 ipv4 »
+  reponses: [1]
+  explication: "L'interface doit avoir IPv6 activé (une link-local suffit) même pour la famille IPv4."
+  livre: IPv4 Support in OSPFv3, p. 240-242
+- id: C10Q11
+  question: "Un routeur perd toutes ses adresses IPv6 sur une interface. Que devient la famille IPv4 d'OSPFv3 sur cette interface ?"
+  choix:
+  - Elle continue, car elle route de l'IPv4
+  - "Elle tombe aussi : OSPFv3 n'a plus de transport IPv6 sur ce lien"
+  - Elle bascule en OSPFv2
+  - Elle passe en mode passif
+  reponses: [1]
+  explication: "Ticket T4 : les pings IPv4 fonctionnent, mais les deux familles OSPFv3 sont DOWN. Commande décisive : show ipv6 interface brief."
+  livre: IPv4 Support in OSPFv3, p. 240-242
+- id: C10Q12
+  question: "Examinez l'extrait. Quel type de réseau et quelle famille d'adresses cette ligne décrit-elle ?"
+  extrait: |
+    Ethernet0/1 is up, line protocol is up
+      Link Local Address FE80::3, Interface ID 4
+      Area 0, Process ID 1, Instance ID 64, Router ID 10.255.255.3
+      Network Type POINT_TO_POINT, Cost: 10
+  choix:
+  - Broadcast, famille IPv6
+  - Point-to-point, famille IPv4 (Instance ID 64)
+  - Point-to-point, famille IPv6 (Instance ID 0)
+  - NBMA, famille IPv4
+  reponses: [1]
+  explication: "Instance ID 0-31 = IPv6 unicast, 64-95 = IPv4 unicast. POINT_TO_POINT : pas de DR."
+  livre: Network Type / IPv4 Support, p. 239-242
+- id: C10Q13
+  question: "Dans « show ospfv3 neighbor », que représente la colonne « Interface ID » ?"
+  choix:
+  - L'adresse IPv6 du voisin
+  - L'identifiant (ifIndex) de l'interface du voisin, qui remplace l'adresse dans l'identification du voisin
+  - Le numéro de zone
+  - Le coût de l'interface
+  reponses: [1]
+  explication: "OSPFv3 identifie un voisin par RID + Interface ID. L'adresse link-local se lit dans « show ospfv3 neighbor detail »."
+  livre: OSPFv3 Verification, p. 235-237
+- id: C10Q14
+  question: "Quels codes « show ipv6 route » correspondent aux routes OSPFv3 intra-zone et inter-zone ?"
+  choix:
+  - O et O IA
+  - O et OI
+  - OSPF et OSPF-IA
+  - I et IA
+  reponses: [1]
+  explication: "En IPv6 les codes sont compactés : O, OI, OE1, OE2, ON1, ON2. La famille IPv4 d'OSPFv3 garde O / O IA dans « show ip route »."
+  livre: OSPFv3 Verification, p. 235-237
+- id: C10Q15
+  question: "Quelle commande d'interface annonce le préfixe complet d'une loopback plutôt qu'un /128 ?"
+  choix:
+  - ospfv3 network broadcast
+  - ospfv3 network point-to-point
+  - ipv6 address … anycast
+  - ospfv3 prefix-suppression
+  reponses: [1]
+  explication: "Même logique qu'en OSPFv2 : le type loopback annonce une route hôte ; point-to-point annonce le masque configuré."
+  livre: Network Type, p. 239-240
+- id: C10Q16
+  question: "Que répond IOS à « network 2001:db8:1:2::/64 area 0 » sous router ospfv3 ?"
+  choix:
+  - La commande est acceptée
+  - "Une erreur de syntaxe : OSPFv3 ne connaît pas l'instruction network"
+  - Un avertissement, puis l'activation sur l'interface correspondante
+  - La commande est acceptée uniquement sous address-family ipv6
+  reponses: [1]
+  explication: "L'activation est exclusivement par interface (Lab 1.2, étape 3)."
+  livre: OSPFv3 Configuration, p. 233-235
+- id: C10Q17
+  question: "Quelle différence fondamentale y a-t-il entre OSPFv2 et OSPFv3 concernant les paramètres vérifiés dans le Hello ?"
+  choix:
+  - OSPFv3 vérifie aussi le masque
+  - OSPFv3 ne vérifie pas le masque de sous-réseau (le Hello n'en contient pas) ; il vérifie l'Instance ID en plus
+  - OSPFv3 ne vérifie pas les timers
+  - OSPFv3 ne vérifie pas la zone
+  reponses: [1]
+  explication: "Le Hello OSPFv3 porte Interface ID, priorité, options, timers, DR/BDR et Instance ID, mais aucune adresse ni masque."
+  livre: OSPFv3 Fundamentals, p. 231-232
+- id: C10Q18
+  question: "Un ABR OSPFv3 génère quel type de LSA pour annoncer les préfixes d'une zone dans une autre ?"
+  choix:
+  - Type 3 (Inter-Area Prefix LSA)
+  - Type 9 (Intra-Area Prefix LSA)
+  - Type 8 (Link LSA)
+  - Type 4
+  reponses: [0]
+  explication: "Le type 3 OSPFv3 porte un préfixe et sa longueur (plus de masque séparé). Le type 4 (Inter-Area Router) désigne un ASBR."
+  livre: OSPFv3 Link-State Advertisement, p. 232
+- id: C10Q19
+  question: "Quel est l'intérêt de configurer explicitement un router-id OSPFv3 même quand une adresse IPv4 existe ?"
+  choix:
+  - Obligatoire, sinon le processus refuse de démarrer
+  - "Stabilité : le RID ne changera pas si l'adresse IPv4 choisie disparaît, et il reste identique entre OSPFv2 et OSPFv3 pour la lisibilité"
+  - Il accélère le SPF
+  - Il permet d'éviter l'Instance ID
+  reponses: [1]
+  explication: "Bonne pratique identique à OSPFv2 ; un RID en double provoque des instabilités (défi D2)."
+  livre: OSPFv3 Configuration, p. 233-235
+- id: C10Q20
+  question: "Comment un PC obtient-il sa passerelle IPv6 par défaut dans ce lab, sans DHCP ?"
+  choix:
+  - Par une route statique configurée sur le PC
+  - Par les Router Advertisements (ICMPv6) de R1, qui annoncent le préfixe et la link-local du routeur
+  - Par OSPFv3, auquel le PC participe
+  - Par ARP
+  reponses: [1]
+  explication: "SLAAC : le RA fournit le préfixe pour l'autoconfiguration et la passerelle (link-local du routeur). Le PC n'exécute pas OSPFv3."
+  livre: Verification (contexte du lab), p. 235-237
