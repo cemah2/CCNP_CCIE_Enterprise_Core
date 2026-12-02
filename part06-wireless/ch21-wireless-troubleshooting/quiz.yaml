@@ -1,0 +1,205 @@
+# QCM — Chapitre 21 : Troubleshooting Wireless Connectivity
+version: 1
+chapitre: 21
+domaine: 1
+questions:
+- id: C21Q01
+  question: "Quelles trois conditions doivent être réunies pour qu'un client sans fil fonctionne, et dans quel ordre les vérifier ?"
+  choix:
+  - DHCP, puis RF, puis authentification
+  - "1) RF : à portée d'un AP qui diffuse le WLAN, associé ; 2) authentification/chiffrement réussis (PSK, 802.1X, WebAuth) ; 3) adresse IP dans le bon VLAN. On dépanne dans cet ordre"
+  - Authentification seulement
+  - L'ordre n'a pas d'importance
+  reponses: [1]
+  explication: "Inutile de chercher un problème DHCP sur un client non associé : la première étape manquante est la cause."
+  livre: Troubleshooting Wireless Connectivity (introduction), p. 609-610
+- id: C21Q02
+  question: "Sur un Catalyst 9800, où trouve-t-on une vue complète d'un client (AP, canal, RSSI, SNR, sécurité, état) ?"
+  choix:
+  - Dans show running-config
+  - "Dans Monitoring > Wireless > Clients, puis la vue Client 360 (ou show wireless client mac-address <mac> detail) ; sur AireOS : show client detail <mac>"
+  - Dans show ip route
+  - Sur le serveur DHCP
+  reponses: [1]
+  explication: "La vue regroupe les propriétés du client, de l'AP, la sécurité et l'historique."
+  livre: Troubleshooting Client Connectivity from the WLC, p. 611-613
+- id: C21Q03
+  question: "Un client montre un RSSI de −80 dBm et un SNR de 8 dB. Que conclure ?"
+  choix:
+  - Problème d'authentification
+  - "Problème RF : signal faible et/ou bruit élevé ; le client est loin de l'AP ou dans une zone mal couverte/brouillée : débits bas, déconnexions ; vérifier la couverture, la puissance, les interférences, et pourquoi il ne roame pas"
+  - Problème DHCP
+  - Tout est normal
+  reponses: [1]
+  explication: "Repères : RSSI > −67 dBm et SNR > 25 dB pour la voix/vidéo ; < −75 dBm devient médiocre."
+  livre: Checking the Client's Association and Signal Status, p. 613-614
+- id: C21Q04
+  question: "Que révèle l'état « 8021X_REQD » (AireOS) ou « Authenticating » (9800) d'un client qui n'avance plus ?"
+  choix:
+  - Un problème RF
+  - "Le client est associé mais l'authentification 802.1X n'aboutit pas : identifiants, certificat serveur non reconnu, RADIUS injoignable, secret, méthode EAP non supportée ; regarder le WLC (test aaa, debug client) et les Live Logs d'ISE"
+  - Le client n'a pas d'adresse IP
+  - Le WLAN est désactivé
+  reponses: [1]
+  explication: "Diagramme §4.2 : START → 8021X_REQD → L2AUTHCOMPLETE → DHCP_REQD → (WEBAUTH_REQD) → RUN."
+  livre: Checking the Client Properties / Client Security, p. 614-615
+- id: C21Q05
+  question: "Un client reste en « DHCP_REQD » / « IP Learn ». Quelles causes envisager ? (Choisir trois réponses.)"
+  choix:
+  - Mauvais VLAN sur l'interface dynamique ou le policy profile ; VLAN absent du trunk vers le WLC
+  - Serveur DHCP erroné sur l'interface, relais cassé, pool épuisé ou plage exclue
+  - Pare-feu/ACL entre le WLC et le serveur DHCP
+  - Mot de passe PSK erroné
+  reponses: [0, 1, 2]
+  explication: "Tickets T2 et T3 : DHCP 172.16.40.253 inexistant ; pool WIFI-CORP sans adresse libre (clients existants toujours OK, nouveaux KO)."
+  livre: Checking the Client Properties, p. 614-615
+- id: C21Q06
+  question: "Qu'est-ce que la Radioactive Trace du 9800 et son équivalent AireOS ?"
+  choix:
+  - Une mesure d'interférences
+  - "Une trace détaillée de tous les événements liés à une MAC (association, EAP, clés, DHCP, roaming) sans impact global ; AireOS : debug client <mac> (puis debug disable-all)"
+  - Un scan de spectre
+  - Un test de ping
+  reponses: [1]
+  explication: "Lab 1.2 : le debug client filtre sur une MAC ; sans client réel, le test aaa n'y apparaît pas (il n'est pas lié à cette MAC) : debug aaa events le montre."
+  livre: Troubleshooting the Client (Radioactive Trace), p. 615-617
+- id: C21Q07
+  question: "Un AP ne rejoint pas le WLC. Quelle commande donne la dernière étape atteinte et la raison ?"
+  choix:
+  - show client summary
+  - "show ap join stats summary all, puis show ap join stats detailed <mac> (9800 : onglet Join Statistics) : discovery, join, config, raison (DTLS, certificat, image, heure)"
+  - show wlan summary
+  - show interface summary
+  reponses: [1]
+  explication: "Aucune Discovery = problème réseau (option 43, DNS, routage) ; Discovery sans Join = certificat/heure/DTLS ; Join puis échec = image/configuration."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q08
+  question: "Tous les AP de WLC1 se déconnectent d'un coup, et WLC2 voit WLC1 « Down » en mobilité. Cause la plus probable ?"
+  choix:
+  - Un AP défectueux
+  - "Le réseau du management de WLC1 : VLAN 99 retiré du trunk, port du WLC, passerelle ; vérifier show interfaces trunk sur SW1 et ping du management"
+  - Un mot de passe RADIUS
+  - Le pool DHCP des clients
+  reponses: [1]
+  explication: "Ticket T1 : « switchport trunk allowed vlan » sans le 99. Un symptôme global pointe l'infrastructure, pas un client."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q09
+  question: "Plus personne ne voit le SSID sur les AP d'un WLC. Que vérifier en premier ?"
+  choix:
+  - Les certificats
+  - Que le WLAN est activé (show wlan summary), diffusé (broadcast SSID), rattaché au bon groupe d'AP/policy tag, et que les radios/bandes du WLC sont activées
+  - Le serveur DHCP
+  - Le secret RADIUS
+  reponses: [1]
+  explication: "Ticket T4 : config wlan enable 1. Ticket T5 : réseau 802.11a désactivé → plus de 5 GHz."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q10
+  question: "Quelles informations de l'AP examine-t-on pour des clients lents mais connectés ? (Choisir trois réponses.)"
+  choix:
+  - Canal, largeur de canal, puissance d'émission, et utilisation du canal (show ap auto-rf / AP > Radios)
+  - Nombre de clients sur la radio et répartition 2,4/5 GHz (band steering)
+  - Interférences, bruit, taux de retransmission, débits des clients (show client detail)
+  - La durée du bail DHCP
+  reponses: [0, 1, 2]
+  explication: "Un AP saturé en 2,4 GHz parce que le 5 GHz est coupé (T5) est un cas d'école."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q11
+  question: "Un client se connecte mais atterrit dans le mauvais VLAN. Où chercher ?"
+  choix:
+  - Dans la puissance de l'AP
+  - "Dans le mappage WLAN ↔ interface/VLAN : groupe d'AP (AireOS) ou policy tag/policy profile (9800) de l'AP concerné, attribut VLAN renvoyé par le RADIUS (override), FlexConnect VLAN mapping"
+  - Dans le certificat
+  - Dans le canal radio
+  reponses: [1]
+  explication: "Lab 2.1 c) : show ap config general (groupe d'AP) → show wlan apgroups (WLAN ↔ interface)."
+  livre: Checking the AP Properties, p. 614-615
+- id: C21Q12
+  question: "Sur le 9800, que vérifie-t-on dans les tags d'un AP lors d'un dépannage ?"
+  choix:
+  - Son adresse MAC
+  - "Policy tag (quels WLAN et quels policy profiles/VLAN), site tag (AP join profile, Flex), RF tag (profils radio) : un AP avec le tag par défaut ne diffuse pas les WLAN personnalisés"
+  - Sa version de BIOS
+  - Son antenne
+  reponses: [1]
+  explication: "Un AP qui a perdu ses tags après un remplacement est une cause classique de « SSID invisible sur un seul AP »."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q13
+  question: "Les invités s'associent mais le portail WebAuth ne s'affiche jamais. Quelles causes dans l'ordre ?"
+  choix:
+  - Le certificat du portail uniquement
+  - 1) Pas d'adresse IP (DHCP de l'interface invité, VLAN, ancre) ; 2) DNS non résolu (la redirection intercepte une requête HTTP qui exige une résolution) ; 3) client qui ouvre un site HTTPS/HSTS sans redirection possible ; 4) ACL de pré-auth trop stricte
+  - Le mot de passe de l'invité
+  - La puissance de l'AP
+  reponses: [1]
+  explication: "Ticket T2 : serveur DHCP 172.16.40.253 inexistant sur l'interface guest de l'ancre."
+  livre: Checking the Client Properties / WebAuth, p. 614-615
+- id: C21Q14
+  question: "Un WLC répond depuis son propre VLAN mais plus depuis les autres réseaux ; mobilité et RADIUS tombent. Cause ?"
+  choix:
+  - Le WLAN est désactivé
+  - "La passerelle par défaut de l'interface de management est fausse ou injoignable : le trafic local passe, tout ce qui est routé échoue"
+  - Un AP en panne
+  - Le pool DHCP
+  reponses: [1]
+  explication: "Ticket T6 : passerelle 172.16.99.253 au lieu de .254."
+  livre: Troubleshooting Wireless Connectivity, p. 609-620
+- id: C21Q15
+  question: "Quels journaux et compteurs consulter sur le WLC pour un problème récurrent ? (Choisir trois réponses.)"
+  choix:
+  - show msglog / show traplog (AireOS), Monitoring > Logs (9800)
+  - "show client detail : raisons de déconnexion, nombre de roamings, retransmissions"
+  - show ap join stats et les compteurs RADIUS (show radius auth statistics)
+  - show ip bgp
+  reponses: [0, 1, 2]
+  explication: "Le traplog garde les événements SNMP (AP down/up, rogue, client exclu)."
+  livre: Troubleshooting Client Connectivity from the WLC, p. 611-613
+- id: C21Q16
+  question: "Un client est « exclu » (client exclusion). Que signifie-t-il et pourquoi ?"
+  choix:
+  - Il est trop loin
+  - "Le WLC le bloque temporairement (60 s par défaut) après des échecs répétés : 802.1X, WebAuth, vol d'adresse IP, associations excessives ; show exclusionlist / Client 360 le montre"
+  - Il a été déconnecté par l'utilisateur
+  - Son adresse IP est dupliquée sur le serveur
+  reponses: [1]
+  explication: "Utile pour distinguer « mauvais mot de passe tapé 5 fois » d'un problème d'infrastructure."
+  livre: Checking the Client Security, p. 614-615
+- id: C21Q17
+  question: "Dans le Client 360, le client est associé à un AP distant avec un RSSI de −78 dBm alors qu'un AP est à 3 m. Que se passe-t-il ?"
+  choix:
+  - L'AP proche est en panne
+  - "Client « collant » (sticky) : il ne roame pas tant que son propre seuil n'est pas atteint ; aider avec 802.11k/v, un seuil d'RSSI minimal (optimized roaming), moins de puissance sur les AP, ou vérifier que l'AP proche diffuse bien ce WLAN"
+  - Problème DHCP
+  - Mauvais mot de passe
+  reponses: [1]
+  explication: "La décision de roaming appartient au client (chapitre 19)."
+  livre: Checking the Client's Association and Signal Status, p. 613-614
+- id: C21Q18
+  question: "Quelle méthode générale le livre recommande-t-il face à une plainte « le Wi-Fi ne marche pas » ?"
+  choix:
+  - Redémarrer le WLC
+  - "Cerner : un client, plusieurs, tous ? un AP, une zone, un WLAN, une bande ? puis suivre la chaîne RF → association → authentification → IP depuis la vue du WLC, en s'appuyant sur les états et journaux plutôt que sur des hypothèses"
+  - Changer le mot de passe
+  - Augmenter la puissance des AP
+  reponses: [1]
+  explication: "Le périmètre du symptôme (un vs tous) désigne la couche en cause : client/RF vs WLAN/infra."
+  livre: Troubleshooting Wireless Connectivity, p. 609-620
+- id: C21Q19
+  question: "Quel outil côté 9800 remplace la série de debug AireOS pour le join d'un AP ?"
+  choix:
+  - show tech
+  - La Radioactive Trace sur la MAC de l'AP (Ethernet) et les Join Statistics, plus show ap name <ap> config general / show ap summary
+  - ping
+  - show interface
+  reponses: [1]
+  explication: "Côté AP : show capwap client rcb, show logging (console de l'AP) quand on y a accès."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620
+- id: C21Q20
+  question: "Des clients 5 GHz disparaissent et le 2,4 GHz sature. Quelle commande AireOS confirme la cause et laquelle corrige ?"
+  choix:
+  - show wlan summary / config wlan enable
+  - "show 802.11a (Network Status: Disabled) / config 802.11a enable network"
+  - show radius summary / config radius auth enable
+  - show interface summary / config interface address
+  reponses: [1]
+  explication: "Ticket T5. Penser aussi au DFS (canaux radar) qui peut couper temporairement une radio 5 GHz."
+  livre: Troubleshooting Connectivity Problems at the AP, p. 617-620

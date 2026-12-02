@@ -41,13 +41,15 @@ Manques identifiés (et comblés par la v2) :
 | III | 6, 7, 8, 9, 10, 11, 12, 13 | ✅ | ✅ | ✅ | ✅ | ch. 11 : 2.6 multihop, 2.7 états, 2.8 soft-reconfiguration · ch. 12 : 2.7 origine/MED |
 | IV | 14, 15 | ✅ | ✅ | ✅ | ✅ | ch. 15 : 1.6 NTP authentifié et contrôle d'accès |
 | V | 16 | ✅ | ✅ | ✅ | ✅ | ch. 16 : 2.4 VTI en IKEv2 ; LISP/VXLAN « describe » couverts par le QCM |
-| VI | 17-21 (hors v1.2) | ⏳ (QCM allégés) | — | — | — | — |
-| VII | 22, 23, 24 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : debug conditionnel, ERSPAN |
-| VIII | 25, 26 | ⏳ | ⏳ | ⏳ | ⏳ | prévu : CoPP, durcissement |
-| IX | 27, 28, 29 | ⏳ | ⏳ | — | ⏳ | prévu : codes HTTP RESTCONF, JSON/YANG |
-| Final | 30, 31 | ✅ (banque transverse) | — | — | — | — |
+| VI | 17, 18, 19, 20, 21 | ✅ | ✅ (WLC/ISE ; `rf.py` pour le ch. 17) | — (pas d'AP réel) | — (les tickets du ch. 21 tiennent ce rôle) | — |
+| VII | 22, 23, 24 | ✅ | ✅ | ✅ | ✅ | debug conditionnel et ERSPAN déjà présents, repris dans le lab examen |
+| VIII | 25, 26 | ✅ | ✅ | ✅ | ✅ | ch. 25 : résilience RADIUS, port multi-domain · ch. 26 : CoPP complet, durcissement, AAA avec secours |
+| IX | 27, 28, 29 | ✅ | ✅ | ✅ | ✅ (ch. 27 : `ovs-lab.sh exam`) | ch. 27 : règles OpenFlow, conteneur sur OVS · ch. 28 : codes HTTP, PUT idempotent, NETCONF multi-modèles · ch. 29 : garde-fou `event cli`, `track`, playbooks EEM/audit |
+| Final | 30, 31 | ✅ (banque transverse + ch. 31) | ✅ (ch. 31) | ✅ (ch. 31) | ✅ (ch. 31 : Anycast RP, bidir étendu, filtre SA) | — |
 
-Légende : ✅ fait · ⏳ à faire.
+Légende : ✅ fait · — non applicable.
+
+**Bilan** : 30 chapitres avec QCM (600 questions + banque de 100), 30 fichiers de sorties annotées, 25 labs chronométrés avec vérification de niveau 4 (ch. 1-16, 22-29, 31), 25 sections Wireshark avec filtres d'affichage.
 
 ## 4. Idées non retenues (pour l'instant)
 

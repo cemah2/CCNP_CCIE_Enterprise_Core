@@ -31,3 +31,5 @@
 > ⚠️ Le support des WLC dans `scripts/lab.py` (connexion, `push`, `break`, `check`) est **expérimental** : il a été écrit pour la CLI AireOS mais pas encore éprouvé sur ton vWLC. En cas de souci, applique les commandes à la main depuis `lab/solutions/WLCx.cfg` et signale l'erreur.
 
 **Ce que cette partie apporte à NetCorp** : le Wi-Fi d'entreprise du siège, avec un contrôleur de secours, un SSID invités isolé dans un VLAN dédié et des employés authentifiés par ISE.
+
+**Contenu v2 (chaque chapitre)** : `quiz.yaml` (20 QCM format examen : `python3 scripts/quiz.py --chapitre N`) et `lab/expected-outputs.md` (sorties WLC/ISE annotées, ou résultats `rf.py` pour le ch. 17). Pas de lab chronométré en sans-fil : les items wireless de l'examen sont surtout conceptuels et les vWLC n'ont pas d'AP ; les tickets du chapitre 21 jouent ce rôle.

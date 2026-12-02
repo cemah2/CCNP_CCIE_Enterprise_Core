@@ -1,0 +1,211 @@
+# QCM — Chapitre 31 : Module Δ v1.2 (Bidir-PIM, MSDP, Catalyst Center AI, Catalyst SD-WAN, API, TrustSec/MACsec)
+version: 1
+chapitre: 31
+domaine: 3
+questions:
+- id: C31Q01
+  question: "Quelle est la caractéristique principale de Bidir-PIM par rapport à PIM-SM classique ?"
+  choix:
+  - Il n'utilise pas de RP
+  - "Il n'a que des états (*,G) : le trafic des sources monte vers le RP sur l'arbre partagé, sans Register ni état (S,G) ni bascule SPT ; un DF est élu par segment pour éviter les boucles"
+  - Il est réservé à 232/8
+  - Il fonctionne sans IGMP
+  reponses: [1]
+  explication: "Avantage : état constant quel que soit le nombre de sources (nombreux émetteurs, ex. salles de marché, visioconférence multipoint)."
+  livre: Blueprint 3.3.d · §4.1
+- id: C31Q02
+  question: "Qu'est-ce que le Designated Forwarder (DF) en Bidir-PIM ?"
+  choix:
+  - Le routeur qui enregistre les sources
+  - Le seul routeur d'un segment autorisé à faire transiter le trafic vers le RP et à le redescendre, élu sur la meilleure métrique unicast vers le RP (messages Offer/Winner/Backoff/Pass)
+  - Le RP lui-même
+  - Le dernier routeur avant le récepteur
+  reponses: [1]
+  explication: "show ip pim interface df ; l'astérisque marque le DF local. Sans contrôle RPF par source, le DF remplace la protection contre les boucles."
+  livre: Blueprint 3.3.d · §4.1
+- id: C31Q03
+  question: "Quelles commandes activent Bidir-PIM sur IOS avec un RP statique pour 239.2.0.0/16 ? (Choisir deux réponses.)"
+  choix:
+  - ip pim bidir-enable (sur tous les routeurs du domaine)
+  - ip pim rp-address 10.255.1.1 BIDIR-GROUPS bidir (ACL standard des groupes)
+  - ip pim ssm default
+  - ip msdp peer …
+  reponses: [0, 1]
+  explication: "Tous les routeurs doivent connaître le RP en mode bidir ; un routeur non bidir casse l'élection du DF (un Offer non compris)."
+  livre: Blueprint 3.3.d · Lab 1.2
+- id: C31Q04
+  question: "Examinez l'extrait. Que signifient les drapeaux et l'absence d'entrée (S,G) ?"
+  extrait: |
+    (*, 239.2.2.2), 00:02:10/00:02:49, RP 10.255.1.1, flags: BC
+      Bidir-Upstream: Ethernet0/0, RPF nbr 10.1.2.1
+      Outgoing interface list:
+        Ethernet0/1, Forward/Sparse
+        Ethernet0/0, Bidir-Upstream/Sparse
+  choix:
+  - Le groupe est en SSM
+  - B = groupe bidir, C = récepteur connecté ; l'interface amont figure aussi en sortie car le trafic des sources locales remonte vers le RP ; aucune (S,G) n'est créée en bidir
+  - La source est injoignable
+  - Il manque un RP
+  reponses: [1]
+  explication: "Comparer avec PIM-SM : flags S, T, F et une entrée (S,G) par source."
+  livre: Blueprint 3.3.d · Lab 1.2
+- id: C31Q05
+  question: "À quoi sert MSDP ?"
+  choix:
+  - À élire le RP
+  - À permettre à des RP de domaines PIM-SM différents (ou à des RP Anycast) de s'échanger les sources actives (messages SA) via une session TCP 639, afin que les récepteurs d'un domaine rejoignent les sources d'un autre
+  - À remplacer IGMP
+  - À chiffrer le multicast
+  reponses: [1]
+  explication: "Un RP ne connaît que les sources enregistrées chez lui : sans MSDP, l'agence ignore les sources du siège (Lab 1.1)."
+  livre: Blueprint 3.3.d · §4.2
+- id: C31Q06
+  question: "Décrivez la séquence MSDP quand une source du siège émet vers un groupe ASM écouté dans l'agence."
+  choix:
+  - Le récepteur envoie un Join directement à la source
+  - FHR envoie un Register au RP du siège ; ce RP crée (S,G) et envoie un Source-Active (source, groupe, RP d'origine) à son pair MSDP ; le RP de l'agence, ayant un (*,G) pour ce groupe, envoie un Join (S,G) vers la source ; l'arbre source traverse les domaines
+  - Le RP du siège transmet le trafic en unicast
+  - IGMP est tunnelé
+  reponses: [1]
+  explication: "Le SA peut encapsuler le premier paquet de données pour éviter de le perdre ; show ip msdp sa-cache sur le RP distant."
+  livre: Blueprint 3.3.d · §4.2 · Lab 2.1
+- id: C31Q07
+  question: "Quelles commandes établissent une session MSDP entre deux RP via leur Loopback0 ? (Choisir deux réponses.)"
+  choix:
+  - ip msdp peer 10.255.255.3 connect-source Loopback0
+  - ip msdp originator-id Loopback0
+  - ip pim rp-address 10.255.255.3
+  - ip msdp sa-filter in
+  reponses: [0, 1]
+  explication: "connect-source doit correspondre à l'adresse de pair déclarée de l'autre côté ; originator-id fixe l'adresse de RP annoncée dans les SA."
+  livre: Blueprint 3.3.d · Lab 2.1
+- id: C31Q08
+  question: "Dans show ip mroute, que signifie le drapeau M sur une entrée (S,G) ?"
+  choix:
+  - Multicast
+  - "La source a été apprise par MSDP (SA) : le routeur est un RP qui a reçu l'annonce d'un pair"
+  - Le groupe est en mode dense
+  - L'entrée est manuelle
+  reponses: [1]
+  explication: "Autres drapeaux à connaître : S sparse, T SPT, F Register, s SSM, B bidir, C connecté, J join SPT, P pruned."
+  livre: Blueprint 3.3.d · Lab 2.1
+- id: C31Q09
+  question: "Pourquoi SSM fonctionne-t-il entre les deux domaines sans RP ni MSDP ?"
+  choix:
+  - Parce que SSM utilise le mode dense
+  - "Parce que le récepteur (IGMPv3) indique la source : le dernier routeur envoie un Join (S,G) directement vers elle selon le routage unicast ; aucun RP n'intervient, donc rien à synchroniser entre domaines"
+  - Parce que les groupes 232/8 sont inondés
+  - Ce n'est pas possible
+  reponses: [1]
+  explication: "Prérequis : ip pim ssm default partout et IGMPv3 sur le dernier saut ; les applications doivent connaître la source."
+  livre: Blueprint 3.3.d · Lab 2.2
+- id: C31Q10
+  question: "Quel modèle multicast choisir pour : a) IPTV avec sources connues ; b) visioconférence multipoint avec des centaines d'émetteurs ; c) applications héritées qui ne connaissent pas la source, réparties sur deux domaines ?"
+  choix:
+  - a) Bidir ; b) SSM ; c) SSM
+  - a) SSM ; b) Bidir-PIM ; c) PIM-SM (ASM) avec MSDP entre RP
+  - a) ASM ; b) ASM ; c) SSM
+  - a) MSDP ; b) MSDP ; c) Bidir
+  reponses: [1]
+  explication: "SSM : simplicité et sécurité (source choisie) ; Bidir : état minimal ; ASM+MSDP : compatibilité générale."
+  livre: Blueprint 3.3.d · §4.3
+- id: C31Q11
+  question: "Qu'est-ce qu'Anycast RP et quel rôle y joue MSDP ?"
+  choix:
+  - Un RP unique
+  - "Plusieurs RP partagent la même adresse (loopback) annoncée dans le routage : chaque routeur rejoint le RP le plus proche ; MSDP entre les RP (via leurs adresses uniques) synchronise les sources actives, donnant redondance et répartition de charge sans élection"
+  - Un RP élu par BSR
+  - Un RP pour SSM
+  reponses: [1]
+  explication: "Défi D1. Alternative moderne : Anycast RP PIM (RFC 4610) sans MSDP, avec « ip pim anycast-rp »."
+  livre: Blueprint 3.3.d · Défi D1
+- id: C31Q12
+  question: "Comment empêcher un RP d'annoncer certaines sources à un pair MSDP ?"
+  choix:
+  - En supprimant le RP
+  - "Avec un filtre SA en sortie : ACL étendue (deny ip any <groupes>) appliquée par « ip msdp sa-filter out <pair> list <ACL> » ; « sa-filter in » filtre ce qu'on accepte"
+  - En changeant le TTL
+  - Avec IGMP snooping
+  reponses: [1]
+  explication: "Défi D2 : flux réservés au siège. « ip msdp sa-limit » protège contre les tempêtes de SA."
+  livre: Blueprint 3.3.d · Défi D2
+- id: C31Q13
+  question: "Qu'est-ce qu'un workflow « AI-powered » dans Catalyst Center (blueprint 4.5) par opposition à un workflow classique ?"
+  choix:
+  - Un workflow plus rapide
+  - Le classique repose sur des règles et des seuils fixes (ex. « RSSI < −72 dBm = problème ») ; l'AI-powered s'appuie sur des lignes de base apprises par AI Network Analytics (comportement normal de ce réseau), détecte les anomalies et tendances, propose des causes racines et des actions (AI-driven issues, trends, baselines, comparaisons de pairs)
+  - L'AI remplace l'administrateur
+  - Il n'y a pas de différence
+  reponses: [1]
+  explication: "Exemples : détection d'une dérive de temps d'onboarding, prévision de capacité, « Network Reasoner » (analyses guidées)."
+  livre: Blueprint 4.5 · §4.4
+- id: C31Q14
+  question: "Quels éléments relèvent des fonctions d'assurance de Catalyst Center ? (Choisir trois réponses.)"
+  choix:
+  - Health scores (réseau, clients, applications) et Issues avec causes suggérées
+  - Télémétrie en continu (streaming, SNMP, NetFlow, syslog) et Client 360 / Device 360
+  - Lignes de base AI, détection d'anomalies, Path Trace et Network Reasoner
+  - Routage BGP des équipements
+  reponses: [0, 1, 2]
+  explication: "Chapitre 24 pour l'assurance classique ; ce module pour la couche IA."
+  livre: Blueprint 4.5 · §4.4
+- id: C31Q15
+  question: "Associez les anciens et nouveaux noms des composants Catalyst SD-WAN."
+  choix:
+  - vManage → SD-WAN Manager ; vSmart → SD-WAN Controller ; vBond → SD-WAN Validator ; vAnalytics → SD-WAN Analytics ; vEdge/cEdge → WAN Edge (routeurs Catalyst 8000)
+  - vManage → Validator ; vBond → Manager
+  - vSmart → Analytics
+  - Les noms n'ont pas changé
+  reponses: [0]
+  explication: "Rôles inchangés : Manager (gestion), Controller (politiques OMP), Validator (authentification/orchestration), Analytics (visibilité)."
+  livre: Blueprint 1.2 / 6.4 · §4.5
+- id: C31Q16
+  question: "Quel composant Catalyst SD-WAN un nouveau WAN Edge contacte-t-il en premier, et pourquoi ?"
+  choix:
+  - SD-WAN Analytics
+  - "SD-WAN Validator (ex-vBond) : il authentifie le routeur, l'informe des adresses de Manager et Controller et facilite la traversée NAT ; ensuite OMP s'établit avec le Controller"
+  - SD-WAN Manager
+  - Un routeur voisin
+  reponses: [1]
+  explication: "Le Validator doit avoir une adresse IP publique joignable ; c'est l'« orchestrateur »."
+  livre: Blueprint 1.2 · §4.5
+- id: C31Q17
+  question: "Quelles bonnes pratiques sécurisent une API REST (blueprint 5.3) ? (Choisir trois réponses.)"
+  choix:
+  - TLS obligatoire, authentification forte (jetons à durée limitée, OAuth 2.0, clés d'API non partagées) et autorisation par rôle (moindre privilège)
+  - Limitation de débit (rate limiting), journalisation et surveillance des appels, validation des entrées
+  - Rotation des secrets, jamais de secret dans le code ou l'URL, versionnage de l'API
+  - Désactiver TLS pour faciliter le débogage
+  reponses: [0, 1, 2]
+  explication: "Chapitre 28 : W4 montre un Basic en clair sans TLS. ISE, Catalyst Center et SD-WAN Manager exposent toutes des API à protéger ainsi."
+  livre: Blueprint 5.3 · §4.6
+- id: C31Q18
+  question: "Qu'est-ce que TrustSec en une phrase ?"
+  choix:
+  - Un chiffrement de lien
+  - "Une segmentation par rôle : ISE attribue un SGT (Security Group Tag) à chaque utilisateur/appareil, les équipements propagent le tag (inline ou SXP) et appliquent une matrice SGACL indépendante des adresses IP et des VLAN"
+  - Un protocole de routage sécurisé
+  - Un pare-feu
+  reponses: [1]
+  explication: "C'est la micro-segmentation de SD-Access (chapitre 23) et du 802.1X (chapitre 25)."
+  livre: Blueprint 5.4.d · §4.7
+- id: C31Q19
+  question: "Qu'est-ce que MACsec et où s'applique-t-il ?"
+  choix:
+  - Un filtrage par adresse MAC
+  - "Le chiffrement de couche 2 (IEEE 802.1AE, AES-GCM) saut par saut sur un lien Ethernet, négocié par MKA (802.1X-2010) : entre commutateurs (uplinks, interconnexions de sites via un opérateur L2) ou entre hôte et commutateur"
+  - Un tunnel IPsec
+  - Un protocole sans fil
+  reponses: [1]
+  explication: "Différence avec IPsec : couche 2, débit ligne, protège aussi ARP/STP/LLDP ; ne traverse pas les routeurs."
+  livre: Blueprint 5.4.d · §4.7
+- id: C31Q20
+  question: "Quels changements principaux la v1.2 du blueprint ENCOR apporte-t-elle ? (Choisir trois réponses.)"
+  choix:
+  - Domaine 6 renommé Automation and Artificial Intelligence et workflows AI-powered de Catalyst Center
+  - Multicast étendu à SSM, Bidir-PIM et MSDP ; vocabulaire Catalyst SD-WAN
+  - Sécurité des API REST, TrustSec et MACsec ajoutés au domaine Sécurité
+  - Suppression des chapitres OSPF et BGP
+  reponses: [0, 1, 2]
+  explication: "La 2e édition du livre suit la v1.1 : ce module comble l'écart ; les pourcentages des domaines sont inchangés sauf le libellé du domaine 6."
+  livre: Blueprint v1.2 · §2

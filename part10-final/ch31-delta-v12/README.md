@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 31 « ENCOR 350-401 Exam Updates » (p. 932-935) : le livre renvoie aux mises à jour en ligne ; ce module les traite |
 | 🎯 **Blueprint ENCOR v1.2** | 3.3.d SSM, **bidir, MSDP** · 4.5 Catalyst Center, workflows **AI-powered** · 1.2 / 6.4 vocabulaire **Catalyst SD-WAN** · 5.3 sécurité des API REST · 5.4.d TrustSec et MACsec |
 | 🏷️ **Tags** | 🎯 tout le chapitre (contenu hors livre) |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Lab ≈ 3 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Lab ≈ 3 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 4 routeurs et 3 hôtes IOL ≈ 3 Go |
 | ✅ **Prérequis** | Chapitre 13 (multicast), 23 (fabrics), 24 (assurance), 25, 28 |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Ce qui change en v1.2](#2-ce-qui-change-en-v12) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Ce qui change en v1.2](#2-ce-qui-change-en-v12) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -223,11 +223,15 @@ Toute la solution est dans [`lab/solutions/`](lab/solutions/).
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | lien R1 – R3, filtre `msdp` (TCP 639) | Keepalive, puis **SA** (source, groupe, adresse du RP d'origine), parfois avec le premier paquet de données encapsulé |
-| W2 | lien R1 – R2, filtre `pim` | messages **DF Election** (Offer, Winner) pour le RP 10.255.1.1 ; aucun Register pour 239.2.2.2 |
-| W3 | lien R3 – R4, filtre `igmp` | rapport IGMPv3 de PC2 : *Allow new sources* (172.16.30.50, 232.1.1.1) |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | lien R1 – R3 | `msdp` (TCP 639) | `ping 239.1.1.1` depuis SRC1 | *Keepalive* périodiques (60 s), puis un **Source-Active** : `Entry count 1`, RP address 10.255.255.1, (172.16.30.50, 239.1.1.1) ; le premier SA peut contenir *Encapsulated data* (le paquet ICMP) |
+| W2 | lien R1 – R2 | `pim.type == 10` ou `pim` + *DF Election* | relancer `ip pim bidir-enable` sur R2 | messages **DF Election** : Offer (métrique vers le RP 10.255.1.1), Winner ; aucun Register (`pim.type == 1`) pour 239.2.2.2 — comparer avec 239.1.1.1 où le Register de R2 apparaît |
+| W3 | lien R3 – R4 | `igmp.version == 3` | PC2 s'abonne à 232.1.1.1 source 172.16.30.50 | *Membership Report v3*, record type **ALLOW_NEW_SOURCES** (ou CHANGE_TO_INCLUDE) : groupe 232.1.1.1, source 172.16.30.50 ; puis sur R3–R4 un Join (S,G) PIM sans passer par le RP |
+| W4 | lien R1 – R3 | `pim.type == 3` (Join/Prune) | après le SA de W1 | Join (S,G) de R3 vers l'amont de 172.16.30.50 : l'arbre source inter-domaines, déclenché par la SA et le (*,G) local |
+| W5 | lien R1 – R3 | `tcp.port == 639 && tcp.flags.syn == 1` | `clear ip msdp peer 10.255.255.3` | l'adresse la plus haute écoute, la plus basse initie la connexion (règle MSDP) : ici R3 (10.255.255.3) accepte, R1 connecte |
+
+> **Procédure.** Pour W1, colonne *Info* : Wireshark décode MSDP nativement ; ouvre le SA pour voir le champ *Entry count* et la source encapsulée. Pour W2, le type PIM 10 = DF Election ; 1 = Register ; 2 = Register-Stop ; 3 = Join/Prune ; 0 = Hello.
 
 ## 9. Exercices papier
 
@@ -294,6 +298,8 @@ python3 scripts/lab.py check part10-final/ch31-delta-v12
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 31` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Qu'est-ce qui change en v1.2 par rapport au livre ?
 2. Bidir-PIM : arbres, états, rôle du DF ?
 3. MSDP : rôle, transport, contenu des SA ?
@@ -331,3 +337,67 @@ python3 scripts/lab.py check part10-final/ch31-delta-v12
 - 📚 [Partie finale — vue d'ensemble](../README.md)
 
 Sources : [Cisco — 350-401 ENCOR v1.2 Exam Topics](https://learningcontent.cisco.com/documents/marketing/exam-topics/350-401-ENCORE-v1.2.pdf) · [Cisco Catalyst Center 3.3.1 Data Sheet](https://www.cisco.com/c/en/us/products/collateral/networking/catalyst-center-3-3-1-ds.html) · [Cisco Catalyst Center 3.2.3 Data Sheet](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/dna-center/catalyst-center-3-2-3-ds.html) · [Catalyst Center — FAQ](https://www.cisco.com/c/en/us/products/collateral/cloud-systems-management/dna-center/nb-06-dna-center-faq-cte-en.html)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**. Item 3.3.d (SSM, bidir, MSDP) « configure and verify ». État de départ : `lab/solutions/` (Bidir au siège, MSDP R1–R3). Vérification : `check --level 4`.
+
+**Contexte.** NetCorp veut rendre le RP du siège redondant (Anycast RP), étendre Bidir-PIM à l'agence pour une application de salle de marché, et réserver certains flux au siège.
+
+**Exigences**
+
+1. **Anycast RP** : Loopback2 `10.255.0.100/32` sur R1 **et** R3, annoncée en OSPF ; le RP ASM de **tous** les routeurs des deux domaines devient `10.255.0.100` pour `239.1.0.0/16` ; MSDP reste entre les Loopback0 avec `originator-id Loopback0`.
+2. Vérifie que R2 et R4 utilisent chacun le RP le plus proche (`show ip rpf 10.255.0.100`) et que PC2 reçoit toujours `239.1.1.1`.
+3. **Bidir dans l'agence** : étends Bidir-PIM à R3 et R4 pour `239.2.0.0/16` avec le même RP bidir `10.255.1.1` (R1) ; PC2 s'abonne à `239.2.2.2` ; SRC1 doit recevoir les réponses de PC1 **et** PC2 ; aucune entrée (S,G) ne doit exister pour 239.2.2.2 sur R3.
+4. **Filtre SA** : R1 n'annonce pas à R3 les sources des groupes `239.1.100.0/24` ; teste avec `ping 239.1.100.1` depuis SRC1 (PC2 ne doit pas être atteignable même s'il s'abonne).
+5. **SSM** : PC2 s'abonne à `232.1.1.1` source `172.16.30.50` ; vérifie que cela fonctionne **avec MSDP coupé** (`shutdown` du pair puis rétablissement).
+6. **Prédictions écrites** : (a) quel routeur R4 choisit comme RP Anycast et pourquoi ; (b) ce qui se passe si l'un des deux RP Anycast tombe (délai, mécanisme) ; (c) pourquoi l'élection du DF bidir change sur le lien R1–R3 quand on étend bidir à l'agence.
+
+**Contraintes**
+
+- C1 : les deux domaines gardent des RP statiques (pas d'Auto-RP ni de BSR).
+- C2 : le pair MSDP reste `10.255.255.1 ↔ 10.255.255.3` (pas de pair sur l'adresse Anycast).
+- C3 : `ip pim ssm default` inchangé.
+
+**Grille (10 points)** : Anycast RP fonctionnel (3) · bidir étendu sans (S,G) (2) · filtre SA (2) · SSM indépendant de MSDP (1) · prédictions (2).
+
+```bash
+python3 scripts/lab.py check part10-final/ch31-delta-v12 --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1 et R3 — Anycast RP
+interface Loopback2
+ ip address 10.255.0.100 255.255.255.255
+ ip pim sparse-mode
+ ip ospf 1 area 0
+ip msdp originator-id Loopback0
+! R1, R2, R3, R4 — RP ASM commun (ACL des groupes ASM)
+ip access-list standard ASM-GROUPS
+ permit 239.1.0.0 0.0.255.255
+no ip pim rp-address 10.255.255.1          ! (siège)  / no ip pim rp-address 10.255.255.3 (agence)
+ip pim rp-address 10.255.0.100 ASM-GROUPS
+! R3 et R4 — Bidir
+ip pim bidir-enable
+ip access-list standard BIDIR-GROUPS
+ permit 239.2.0.0 0.0.255.255
+ip pim rp-address 10.255.1.1 BIDIR-GROUPS bidir
+! R1 — filtre SA vers R3
+ip access-list extended SA-OUT
+ deny   ip any 239.1.100.0 0.0.0.255
+ permit ip any any
+ip msdp sa-filter out 10.255.255.3 list SA-OUT
+! PC2
+ip igmp join-group 239.2.2.2
+ip igmp join-group 232.1.1.1 source 172.16.30.50
+```
+
+- **Vérifications** : `show ip pim rp mapping` (10.255.0.100 partout pour 239.1/16, 10.255.1.1 bidir pour 239.2/16) ; `R4# show ip rpf 10.255.0.100` → via R3 ; `R2# show ip rpf 10.255.0.100` → via R1 ; `R3# show ip mroute 239.2.2.2` → `(*,G)` flags `B`, pas de `(S,G)` ; `R3# show ip msdp sa-cache` sans 239.1.100.x ; `R1# show ip msdp peer 10.255.255.3 | include filter` → `Output (S,G) filter: list SA-OUT`.
+- **6a** : R4 suit la route unicast la plus courte vers 10.255.0.100 : R3 (coût OSPF direct) ; R2 choisit R1. Chaque domaine « enregistre » chez son RP le plus proche, et MSDP synchronise.
+- **6b** : la Loopback2 de ce RP disparaît d'OSPF (quelques secondes avec BFD/timers rapides, sinon dead-interval) : tous convergent vers l'autre RP ; les (S,G) existants survivent sur l'arbre source ; les nouveaux Register vont au RP restant. Pas d'élection, pas de protocole supplémentaire.
+- **6c** : le DF d'un segment est le routeur ayant la meilleure métrique vers le RP bidir (10.255.1.1 sur R1). Sur le lien R1–R3, R1 (métrique 0, il porte le RP) devient DF ; R3 n'a de rôle de DF que sur ses segments vers R4 et le LAN de PC2. Tant que R3/R4 n'étaient pas bidir, ils ne participaient pas à l'élection et le groupe n'y existait pas.
+- **Pièges** : oublier `ip pim sparse-mode` sur Loopback2 (le RP doit être une interface PIM) ; laisser l'ancien RP statique (deux mappings pour le même groupe : le plus long préfixe/plus haute adresse gagne, confusion) ; appliquer le `sa-filter` côté R3 en `in` (fonctionne mais contredit l'exigence « R1 n'annonce pas ») ; un routeur sans `bidir-enable` dans le chemin bloque l'élection du DF.
+</details>
