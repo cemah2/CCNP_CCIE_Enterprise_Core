@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 25 « Secure Network Access Control » (p. 736-777) |
 | 🎯 **Blueprint ENCOR v1.2** | 5.4 « Describe the components of network security design : threat defense, endpoint security, next-generation firewall, TrustSec and MACsec, network access control with 802.1X, MAB, and WebAuth » |
 | 🏷️ **Tags** | 🎯 tout le chapitre (description) · 📘 configuration 802.1X / MAB / ISE (le blueprint demande de décrire, le lab te fait pratiquer) |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h (dont ≈ 1 h 30 de démarrage et d'installation d'ISE) |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h (dont ≈ 1 h 30 de démarrage et d'installation d'ISE) · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | ISE 16 Go + Catalyst 9000v 18 Go + Windows 11 6 Go + 4 IOL ≈ **42 Go** : **à faire seul** (WIN11 facultatif) |
 | ✅ **Prérequis** | Chapitres 5 (trunks), 20 (RADIUS, EAP, ISE) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -283,12 +283,15 @@ Toute la solution des équipements est dans [`lab/solutions/`](lab/solutions/).
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | lien PC1 – SW1, filtre `eapol` | EAPOL-Start, EAP-Request/Response Identity, MD5-Challenge, EAP-Success |
-| W2 | lien ISE – SW1, filtre `radius` | Access-Request (User-Name, NAS-Port-Id, Called-Station-Id, EAP-Message), Access-Challenge, Access-Accept avec **Tunnel-Type 13 (VLAN)**, Tunnel-Medium-Type 6, Tunnel-Private-Group-ID 10 |
-| W3 | même point, pendant le MAB de PRN1 | User-Name = MAC, Service-Type = Call-Check |
-| W4 | même point, pendant le CoA | CoA-Request d'ISE vers SW1 (UDP 1700), CoA-ACK |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | lien PC1 – SW1 | `eapol` ; colonne `eap.code`, `eap.type` | `shutdown`/`no shutdown` de Gi1/0/1 | EAPOL-Start (du supplicant), EAP-Request/Identity (du switch), EAP-Response/Identity (bob), MD5-Challenge, EAP-Success ; tout vers 01:80:C2:00:00:03 |
+| W2 | lien ISE – SW1 | `radius` ; colonnes `radius.code`, `radius.User_Name` | même action | Access-Request (User-Name, NAS-Port-Id, Called/Calling-Station-Id, EAP-Message), Access-Challenge (×n), Access-Accept avec **Tunnel-Type 13**, Tunnel-Medium-Type 6, Tunnel-Private-Group-ID 10 ; puis Accounting-Request Start (UDP 1813) |
+| W3 | même point, pendant le MAB de PRN1 | `radius.Service_Type == 10` | shut/no shut de Gi1/0/3 | User-Name = MAC, Service-Type = Call-Check (10), pas d'EAP-Message ; Accept avec VLAN 30 |
+| W4 | même point, pendant le CoA | `radius.code == 43 \|\| radius.code == 44 \|\| radius.code == 45` (CoA-Request/ACK/NAK) | CoA Reauth depuis ISE | CoA-Request d'ISE **vers** SW1 (UDP 1700) avec Acct-Session-Id / Calling-Station-Id, CoA-ACK ; puis une nouvelle authentification MAB et un Accept avec le nouveau VLAN |
+| W5 | lien WIN11 – SW1 | `eapol && tls` | reconnexion de WIN11 | Dans PEAP : Client Hello / Server Hello / Certificate (le certificat d'ISE, en clair !) puis échanges chiffrés (MSCHAPv2 à l'intérieur) ; comparer avec le MD5 de PC1, entièrement en clair |
+
+> **Procédure.** Si rien ne passe en `eapol`, vérifie le `group_fwd_mask` des ponts EVE-NG (encadré de la section 3). Les captures RADIUS se lisent mieux avec le secret partagé renseigné dans Wireshark (*Préférences → Protocols → RADIUS → Shared Secret*) : les attributs chiffrés (User-Password, MS-MPPE keys) deviennent lisibles.
 
 ## 9. Exercices papier
 
@@ -358,6 +361,8 @@ python3 scripts/lab.py check part08-security/ch25-network-access-control
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 25` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. Les trois phases d'une défense contre les menaces ?
 2. Rôle de Talos, Umbrella, Secure Endpoint, Stealthwatch ?
 3. Les trois rôles 802.1X, et quel protocole entre chacun ?
@@ -400,3 +405,75 @@ python3 scripts/lab.py check part08-security/ch25-network-access-control
 - 📚 [Partie VIII — vue d'ensemble](../README.md)
 - ➡️ [Chapitre 26 — Network Device Access Control and Infrastructure Security](../ch26-device-security/README.md)
 - 🔗 TrustSec et MACsec reviennent dans le module Δ v1.2.
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**. L'item 5.4 est « describe » ; la partie écrite vaut la moitié des points. La partie configurée reste sur SW1 (pas de changement côté ISE). Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part08-security/ch25-network-access-control solutions` (ISE allumé).
+
+**Partie A — Décrire (10 min, par écrit)**
+
+1. Le flux complet d'une authentification 802.1X PEAP : messages EAPOL côté poste, messages RADIUS côté serveur, et où le VLAN est décidé puis appliqué.
+2. Les trois phases de TrustSec avec, pour chacune, le mécanisme ou la commande IOS associée ; puis la différence entre MACsec downlink et uplink.
+3. Trois produits de défense contre les menaces et la question à laquelle chacun répond (« où le fichier est-il analysé ? », « qui bloque le domaine ? », « qui voit le trafic chiffré ? »).
+
+**Partie B — Configurer SW1 (15 min)**
+
+4. **Résilience** : si ISE ne répond plus (3 essais, 10 s), les ports contrôlés doivent autoriser les terminaux **déjà en cours d'authentification et les nouveaux** dans le VLAN 10 (VLAN critique) ; quand ISE revient, les sessions sont réinitialisées. Temps de mise à l'écart du serveur : 5 min.
+5. **Port Gi1/0/6** (nouveau, poste + téléphone IP sur le même port) : 802.1X puis MAB, mode **multi-domain**, VLAN voix 20, réauthentification périodique imposée par le serveur, et les terminaux qui ne répondent pas à 802.1X **sans** MAC connue doivent finir dans le VLAN 40 (invités).
+6. **Journalisation** : les succès et échecs 802.1X/MAB doivent apparaître dans le journal (`show logging`).
+7. Test : `show access-session` montre toujours PC1, WIN11, PRN1 et CAM1 autorisés ; `show aaa servers` montre ISE *UP* ; `show running-config interface Gi1/0/6` conforme.
+
+**Contraintes**
+
+- C1 : ne pas toucher aux ports Gi1/0/1-4 (hors les commandes globales de l'exigence 4).
+- C2 : aucune modification dans ISE.
+- C3 : pas de `authentication open` (mode monitor) : le port 6 reste fermé tant que rien n'est autorisé.
+
+**Grille (10 points)** : partie A (5 : 2 + 2 + 1) · VLAN critique + dead-criteria + reinitialize (2) · port Gi1/0/6 (2) · journalisation et tests (1).
+
+```bash
+python3 scripts/lab.py check part08-security/ch25-network-access-control --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+**A1** : EAPOL-Start → EAP-Request/Identity → EAP-Response/Identity (encapsulée par le switch dans un RADIUS Access-Request) → ISE répond Access-Challenge (EAP-Request PEAP : tunnel TLS, certificat serveur) → échanges chiffrés MSCHAPv2 → Access-Accept avec EAP-Success **et** les attributs Tunnel-Type/Medium/Private-Group-ID → le switch envoie EAP-Success au poste et place le port dans le VLAN reçu (décidé par ISE, appliqué par le switch grâce à `aaa authorization network`).
+**A2** : classification (SGT attribué par ISE à l'authentification, ou `cts role-based sgt-map` statique) ; propagation (inline tagging `cts manual` / `cts dot1x` sur le lien, ou SXP `cts sxp enable` quand le chemin ne tague pas) ; application (SGACL téléchargées d'ISE, `cts role-based enforcement`). MACsec downlink : poste ↔ port, clés par 802.1X/MKA ; uplink : switch ↔ switch, clés MKA à clé pré-partagée (ou SAP).
+**A3** : Secure Malware Analytics (sandbox), Umbrella (DNS), Secure Network Analytics (NetFlow + ETA), Secure Endpoint (sur le poste), Secure Firewall (en coupure)…
+
+```
+! SW1 — exigence 4
+radius-server dead-criteria time 10 tries 3
+radius-server deadtime 5
+interface range GigabitEthernet1/0/1 - 4 , GigabitEthernet1/0/6
+ authentication event server dead action authorize vlan 10
+ authentication event server dead action authorize voice
+ authentication event server alive action reinitialize
+! exigence 5
+interface GigabitEthernet1/0/6
+ switchport mode access
+ switchport access vlan 10
+ switchport voice vlan 20
+ authentication host-mode multi-domain
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ authentication periodic
+ authentication timer reauthenticate server
+ authentication event no-response action authorize vlan 40
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 10
+ spanning-tree portfast
+! exigence 6
+logging buffered 64000 informational
+(dot1x logging enabled par défaut ; vérifier %DOT1X-5-SUCCESS / %MAB-5-SUCCESS dans show logging)
+```
+
+- **Exigence 4** : `dead-criteria` définit quand le serveur est déclaré mort, `deadtime` combien de temps on cesse de l'interroger ; `authorize vlan` ouvre le port en VLAN critique **pour les nouvelles sessions** ; `reinitialize` ré-authentifie tout le monde au retour d'ISE. C1 autorise ces commandes sur les ports 1-4 parce qu'elles sont la résilience demandée.
+- **Exigence 5** : en multi-domain, un hôte DATA et un hôte VOICE par port ; le « no-response → VLAN 40 » ne concerne que l'absence totale de réponse EAPOL **après** échec MAB (ordre dot1x puis mab) ; avec MAB qui « continue » dans ISE, CAM1 aurait de toute façon reçu le VLAN 40 par ISE : deux mécanismes, deux cas (ISE joignable ou non).
+- **Piège** : `authentication open` (C3) rend le port transparent avant autorisation : utile en phase de déploiement (mode monitor, défi D2), interdit ici.
+</details>

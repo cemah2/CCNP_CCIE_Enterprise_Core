@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 26 « Network Device Access Control and Infrastructure Security » (p. 778-825) |
 | 🎯 **Blueprint ENCOR v1.2** | 5.1 « Configure and verify device access control : lines and local user authentication, authorization and accounting using AAA » · 5.2 « Configure and verify infrastructure security features : ACLs, CoPP » |
 | 🏷️ **Tags** | 🎯 tout le chapitre · 📘 pare-feu par zones (ZBFW) |
-| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h |
+| ⏱️ **Durée** | Lecture ≈ 3 h · Labs ≈ 5 h · Lab examen 25 min |
 | 🖥️ **Ressources EVE-NG** | 1 c8000v (4 Go) + 7 IOL ≈ 7 Go · + ISE 16 Go si tu fais la partie TACACS+ |
 | ✅ **Prérequis** | Chapitres 5 (VLAN, trunks), 25 (AAA, ISE) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Topologie](#3-la-topologie) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation-automatique) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`lab/`](lab/) · [`checks.py`](checks.py)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`lab/`](lab/) · [`lab/expected-outputs.md`](lab/expected-outputs.md) (sorties annotées) · [`checks.py`](checks.py)
 
 ---
 
@@ -269,12 +269,15 @@ Toute la solution est dans [`lab/solutions/`](lab/solutions/).
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | lien SW1 – R1, depuis PC2 : `telnet` (état de départ) puis `ssh` | mot de passe lisible en Telnet ; échange de clés puis trafic chiffré en SSH |
-| W2 | lien ISE – SW1, filtre `tacacs` | TCP 49 : START, REPLY, CONTINUE, puis autorisation et comptabilité ; corps chiffré |
-| W3 | lien R4 – R5, pendant `telnet 172.16.31.11 80` depuis R5 | SYN, SYN-ACK : la session HTTP passe ; un ping, lui, n'a pas de réponse |
-| W4 | lien PC1 – SW1, `ping 172.16.10.254 size 1000 repeat 200 timeout 0` | requêtes nombreuses, réponses en partie absentes : CoPP jette l'excédent |
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | lien SW1 – R1 | `telnet` puis `ssh` ; *Suivre le flux TCP* | depuis PC2 : `telnet` (état de départ) puis `ssh` | mot de passe lisible caractère par caractère en Telnet ; en SSH : *Key Exchange Init*, Diffie-Hellman, puis tout chiffré (`ssh.encrypted_packet`) |
+| W2 | lien ISE – SW1 | `tacplus` | connexion SSH avec netadmin | TCP 49 : START / REPLY (GETUSER, GETPASS) / CONTINUE, puis paquets d'autorisation (AUTHOR) et de comptabilité (ACCT) ; corps chiffré (*Encrypted: Set*) — comparer avec `radius` où seuls User-Password/MPPE sont chiffrés |
+| W3 | lien R4 – R5 | `tcp.port == 80 \|\| icmp` | depuis R5 : `telnet 172.16.31.11 80` puis `ping 172.16.31.11` | SYN, SYN-ACK, ACK : la session HTTP passe (inspectée) ; les Echo Request partent et **aucune** réponse ne revient (drop silencieux, pas d'ICMP unreachable) |
+| W4 | lien PC1 – SW1 | `icmp` ; *Statistiques → Conversations* | `ping 172.16.10.254 size 1000 repeat 200 timeout 0` | requêtes nombreuses, réponses en partie absentes : CoPP jette l'excédent **avant** le processeur (R1 ne « voit » même pas ces paquets) |
+| W5 | lien SW1 – R1 | `tcp.flags.syn == 1 && tcp.port == 22` | 4 tentatives SSH avec un mauvais mot de passe depuis PC2 | après la 3e, plus aucun SYN-ACK pendant 120 s : le mode silencieux de `login block-for` (R1 refuse la connexion TCP) |
+
+> **Procédure.** Pour W2, renseigne la clé TACACS+ dans Wireshark (*Préférences → Protocols → TACACS+ → Encryption key*) : le dialogue devient lisible et montre bien que tout le corps était chiffré.
 
 ## 9. Exercices papier
 
@@ -341,6 +344,8 @@ python3 scripts/lab.py check part08-security/ch26-device-security
 
 ## 12. Auto-évaluation
 
+> QCM format examen : `python3 scripts/quiz.py --chapitre 26` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
+
 1. ACL standard, étendue, nommée : différences et placement ?
 2. Ordre de traitement PACL, VACL, RACL ?
 3. Types de mots de passe et lesquels utiliser ?
@@ -382,3 +387,129 @@ python3 scripts/lab.py check part08-security/ch26-device-security
 
 - ⬅️ [Chapitre 25 — Secure Network Access Control](../ch25-network-access-control/README.md)
 - ➡️ [Chapitre 27 — Virtualization](../../part09-sdn/ch27-virtualization/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **30 minutes**, sur **R1 uniquement**. Items 5.1 (lignes, utilisateurs locaux, AAA) et 5.2 (ACL, CoPP) : les deux sont « configure and verify ». Corrigé après `check --level 4`.
+
+**État de départ** : `python3 scripts/lab.py push part08-security/ch26-device-security initial` (R1 sans aucune protection).
+
+**Contexte.** Audit de sécurité : l'accès d'administration de R1 doit être conforme à la politique NetCorp avant la fin de la fenêtre de maintenance.
+
+**Exigences**
+
+1. Secrets : `enable` en **scrypt** (`NetCorpEnable1`), longueur minimale 10, utilisateurs locaux `admin` (niveau 15) et `noc` (niveau 5, autorisé à `show running-config` et à `shutdown`/`no shutdown` d'interface, rien d'autre), tous en scrypt ; aucun mot de passe de type 0 ou 7 dans la configuration.
+2. Accès distant : SSH **v2 seulement**, clé RSA 2048, vty 0-4 réservées au VLAN 99 (ACL nommée `VTY-MGMT`, refus journalisé), inactivité 10 min, durée maximale 60 min, bannière de connexion ; vty 5-15 fermées.
+3. AAA : authentification et autorisation exec des vty par TACACS+ (`172.16.30.10`, clé `NetCorpTacacs1`, source Lo0) avec **secours local** ; comptabilité des commandes de niveau 15 ; la console ne demande rien (lab).
+4. CoPP : ICMP vers le routeur limité à 8 kb/s (excédent jeté) ; gestion (SSH depuis le VLAN 99, TACACS+, NTP, SNMP) à 64 kb/s ; Telnet et UDP 1434 jetés ; reste à 16 kb/s. OSPF ne doit **jamais** être limité.
+5. Durcissement : `login block-for 120 attempts 3 within 60`, pas de CDP sur e0/1, serveurs HTTP désactivés, pas de proxy ARP ni de redirections ICMP sur e0/1, keepalives TCP.
+6. **Prédictions écrites** : (a) ce que voit PC1 en tentant `ssh 172.16.99.254` ; (b) combien de temps met une connexion `admin` si ISE est éteint, et pourquoi ; (c) ce qu'affiche `show policy-map control-plane` pour la classe ICMP pendant un `ping size 1000 repeat 200 timeout 0`.
+7. Tests : SSH `admin` depuis PC2 réussit ; `telnet` depuis PC2 est refusé ; `show login` montre le mode silencieux configuré.
+
+**Contraintes**
+
+- C1 : aucune commande sur SW1, R4, R5.
+- C2 : la liste de méthodes `default` ne doit **pas** être utilisée (listes nommées).
+- C3 : aucune classe CoPP avec `priority`.
+
+**Grille (10 points)** : secrets et niveaux (2) · SSH/vty/ACL/timeouts (2) · AAA avec secours (2) · CoPP conforme, OSPF protégé (2) · durcissement (1) · prédictions et tests (1).
+
+```bash
+python3 scripts/lab.py check part08-security/ch26-device-security --level 4
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```
+! R1
+hostname R1
+ip domain-name netcorp.example
+security passwords min-length 10
+enable algorithm-type scrypt secret NetCorpEnable1
+username admin privilege 15 algorithm-type scrypt secret NetCorpAdmin1
+username noc privilege 5 algorithm-type scrypt secret NetCorpNoc12
+privilege exec level 5 show running-config
+privilege exec level 5 configure terminal
+privilege configure level 5 interface
+privilege interface level 5 shutdown
+service password-encryption
+banner login ^ Acces reserve - NetCorp ^
+crypto key generate rsa modulus 2048
+ip ssh version 2
+ip access-list standard VTY-MGMT
+ permit 172.16.99.0 0.0.0.255
+ deny any log
+aaa new-model
+tacacs server ISE1
+ address ipv4 172.16.30.10
+ key NetCorpTacacs1
+aaa group server tacacs+ ISE-TACACS
+ server name ISE1
+ ip tacacs source-interface Loopback0
+aaa authentication login CONSOLE none
+aaa authentication login VTY group ISE-TACACS local
+aaa authorization exec VTY group ISE-TACACS local
+aaa accounting commands 15 VTY start-stop group ISE-TACACS
+line con 0
+ login authentication CONSOLE
+line vty 0 4
+ access-class VTY-MGMT in
+ transport input ssh
+ login authentication VTY
+ authorization exec VTY
+ accounting commands 15 VTY
+ exec-timeout 10 0
+ absolute-timeout 60
+line vty 5 15
+ transport input none
+! CoPP
+ip access-list extended ACL-COPP-ICMP
+ permit icmp any any
+ip access-list extended ACL-COPP-MGMT
+ permit tcp 172.16.99.0 0.0.0.255 any eq 22
+ permit tcp host 172.16.30.10 eq tacacs any
+ permit udp any any eq ntp
+ permit udp any any eq snmp
+ip access-list extended ACL-COPP-UNDESIRABLE
+ permit tcp any any eq telnet
+ permit udp any any eq 1434
+ip access-list extended ACL-COPP-ROUTING
+ permit ospf any any
+class-map match-all CM-COPP-ROUTING
+ match access-group name ACL-COPP-ROUTING
+class-map match-all CM-COPP-ICMP
+ match access-group name ACL-COPP-ICMP
+class-map match-all CM-COPP-MGMT
+ match access-group name ACL-COPP-MGMT
+class-map match-any CM-COPP-UNDESIRABLE
+ match access-group name ACL-COPP-UNDESIRABLE
+policy-map CoPP
+ class CM-COPP-ROUTING
+ class CM-COPP-UNDESIRABLE
+  drop
+ class CM-COPP-ICMP
+  police 8000 conform-action transmit exceed-action drop
+ class CM-COPP-MGMT
+  police 64000 conform-action transmit exceed-action transmit
+ class class-default
+  police 16000 conform-action transmit exceed-action drop
+control-plane
+ service-policy input CoPP
+! Durcissement
+login block-for 120 attempts 3 within 60
+no ip http server
+no ip http secure-server
+service tcp-keepalives-in
+service tcp-keepalives-out
+interface Ethernet0/1
+ no cdp enable
+ no ip proxy-arp
+ no ip redirects
+```
+
+- **6a** : `% Connection refused by remote host` et, sur R1, `%SEC-6-IPACCESSLOGNP: list VTY-MGMT denied …` (ACL avant authentification).
+- **6b** : ≈ 5 s par serveur TACACS+ (délai par défaut) avant le repli sur `local`, puis connexion acceptée : le secours ne joue que si le serveur ne **répond** pas (un REJECT explicite n'entraîne pas de repli).
+- **6c** : compteurs `conformed` faibles, `exceeded … drop` qui grimpent ; le ping voit des `.` intercalés. OSPF, dans sa classe sans police (ou classée avant), n'est jamais touché : vérifie `show ip ospf neighbor` pendant le test.
+- **Pièges** : `aaa new-model` tapé avant d'avoir créé un utilisateur et la liste CONSOLE (verrouillage) ; oublier `transport input none` sur vty 5-15 ; une classe CoPP `class-default` sans `police` (le CPU reste exposé) ; `exceed-action drop` sur la classe de gestion pendant une sauvegarde de configuration.
+</details>
