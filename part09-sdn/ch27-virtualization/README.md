@@ -5,7 +5,7 @@
 | 📖 **Livre** | Chapitre 27 « Virtualization » (p. 826-849) |
 | 🎯 **Blueprint ENCOR v1.2** | 2.1 « Describe device virtualization technologies : hypervisor type 1 and 2, virtual machine, virtual switching » |
 | 🏷️ **Tags** | 🎯 hyperviseurs, VM, conteneurs, commutation virtuelle · 📘 NFV, performances des VNF, ENFV |
-| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 3 h |
+| ⏱️ **Durée** | Lecture ≈ 2 h · Labs ≈ 3 h · Lab examen 25 min |
 | 🖥️ **Ressources** | aucun lab EVE-NG : ton **Proxmox**, ta **VM EVE-NG** et la **toolbox** sont le terrain du lab · [`inventaire.py`](inventaire.py) · [`ovs-lab.sh`](ovs-lab.sh) |
 | ✅ **Prérequis** | Chapitre 1 (commutation), 5 (VLAN, trunks) · [00-setup/01](../../00-setup/01-proxmox-eve-ng.md) |
 
@@ -15,9 +15,9 @@
 
 ## Sommaire
 
-1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Le terrain](#3-le-terrain) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin)
+1. [Objectifs](#1-objectifs) · 2. [Correspondance livre ↔ workbook](#2-correspondance-livre--workbook) · 3. [Le terrain](#3-le-terrain) · 4. [Concepts en schémas](#4-les-concepts-en-schémas) · 5. [Niveau 1](#5-lab-niveau-1--guidé) · 6. [Niveau 2](#6-lab-niveau-2--autonome) · 7. [Niveau 3](#7-niveau-3--défis) · 8. [Wireshark](#8-wireshark) · 9. [Exercices papier](#9-exercices-papier) · 10. [Tickets](#10-tickets-de-dépannage) · 11. [Validation](#11-validation) · 12. [Auto-évaluation](#12-auto-évaluation) · 13. [Pour aller plus loin](#13-pour-aller-plus-loin) · 14. [⏱️ Lab examen](#14-️-lab-chronométré--format-examen)
 
-Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`inventaire.py`](inventaire.py) · [`ovs-lab.sh`](ovs-lab.sh)
+Fichiers associés : [`cheatsheet.md`](cheatsheet.md) · [`flashcards.csv`](flashcards.csv) · [`quiz.yaml`](quiz.yaml) (QCM, 20 questions) · [`inventaire.py`](inventaire.py) · [`ovs-lab.sh`](ovs-lab.sh)
 
 ---
 
@@ -219,11 +219,17 @@ Le lab crée un bridge OVS, trois « hôtes » (espaces de noms réseau) en VLAN
 
 ## 8. Wireshark
 
-| # | Point de capture | Ce qu'il faut trouver |
-|---|---|---|
-| W1 | `sudo ip netns exec r1 tcpdump -eni r1-eth0` pendant un ping h1 → h3 | trames 802.1Q : VLAN 10 à l'aller vers r1, VLAN 20 en sortie de r1 |
-| W2 | `sudo tcpdump -eni h1-p` (côté OVS) | trames sans étiquette : le port d'accès retire le VLAN |
-| W3 | sur la VM EVE-NG, sur le pont d'un lien entre deux nœuds | le même trafic qu'une capture faite depuis l'interface web d'EVE-NG |
+Les captures se font avec `tcpdump` (`-w fichier.pcap` pour les ouvrir ensuite dans Wireshark sur ton poste).
+
+| # | Point de capture | Filtre d'affichage | Action | Ce qu'il faut trouver |
+|---|---|---|---|---|
+| W1 | `sudo ip netns exec r1 tcpdump -eni r1-eth0 -w w1.pcap` | `vlan && icmp` ; colonne `vlan.id` | `ip netns exec h1 ping -c2 172.16.20.11` | la même requête ICMP **deux fois** : `vlan.id == 10` à l'arrivée sur r1, `vlan.id == 20` après routage ; MAC source = r1 dans la seconde |
+| W2 | `sudo tcpdump -eni h1-p -w w2.pcap` (côté OVS) | `!vlan && icmp` | même ping | aucune en-tête 802.1Q : le port d'accès (`tag: 10`) retire l'étiquette en sortie et l'ajoute en entrée |
+| W3 | `sudo tcpdump -eni h1-p -w w3.pcap` | `arp` | `ip -n h1 neigh flush all` puis ping | ARP who-has 172.16.10.254 → is-at (MAC de r1-eth0.10) ; la MAC apparaît ensuite dans `ovs-appctl fdb/show` au port du trunk |
+| W4 | sur la VM EVE-NG : `tcpdump -eni vnet0_1 -w w4.pcap` (pont d'un lien) | `ospf` ou `cdp` | lab du chap. 8 démarré | le même trafic que la capture de l'interface web d'EVE-NG : chaque lien EVE est un pont Linux auquel on peut s'attacher |
+| W5 | toolbox : `sudo tcpdump -eni mon0 -w w5.pcap` (après le défi D2) | `ip.addr == 172.16.10.11` | trafic de h1 | copie intégrale du port `h1-p` : un SPAN logiciel (miroir OVS) |
+
+> **Procédure.** Pour voir la colonne VLAN : *Édition → Préférences → Colonnes*, ajoute un champ personnalisé `vlan.id`. Pour copier les pcap vers ton poste : `scp toolbox:~/w1.pcap .`.
 
 ## 9. Exercices papier
 
@@ -283,9 +289,12 @@ sudo ./ovs-lab.sh check
 ```bash
 python3 inventaire.py                 # sur les trois machines : tableau du Lab 1.1 rempli
 sudo ./ovs-lab.sh check               # 5/5
+sudo ./ovs-lab.sh exam                # lab chronométré (§14) : 10/10
 ```
 
 ## 12. Auto-évaluation
+
+> QCM format examen : `python3 scripts/quiz.py --chapitre 27` (20 questions, corrigé immédiat ; `--examen` pour le chrono).
 
 1. Différence entre hyperviseur de type 1 et de type 2 ?
 2. Qu'apporte un conteneur par rapport à une VM, et que perd-il ?
@@ -324,3 +333,76 @@ sudo ./ovs-lab.sh check               # 5/5
 - ⬅️ [Chapitre 26 — Device Access Control and Infrastructure Security](../../part08-security/ch26-device-security/README.md)
 - 📚 [Partie IX — vue d'ensemble](../README.md)
 - ➡️ [Chapitre 28 — Foundational Network Programmability Concepts](../ch28-programmability/README.md)
+
+## 14. ⏱️ Lab chronométré — format examen
+
+> Chronomètre : **25 minutes**, sur la toolbox (`sudo ./ovs-lab.sh up` comme état de départ). Ce chapitre est surtout conceptuel à l'examen (item 1.1) : le lab sert à ancrer vSwitch, VLAN, isolation et plan de données programmable. Vérification : `sudo ./ovs-lab.sh exam`.
+
+**Contexte.** NetCorp ajoute un VLAN 30 (IoT) à son infrastructure virtualisée et veut l'isoler du VLAN 20, tout en gardant la supervision du port de h1 et en raccordant un conteneur au VLAN 10.
+
+**Exigences**
+
+1. Crée un hôte `h4` (espace de noms, veth `h4-eth0`/`h4-p`) en **VLAN 30**, adresse `172.16.30.11/24`, passerelle `.254`.
+2. Étends le trunk vers `r1` au VLAN 30 et ajoute la sous-interface `r1-eth0.30` (`172.16.30.254/24`) : h4 doit joindre h1.
+3. Avec une **règle OpenFlow** (pas une ACL dans r1), interdis au VLAN 20 de joindre `172.16.30.0/24` ; h1 (VLAN 10) doit toujours joindre h4.
+4. Crée un miroir OVS nommé `m-exam` qui copie le port `h1-p` vers un port interne `mon0` (SPAN logiciel).
+5. Lance un conteneur Docker `c1` (`alpine sleep infinity`) et raccorde-le au VLAN 10 d'OVS avec l'adresse `172.16.10.21/24` : h2 doit le pinguer.
+6. **Prédictions écrites** : (a) ce que montrera `ovs-appctl fdb/show` pour la MAC de h4 ; (b) pourquoi un `ping h3 → h4` échoue alors que `h4 → h3` échoue aussi (quel sens la règle bloque-t-elle réellement ?) ; (c) dans quel bloc ETSI NFV classer OVS, Docker, Proxmox et r1.
+
+**Contraintes**
+
+- C1 : ne modifie ni `ovs-lab.sh` ni les hôtes h1-h3.
+- C2 : les tests du `check` d'origine doivent rester à 5/5.
+- C3 : pas d'`iptables` ni de route statique pour l'isolation : uniquement OpenFlow.
+
+**Grille (10 points)** : h4 et VLAN 30 (2) · trunk et routage (2) · règle OpenFlow juste et ciblée (2) · miroir (1) · conteneur raccordé (2) · prédictions (1).
+
+```bash
+sudo ./ovs-lab.sh exam
+```
+
+<details>
+<summary>✅ Corrigé</summary>
+
+```bash
+# 1. h4 en VLAN 30
+sudo ip netns add h4
+sudo ip link add h4-eth0 type veth peer name h4-p
+sudo ip link set h4-eth0 netns h4
+sudo ovs-vsctl add-port br-lab h4-p tag=30
+sudo ip link set h4-p up
+sudo ip -n h4 addr add 172.16.30.11/24 dev h4-eth0
+sudo ip -n h4 link set h4-eth0 up; sudo ip -n h4 link set lo up
+sudo ip -n h4 route add default via 172.16.30.254
+# 2. trunk + sous-interface
+sudo ovs-vsctl set port r1-p trunks=10,20,30
+sudo ip -n r1 link add link r1-eth0 name r1-eth0.30 type vlan id 30
+sudo ip -n r1 addr add 172.16.30.254/24 dev r1-eth0.30
+sudo ip -n r1 link set r1-eth0.30 up
+# 3. règle OpenFlow : VLAN 20 → 172.16.30.0/24 jeté (priorité > NORMAL)
+sudo ovs-ofctl add-flow br-lab "priority=100,ip,dl_vlan=20,nw_dst=172.16.30.0/24,actions=drop"
+sudo ovs-ofctl add-flow br-lab "priority=100,ip,dl_vlan=30,nw_dst=172.16.20.0/24,actions=drop"
+# 4. miroir
+sudo ovs-vsctl add-port br-lab mon0 -- set interface mon0 type=internal
+sudo ip link set mon0 up
+sudo ovs-vsctl -- --id=@p get port h1-p -- --id=@m get port mon0 \
+  -- --id=@r create mirror name=m-exam select-src-port=@p select-dst-port=@p output-port=@m \
+  -- set bridge br-lab mirrors=@r
+# 5. conteneur raccordé à OVS (veth dans l'espace de noms du conteneur)
+docker run -d --name c1 --network none alpine sleep infinity
+pid=$(docker inspect -f '{{.State.Pid}}' c1)
+sudo mkdir -p /var/run/netns && sudo ln -sf /proc/$pid/ns/net /var/run/netns/c1
+sudo ip link add c1-eth0 type veth peer name c1-p
+sudo ip link set c1-eth0 netns c1
+sudo ovs-vsctl add-port br-lab c1-p tag=10
+sudo ip link set c1-p up
+sudo ip -n c1 addr add 172.16.10.21/24 dev c1-eth0
+sudo ip -n c1 link set c1-eth0 up
+sudo ip -n c1 route add default via 172.16.10.254
+```
+
+- **6a** : la MAC de h4 apparaît avec `VLAN 30` au numéro de port de `h4-p`, et la MAC de r1 apparaît une troisième fois (VLAN 30) sur le port du trunk.
+- **6b** : la première règle jette les paquets **étiquetés 20** vers 30 : la requête de h3 est jetée à l'entrée (elle arrive déjà taguée 20 depuis son port d'accès) ; la requête de h4 passe, mais la **réponse** de h3 vers 172.16.30.11 est, elle, jetée : les deux pings échouent avec une seule règle. La seconde règle rend l'isolation symétrique et explicite. Dans OVS, `dl_vlan` teste l'étiquette que porte le paquet **dans le bridge** (ajoutée par le port d'accès), pas la trame telle qu'émise par l'hôte.
+- **6c** : NFVI = Proxmox + serveur + OVS/ponts (la couche réseau de l'infrastructure) ; VNF = r1 (routeur logiciel), c8000v, ASAv ; VIM = Proxmox/Docker (gestion des ressources) ; MANO = l'orchestration (toi, `lab.py`, Catalyst Center en production).
+- **Pièges** : oublier `ip link set … up` côté OVS ; une règle sans `priority` (0 = égale à NORMAL, ordre indéfini) ; `--network none` indispensable, sinon Docker donne aussi une route par défaut via docker0.
+</details>

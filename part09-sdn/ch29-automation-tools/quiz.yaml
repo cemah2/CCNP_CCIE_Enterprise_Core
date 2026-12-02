@@ -1,0 +1,237 @@
+# QCM — Chapitre 29 : Introduction to Automation Tools
+version: 1
+chapitre: 29
+domaine: 6
+questions:
+- id: C29Q01
+  question: "Qu'est-ce que l'Embedded Event Manager (EEM) ?"
+  choix:
+  - Un outil externe d'automatisation
+  - Un sous-système d'IOS qui exécute des actions (CLI, syslog, mail, SNMP, Tcl…) en réaction à des événements détectés sur l'équipement lui-même (syslog, commande, minuterie, interface, SNMP…)
+  - Un module Ansible
+  - Un protocole de télémétrie
+  reponses: [1]
+  explication: "Deux formes : applets (CLI) et scripts Tcl. Autonome : aucun serveur n'est nécessaire."
+  livre: Embedded Event Manager, p. 894-899
+- id: C29Q02
+  question: "Examinez l'applet. Que se passe-t-il quand Loopback1 est désactivée ?"
+  extrait: |
+    event manager applet LOOP1
+     event syslog pattern "Interface Loopback1, changed state to administratively down" period 1
+     action 1.0 cli command "enable"
+     action 2.0 cli command "configure terminal"
+     action 3.0 cli command "interface Loopback1"
+     action 4.0 cli command "no shutdown"
+     action 5.0 cli command "end"
+     action 6.0 syslog priority notifications msg "EEM LOOP1 : Loopback1 remise en service"
+  choix:
+  - Rien, l'applet ne se déclenche que manuellement
+  - "Le message syslog correspond au motif : l'applet ouvre une session CLI, remet l'interface en service et écrit un message syslog de priorité 5"
+  - L'interface reste désactivée et un courriel est envoyé
+  - L'applet redémarre le routeur
+  reponses: [1]
+  explication: "« enable » est indispensable : la session CLI de l'applet démarre en mode utilisateur. Les actions s'exécutent par ordre alphanumérique d'étiquette."
+  livre: EEM Applets, p. 895-897
+- id: C29Q03
+  question: "Quel détecteur d'événement utilise-t-on pour intercepter une commande tapée par un administrateur, et à quoi sert « sync yes » ?"
+  choix:
+  - event syslog ; sync yes journalise
+  - "event cli pattern \"…\" sync yes : l'applet s'exécute de façon synchrone et décide, via _exit_status, si la commande interceptée est ensuite exécutée"
+  - event timer ; sync yes attend la fin
+  - event none
+  reponses: [1]
+  explication: "« sync no skip yes » permet au contraire de bloquer la commande sans attendre l'applet. Lab 1.2 : sauvegarde sur « write memory »."
+  livre: EEM Applets, p. 895-899
+- id: C29Q04
+  question: "Comment lance-t-on une applet définie avec « event none » ?"
+  choix:
+  - Elle se lance au démarrage
+  - Avec la commande « event manager run <nom> »
+  - Avec « debug event manager »
+  - Elle ne peut pas se lancer
+  reponses: [1]
+  explication: "Pratique pour des procédures à la demande (diagnostic, bascule). Ses actions peuvent utiliser $_cli_result pour afficher la sortie d'une commande."
+  livre: EEM Applets, p. 897-899
+- id: C29Q05
+  question: "Quels types de minuterie EEM existent ? (Choisir trois réponses.)"
+  choix:
+  - "watchdog : périodique (toutes les N secondes)"
+  - "countdown : une seule fois après N secondes"
+  - "cron : à des heures précises, syntaxe cron"
+  - "interval : à chaque changement d'interface"
+  reponses: [0, 1, 2]
+  explication: "Lab 2.1 : « event timer watchdog time 60 » pour surveiller les voisins OSPF."
+  livre: EEM Applets, p. 895-897
+- id: C29Q06
+  question: "Examinez l'extrait. Que fait l'action 3.0 ?"
+  extrait: |
+    action 2.0 cli command "show ip ospf neighbor | count FULL"
+    action 3.0 regexp "= ([0-9]+)" "$_cli_result" match nb
+    action 4.0 if $nb lt 2
+    action 5.0  syslog priority warnings msg "EEM : seulement $nb voisin(s) OSPF FULL"
+    action 6.0 end
+  choix:
+  - Elle compte les lignes
+  - Elle applique une expression régulière à la sortie de la commande précédente et place le nombre capturé dans la variable nb, testée ensuite par le « if »
+  - Elle envoie un courriel
+  - Elle redémarre OSPF
+  reponses: [1]
+  explication: "Les applets disposent de if/else, while, foreach, regexp, set, increment : un petit langage sans Tcl."
+  livre: EEM Applets, p. 895-899
+- id: C29Q07
+  question: "Quelle différence y a-t-il entre une applet EEM et une politique Tcl ?"
+  choix:
+  - Aucune
+  - L'applet se définit en CLI avec des actions prédéfinies ; la politique Tcl est un script (fichier .tcl en flash, « event manager policy … type user ») plus souple mais plus complexe à écrire et à maintenir
+  - Tcl est plus rapide
+  - Les applets ne peuvent pas écrire de syslog
+  reponses: [1]
+  explication: "Cisco recommande les applets dans la plupart des cas ; « tclsh » permet aussi d'exécuter des scripts à la main."
+  livre: EEM and Tcl Scripts, p. 899-902
+- id: C29Q08
+  question: "Que signifie « outil avec agent » (agent-based) ?"
+  choix:
+  - L'outil tourne sur un serveur dédié seulement
+  - Un logiciel agent installé sur la cible communique avec le serveur maître (Puppet agent, Chef client, Salt minion) ; les équipements IOS classiques n'en acceptent pas, d'où des proxys
+  - L'outil utilise SSH
+  - L'outil est un script Python
+  reponses: [1]
+  explication: "Ansible, Puppet Bolt et Salt SSH sont « sans agent » : ils poussent par SSH (ou API)."
+  livre: Agent-Based Automation Tools, p. 902-912
+- id: C29Q09
+  question: "Associez correctement les outils et leur vocabulaire."
+  choix:
+  - "Puppet : manifests, modules, Puppet Master, langage déclaratif (DSL Ruby) ; Chef : recipes, cookbooks, Chef Server, Ruby ; SaltStack : states, pillars, grains, Salt Master/minions, bus de messages ZeroMQ ; Ansible : playbooks, inventaire, modules, YAML"
+  - "Puppet : playbooks ; Ansible : recipes"
+  - "Chef : states ; Salt : cookbooks"
+  - Tous utilisent YAML
+  reponses: [0]
+  explication: "Question classique d'examen : relier chaque outil à ses mots-clés et à son mode (agent / sans agent)."
+  livre: Puppet / Chef / SaltStack / Ansible, p. 902-922
+- id: C29Q10
+  question: "Quelle différence y a-t-il entre un modèle push et un modèle pull ?"
+  choix:
+  - Aucune
+  - "Pull : l'agent interroge régulièrement le serveur et applique les changements (Puppet, Chef) ; push : la station de contrôle envoie la configuration à la cible (Ansible, Salt par défaut)"
+  - Push est toujours plus sûr
+  - Pull nécessite SSH
+  reponses: [1]
+  explication: "Le pull impose un agent et un intervalle (30 min par défaut chez Puppet) ; le push est immédiat mais la station doit joindre les cibles."
+  livre: Comparing Tools, p. 902-925
+- id: C29Q11
+  question: "Pourquoi Ansible est-il dit « sans agent » et qu'est-ce que cela implique pour un routeur IOS ?"
+  choix:
+  - Il n'a pas besoin de serveur
+  - Il se connecte par SSH (ou API) depuis la station de contrôle ; rien n'est installé sur la cible. Pour IOS, qui n'a pas de Python, les modules réseau (cisco.ios) s'exécutent sur la station de contrôle via network_cli
+  - Il fonctionne sans réseau
+  - Il nécessite un agent Python sur le routeur
+  reponses: [1]
+  explication: "D'où « ansible_connection: ansible.netcommon.network_cli » et « ansible_network_os: cisco.ios.ios » dans group_vars."
+  livre: "Agentless Automation Tools: Ansible, p. 912-922"
+- id: C29Q12
+  question: "Quels éléments composent un déploiement Ansible ? (Choisir trois réponses.)"
+  choix:
+  - "Un inventaire : hôtes et groupes, avec leurs variables (host_vars, group_vars)"
+  - "Des playbooks YAML : une liste de plays, chacun avec des hôtes et des tâches appelant des modules"
+  - Des modèles Jinja2, des rôles et des handlers pour structurer et réutiliser
+  - Un agent sur chaque équipement
+  reponses: [0, 1, 2]
+  explication: "ansible.cfg fixe les réglages (inventaire par défaut, vérification des clés d'hôte…)."
+  livre: Ansible, p. 912-922
+- id: C29Q13
+  question: "Qu'est-ce que l'idempotence d'un playbook ?"
+  choix:
+  - Il s'exécute une seule fois
+  - "Relancé sans changement de l'état désiré, il ne modifie rien (changed=0) : chaque tâche décrit un état voulu, pas une action à répéter"
+  - Il est chiffré
+  - Il ne peut pas échouer
+  reponses: [1]
+  explication: "Lab 2.3 : premier passage changed=2, second passage changed=0. « --check --diff » montre ce qui changerait sans rien appliquer."
+  livre: Ansible, p. 912-922
+- id: C29Q14
+  question: "Examinez l'extrait de playbook. Que fait-il ?"
+  extrait: |
+    - "name: Configuration de base NetCorp"
+      hosts: routers
+      gather_facts: false
+      tasks:
+        - "name: NTP et syslog"
+          cisco.ios.ios_config:
+            lines:
+              - "ntp server {{ ntp_server }}"
+              - "logging host {{ syslog_server }}"
+            save_when: modified
+  choix:
+  - Il collecte les faits de tous les hôtes
+  - Pour chaque hôte du groupe routers, il s'assure que les deux lignes (variables substituées) sont présentes dans la running-config et sauvegarde si quelque chose a changé
+  - Il supprime NTP
+  - Il redémarre les routeurs
+  reponses: [1]
+  explication: "{{ … }} = Jinja2 ; les variables viennent de group_vars/routers.yml. gather_facts: false évite la collecte de faits inutile sur un équipement réseau."
+  livre: Ansible playbooks, p. 915-920
+- id: C29Q15
+  question: "Examinez le modèle Jinja2 et l'inventaire. Quelle adresse reçoit R3 ?"
+  extrait: |
+    # templates/loopback100.j2
+    interface Loopback100
+     ip address 10.100.{{ router_id }}.1 255.255.255.255
+    # inventory.yml
+    R3: {ansible_host: 10.255.255.3, router_id: 3}
+  choix:
+  - 10.100.255.1
+  - 10.100.3.1
+  - 10.255.255.3
+  - 10.100.1.3
+  reponses: [1]
+  explication: "router_id est une variable d'hôte : le même modèle produit une configuration différente par équipement."
+  livre: Ansible templates, p. 918-921
+- id: C29Q16
+  question: "Un playbook échoue avec « UNREACHABLE! ssh connection failed ». Où chercher en premier ?"
+  choix:
+  - Dans la syntaxe YAML
+  - "La connectivité et SSH vers ansible_host : tester « ssh ansible@<adresse> » à la main depuis la station de contrôle (route, ACL vty, transport input)"
+  - Dans la collection cisco.ios
+  - Dans le modèle Jinja2
+  reponses: [1]
+  explication: "« Authentication failed » pointe vers le compte/mot de passe ; « couldn't resolve module » vers une collection absente."
+  livre: Ansible, p. 912-922
+- id: C29Q17
+  question: "Que sont Puppet Bolt et Salt SSH ?"
+  choix:
+  - Des agents
+  - "Les variantes sans agent de Puppet et de SaltStack : elles exécutent des tâches/états par SSH sans master ni minion"
+  - Des modules Ansible
+  - Des protocoles
+  reponses: [1]
+  explication: "Salt SSH copie et exécute du Python sur la cible : inadapté à IOS sans proxy minion ou module réseau dédié (défi D3)."
+  livre: Puppet Bolt / SaltStack SSH, p. 922-925
+- id: C29Q18
+  question: "Quels critères comparent les outils d'automatisation selon le livre ? (Choisir trois réponses.)"
+  choix:
+  - Avec ou sans agent, push ou pull
+  - Langage et format (Ruby DSL, YAML, Python) et courbe d'apprentissage
+  - Architecture (master/agents, bus de messages, station de contrôle seule) et support des équipements réseau
+  - Le prix des licences IOS
+  reponses: [0, 1, 2]
+  explication: "Ansible est souvent préféré pour le réseau : sans agent, YAML lisible, nombreuses collections constructeur."
+  livre: Comparing Tools, p. 922-925
+- id: C29Q19
+  question: "Pourquoi le mot de passe Ansible du lab est-il lu dans une variable d'environnement plutôt qu'écrit dans group_vars ?"
+  choix:
+  - Parce que YAML n'accepte pas les mots de passe
+  - Pour ne pas stocker de secret en clair dans un dépôt Git ; l'alternative robuste est Ansible Vault (fichiers de variables chiffrés)
+  - Parce que c'est plus rapide
+  - Parce que SSH l'exige
+  reponses: [1]
+  explication: "lookup('env', 'ANSIBLE_NET_PASS') ; en production : ansible-vault encrypt group_vars/routers/vault.yml."
+  livre: Ansible, p. 912-922
+- id: C29Q20
+  question: "Quelle différence y a-t-il entre EEM et un outil comme Ansible ?"
+  choix:
+  - Aucune, les deux configurent des routeurs
+  - "EEM réagit localement et immédiatement à des événements sur un équipement (auto-réparation, journalisation, garde-fous) ; Ansible déploie et vérifie une configuration voulue sur un parc depuis une station centrale ; les deux se complètent (défi D2 : déployer des applets avec Ansible)"
+  - EEM est un outil avec agent
+  - Ansible fonctionne sans réseau
+  reponses: [1]
+  explication: "Question de synthèse fréquente : choisir l'outil selon le besoin (réaction locale vs orchestration centralisée)."
+  livre: EEM Summary / Comparing Tools, p. 901-925

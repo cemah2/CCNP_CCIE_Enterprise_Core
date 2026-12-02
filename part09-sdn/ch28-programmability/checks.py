@@ -28,7 +28,23 @@ def l2_api_changes(ctx):
     ctx.ok(re.search(r"10\.255\.255\.2\s.*FULL", ctx.run("R1", "show ip ospf neighbor")), "R1 : voisin OSPF R2 FULL (données d'état lues par NETCONF)")
 
 
+def l4_exam(ctx):
+    """Lab chronométré (§14) : objets créés par les API, rien cassé."""
+    lo200 = ctx.run("R1", "show running-config interface Loopback200")
+    ctx.ok("10.200.200.1" in lo200 and "Exam RESTCONF" in lo200, "Ex. 1 : Loopback200 créée par RESTCONF (PUT)")
+    ctx.ok("NetCorp API exam" in ctx.run("R1", "show running-config | section banner motd"), "Ex. 2 : bannière MOTD modifiée par le modèle natif")
+    lo201 = ctx.run("R1", "show running-config interface Loopback201")
+    ctx.ok("10.201.201.1" in lo201 and "Exam NETCONF" in lo201, "Ex. 3 : Loopback201 créée par NETCONF")
+    ctx.ok(re.search(r"^ip route 192\.0\.2\.0 255\.255\.255\.0 Null0", ctx.run("R1", "show running-config | include ip route"), re.M), "Ex. 3 : route statique 192.0.2.0/24 → Null0 par NETCONF")
+    ctx.ok(re.search(r"^username noapi privilege 1 ", ctx.run("R1", "show running-config | include username"), re.M), "Ex. 5 : compte noapi (privilège 1) pour le test 403")
+    ctx.ok("10.100.100.1" in ctx.run("R1", "show running-config interface Loopback100") and "10.101.101.1" in ctx.run("R1", "show running-config interface Loopback101"), "C3 : Loopback100/101 intactes")
+    ctx.ok(re.search(r"10\.255\.255\.2\s.*FULL", ctx.run("R1", "show ip ospf neighbor")), "Ex. 4 : voisin OSPF FULL (état à lire par <get>)")
+    log = ctx.run("R1", "show logging | include DMI|RESTCONF|NETCONF")
+    ctx.ok(bool(log.strip()), "Ex. 1-3 : traces des modifications par API dans le journal (DMI-5-CONFIG_I)", "les modifications API sont journalisées comme « via NETCONF/RESTCONF »")
+
+
 CHECKS = [
     (1, "Activation de NETCONF et RESTCONF", l1_enable),
     (2, "Modifications faites par les API", l2_api_changes),
+    (4, "Lab chronométré : automatisation par les API", l4_exam),
 ]
